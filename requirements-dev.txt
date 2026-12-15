@@ -1,0 +1,7 @@
+# CloudOps ServiceDesk - Development and Testing Dependencies
+
+# Include existing application dependencies.
+-r requirements.txt
+
+# Python automated testing framework.
+pytest==9.2.0
