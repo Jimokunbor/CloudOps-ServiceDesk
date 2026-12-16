@@ -1,4 +1,4 @@
-# CloudOps ServiceDesk - Continuous Integration and Delivery Pipeline
+﻿# CloudOps ServiceDesk - Continuous Integration and Delivery Pipeline
 
 name: CloudOps ServiceDesk CI/CD
 
@@ -175,7 +175,7 @@ jobs:
       # Report all detected HIGH and CRITICAL vulnerabilities,
       # including vulnerabilities without available fixes.
       - name: Generate container vulnerability report
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.LOCAL_IMAGE }}
           format: table
@@ -187,7 +187,7 @@ jobs:
       # Prevent publication when fixable HIGH or CRITICAL
       # vulnerabilities are detected.
       - name: Enforce container vulnerability security gate
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.LOCAL_IMAGE }}
           format: table
