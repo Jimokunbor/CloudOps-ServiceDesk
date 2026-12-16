@@ -1,4 +1,4 @@
-﻿# CloudOps ServiceDesk - Continuous Integration and Delivery Pipeline
+# CloudOps ServiceDesk - Continuous Integration and Delivery Pipeline
 
 name: CloudOps ServiceDesk CI/CD
 
@@ -144,6 +144,8 @@ jobs:
       # Configure Docker Buildx for automated image building.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker
 
       # Generate container image tags and repository metadata.
       - name: Generate Docker image metadata
