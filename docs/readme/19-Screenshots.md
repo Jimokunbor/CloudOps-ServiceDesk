@@ -1918,15 +1918,102 @@ The successful HTTP 403 Forbidden response also confirms that unauthorized acces
 
 **Purpose**
 
-Demonstrates automated application delivery using GitHub Actions, enabling consistent application packaging and controlled delivery following successful Continuous Integration validation.
+Demonstrates the successful implementation and execution of automated Continuous Delivery using GitHub Actions, enabling secure and consistent application packaging, container security validation and controlled application image publication following successful Continuous Integration validation.
+
+I implemented secure Docker Hub authentication using a dedicated read-only access token stored within encrypted GitHub Actions repository secrets.
+
+The pipeline automatically builds the CloudOps ServiceDesk Docker image, performs Trivy container vulnerability scanning, enforces the configured container security gate and publishes the validated application image to GitHub Container Registry (GHCR).
+
+I also implemented image digest verification to establish container image integrity and traceability between the application source commit and the published container image.
+
+**Validation Results**
+
+- GitHub Actions workflow execution: Successful.
+- Workflow run number: 8.
+- Source commit: 2ac5bac.
+- Python application validation: Passed.
+- Secure Docker Hub authentication: Passed.
+- Docker Buildx initialization: Passed.
+- Docker application image build: Passed.
+- Trivy container vulnerability scanning: Completed.
+- Container security gate enforcement: Passed.
+- GitHub Container Registry authentication: Passed.
+- Container image publication: Successful.
+- Image integrity verification: Passed.
+- Source commit traceability: Verified.
+- Continuous Integration execution duration: 26 seconds.
+- Continuous Delivery execution duration: 1 minute 22 seconds.
+- Total pipeline execution duration: 1 minute 55 seconds.
+
+**Container Registry**
+
+`ghcr.io/jimokunbor/cloudops-servicedesk`
 
 **Screenshot**
 
-*To be added after implementation.*
+![Successful Continuous Delivery Pipeline](../../screenshots/01-backend/162-Successful-Continuous-Delivery-Pipeline.png)
+
+*Figure 162: Successful automated Continuous Delivery pipeline demonstrating application validation, container vulnerability security gate enforcement, GHCR image publication, image integrity verification and source commit traceability.*
 
 ---
 
-## 6.163 Kubernetes
+## 6.163 GitHub Actions CI/CD Pipeline Architecture and Workflow
+
+**Purpose**
+
+Demonstrates the architectural design and operational workflow of the implemented CloudOps ServiceDesk Continuous Integration and Continuous Delivery pipeline.
+
+I developed this architecture diagram to illustrate how the application progresses from local development and source control through automated application validation, secure container image construction, vulnerability assessment, security gate enforcement and controlled container image publication.
+
+The architecture establishes a structured and repeatable application delivery process while maintaining secure credential management, application quality assurance, container security and deployment readiness.
+
+**Implemented Architecture Components**
+
+- Visual Studio Code local development environment.
+- Git source control and version management.
+- GitHub repository integration.
+- GitHub Actions workflow automation.
+- Push, pull request and manual workflow triggers.
+- Python execution environment configuration.
+- Application dependency installation and validation.
+- Python source code syntax validation.
+- Automated Pytest application testing.
+- Continuous Integration validation.
+- Secure Docker Hub authentication.
+- Docker Buildx configuration.
+- Docker application image construction.
+- Trivy container vulnerability scanning.
+- Container vulnerability security gate enforcement.
+- Secure GitHub Container Registry authentication.
+- Automated container image publication.
+- Container image tagging and metadata generation.
+- Published container image digest verification.
+- Application source commit traceability.
+- Continuous Delivery execution reporting.
+
+**Security Architecture**
+
+I implemented separate authentication mechanisms for Docker Hub base image retrieval and GitHub Container Registry image publication.
+
+Docker Hub authentication uses a dedicated read-only access token stored within encrypted GitHub Actions repository secrets, while GitHub Container Registry authentication uses the automatically provided GitHub Actions token with restricted package publication permissions.
+
+The pipeline enforces container vulnerability security requirements before application image publication. Passing the configured security gate does not necessarily indicate the complete absence of container vulnerabilities.
+
+**Future Deployment Integration**
+
+The architecture establishes the foundation for future Kubernetes orchestration, AWS production infrastructure integration, centralized monitoring, logging and production application deployment.
+
+These deployment components remain planned milestones and are not classified as completed implementations within the current CI/CD development phase.
+
+**Screenshot**
+
+![GitHub Actions CI/CD Pipeline Architecture](../../screenshots/01-backend/163-GitHub-Actions-CICD-Pipeline-Architecture.png)
+
+*Figure 163: CloudOps ServiceDesk GitHub Actions CI/CD pipeline architecture illustrating source control integration, automated application validation, secure container construction, vulnerability scanning, security gate enforcement, container image publication and future deployment integration.*
+
+---
+
+## 6.164 Kubernetes
 
 **Purpose**
 
@@ -1938,7 +2025,7 @@ Demonstrates container orchestration and application deployment using Kubernetes
 
 ---
 
-## 6.164 AWS Production Infrastructure
+## 6.165 AWS Production Infrastructure
 
 **Purpose**
 
@@ -1950,7 +2037,7 @@ Demonstrates the complete production deployment of the CloudOps ServiceDesk infr
 
 ---
 
-## 6.165 Prometheus
+## 6.166 Prometheus
 
 **Purpose**
 
@@ -1962,7 +2049,7 @@ Demonstrates infrastructure and application metrics collection using Prometheus 
 
 ---
 
-## 6.166 Grafana
+## 6.167 Grafana
 
 **Purpose**
 
@@ -1974,7 +2061,7 @@ Demonstrates infrastructure and application dashboard visualization using Grafan
 
 ---
 
-## 6.167 Loki
+## 6.168 Loki
 
 **Purpose**
 
@@ -1986,7 +2073,7 @@ Demonstrates centralized log aggregation, storage and visualization using Loki f
 
 ---
 
-## 6.168 Production Deployment
+## 6.169 Production Deployment
 
 **Purpose**
 
@@ -2027,3 +2114,4 @@ Demonstrates the completed production deployment of the CloudOps ServiceDesk pla
 | 2.12 | Added local automated Health API unit testing verification using Pytest, confirming successful health check response, timestamp and background notification invocation validation. |
 | 2.13 | Added GitHub Actions CI pipeline execution and automated application testing verification screenshots, demonstrating successful isolated testing environment configuration, dependency validation, Python source code validation and successful execution of all three Health API unit tests within the GitHub Actions environment. |
 | 2.14 | Added Docker application image construction, sensitive file exclusion, Docker Scout vulnerability assessments, PyJWT authentication security remediation, automated regression testing, operating system package updates, container security hardening, runtime hardening, fixable vulnerability verification, isolated Docker testing, Linux container regression testing, hardened application startup, Health API validation, PostgreSQL connectivity, Docker Compose service recovery, Alembic database schema migrations, final Docker delivery image validation, isolated application runtime verification and end-to-end authentication integration verification screenshots. These additions demonstrate successful container security remediation and application validation in preparation for Continuous Delivery, while acknowledging residual vulnerabilities without available upstream security patches. |
+| 2.15 | Added successful GitHub Actions Continuous Delivery execution evidence and the CloudOps ServiceDesk CI/CD pipeline architecture and workflow diagram. These additions demonstrate automated application validation, secure Docker Hub authentication, Docker Buildx configuration, container image construction, Trivy vulnerability scanning, container security gate enforcement, secure GitHub Container Registry authentication, automated container image publication, image tagging, image digest verification and source commit traceability. The architecture establishes the foundation for future Kubernetes orchestration, AWS production infrastructure integration, monitoring, centralized logging and production deployment. |
