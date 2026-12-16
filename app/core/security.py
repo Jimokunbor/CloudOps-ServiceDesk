@@ -1,9 +1,10 @@
 from datetime import datetime, timedelta, timezone
 
-from jose import jwt
+import jwt
 from passlib.context import CryptContext
 
 from app.config import settings
+
 
 pwd_context = CryptContext(
     schemes=["bcrypt"],
@@ -12,8 +13,6 @@ pwd_context = CryptContext(
 
 
 def hash_password(password: str) -> str:
-    
-
     return pwd_context.hash(password)
 
 
@@ -38,7 +37,8 @@ def create_access_token(
         datetime.now(timezone.utc)
         + (
             expires_delta
-            or timedelta(
+            if expires_delta is not None
+            else timedelta(
                 minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
             )
         )

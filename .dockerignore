@@ -1,40 +1,72 @@
 # Python cache
-__pycache__/
+**/__pycache__/
 *.pyc
 *.pyo
 *.pyd
 
-# Virtual environment
+# Virtual environments
 .venv/
+venv/
 
-# Git
+# Git and GitHub
 .git/
 .gitignore
+.github/
 
 # IDE
 .vscode/
 .idea/
 
-# Environment variables
+# Environment variables and sensitive configuration
 .env
+.env.*
+**/.env
+**/.env.*
+
+# Private keys and certificates
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
 
 # Testing
 .pytest_cache/
 .coverage
 htmlcov/
+tests/
+requirements-dev.txt
 
 # Logs
-*.log
+logs/
+**/*.log
 
 # Operating system files
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Docker
+# Docker Compose development configuration
 docker-compose.override.yml
 
-# Documentation screenshots
+# Project documentation
+docs/
 screenshots/
+diagrams/
+README.md
+
+# Infrastructure and configuration management
+terraform/
+ansible/
+kubernetes/
+monitoring/
+
+# Terraform state and sensitive variables
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+**/*.tfvars.json
+**/*.tfplan
 
 # Python packaging
 *.egg-info/
@@ -44,7 +76,9 @@ build/
 dist/
 
 # Local database
-*.db
+**/*.db
+**/*.sqlite
+**/*.sqlite3
 
 # Temporary files
 *.tmp

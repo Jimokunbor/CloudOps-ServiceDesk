@@ -1,0 +1,44 @@
+# CloudOps ServiceDesk - Isolated Testing Environment
+
+# Use the same Python base image as the application container.
+FROM python:3.14.11-slim-trixie
+
+# Apply available operating system package updates.
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+
+# Configure the application working directory.
+WORKDIR /app
+
+# Copy application and development dependency requirements.
+COPY requirements.txt requirements-dev.txt ./
+
+# Upgrade packaging tools, install testing dependencies,
+# validate dependency consistency and remove unnecessary pip.
+RUN python -m pip install --no-cache-dir --upgrade \
+    pip==26.3.1 \
+    setuptools==84.2.1 \
+    && python -m pip install --no-cache-dir -r requirements-dev.txt \
+    && python -m pip check \
+    && python -m pip uninstall -y pip
+
+# Copy application source code and automated tests.
+COPY app/ ./app/
+COPY tests/ ./tests/
+
+# Configure isolated application testing settings.
+ENV APP_NAME="CloudOps ServiceDesk" \
+    APP_VERSION="1.0.0" \
+    APP_DESCRIPTION="CloudOps ServiceDesk Container Testing" \
+    APP_HOST="127.0.0.1" \
+    APP_PORT="8000" \
+    ENVIRONMENT="testing" \
+    DEBUG="False" \
+    DATABASE_URL="sqlite:///:memory:" \
+    ALGORITHM="HS256"
+
+# Authentication settings are supplied at container runtime.
+
+# Execute automated regression tests.
+CMD ["python", "-m", "pytest", "tests/", "-v"]

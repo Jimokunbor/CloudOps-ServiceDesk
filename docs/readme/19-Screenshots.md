@@ -1587,13 +1587,346 @@ Demonstrates successful execution of automated Health API unit tests within the 
 
 Demonstrates automated application delivery using GitHub Actions, enabling consistent application packaging and controlled delivery following successful Continuous Integration validation.
 
+
+---
+
+## 6.136 Docker Application Image Build Verification
+
+**Purpose**
+
+Demonstrates the successful construction of the CloudOps ServiceDesk Docker application image, establishing a consistent containerized application environment in preparation for automated application delivery.
+
+**Screenshot**
+
+![Docker Application Image Build Verification](../../screenshots/01-backend/136-docker-application-image-build-verification.png)
+
+---
+
+## 6.137 Docker Image Sensitive File Exclusion Verification
+
+**Purpose**
+
+Demonstrates the successful exclusion of sensitive configuration files, environment variables, development resources and unnecessary project files from the Docker application image, reducing security exposure and preventing unintended disclosure of confidential information.
+
+**Screenshot**
+
+![Docker Image Sensitive File Exclusion Verification](../../screenshots/01-backend/137-docker-image-sensitive-file-exclusion-verification.png)
+
+---
+
+## 6.138 Docker Scout Initial Vulnerability Scan
+
+**Purpose**
+
+Demonstrates the initial container security assessment using Docker Scout, identifying vulnerabilities within application dependencies and operating system packages to establish a baseline for security remediation.
+
+**Screenshot**
+
+![Docker Scout Initial Vulnerability Scan](../../screenshots/01-backend/138-docker-scout-initial-vulnerability-scan.png)
+
+---
+
+## 6.139 PyJWT Authentication Security Tests Verification
+
+**Purpose**
+
+Demonstrates successful automated validation of the PyJWT authentication implementation, including token generation, payload validation, token expiration, malformed tokens, invalid signatures, missing claims and unauthorized signing algorithms.
+
+**Screenshot**
+
+![PyJWT Authentication Security Tests Verification](../../screenshots/01-backend/139-pyjwt-authentication-security-tests-verification.png)
+
+---
+
+## 6.140 Full Automated Regression Testing Verification
+
+**Purpose**
+
+Demonstrates successful execution of the complete automated regression testing suite following authentication security improvements, confirming that all twelve authentication and Health API tests passed successfully.
+
+**Screenshot**
+
+![Full Automated Regression Testing Verification](../../screenshots/01-backend/140-full-automated-regression-testing-verification.png)
+
+---
+
+## 6.141 Docker Image Rebuild After Authentication Remediation
+
+**Purpose**
+
+Demonstrates the successful reconstruction of the Docker application image following authentication dependency remediation, ensuring that the updated security implementation and application dependencies are incorporated into the containerized environment.
+
+**Screenshot**
+
+![Docker Image Rebuild After Authentication Remediation](../../screenshots/01-backend/141-docker-image-rebuild-after-authentication-remediation.png)
+
+---
+
+## 6.142 Docker Scout Post-Authentication Remediation Scan
+
+**Purpose**
+
+Demonstrates the reassessment of the Docker application image following authentication security remediation, validating the effectiveness of dependency updates and identifying remaining vulnerabilities requiring further investigation.
+
+**Screenshot**
+
+![Docker Scout Post-Authentication Remediation Scan](../../screenshots/01-backend/142-docker-scout-post-authentication-remediation-scan.png)
+
+---
+
+## 6.143 Docker Security-Hardened Image Build Verification
+
+**Purpose**
+
+Demonstrates the successful construction of the security-hardened Docker application image following operating system package updates, application dependency remediation and container security configuration improvements.
+
+**Screenshot**
+
+![Docker Security-Hardened Image Build Verification](../../screenshots/01-backend/143-docker-security-hardened-image-build-verification.png)
+
+---
+
+## 6.144 Docker Scout Security-Hardened Image Scan Verification
+
+**Purpose**
+
+Demonstrates successful vulnerability assessment of the security-hardened Docker application image using Docker Scout, evaluating the effectiveness of implemented security improvements and identifying residual container security risks.
+
+**Screenshot**
+
+![Docker Scout Security-Hardened Image Scan Verification](../../screenshots/01-backend/144-docker-scout-security-hardened-image-scan-verification.png)
+
+---
+
+## 6.145 Docker Runtime-Hardened Image Build Verification
+
+**Purpose**
+
+Demonstrates the successful construction of the runtime-hardened Docker application image, incorporating container security improvements and reducing unnecessary runtime components to minimize the application attack surface.
+
+**Screenshot**
+
+![Docker Runtime-Hardened Image Build Verification](../../screenshots/01-backend/145-docker-runtime-hardened-image-build-verification.png)
+
+---
+
+## 6.146 Docker Scout Runtime-Hardened Image Scan Verification
+
+**Purpose**
+
+Demonstrates the security assessment of the runtime-hardened Docker application image, validating the implemented container hardening measures and identifying remaining vulnerabilities within the application runtime environment.
+
+**Screenshot**
+
+![Docker Scout Runtime-Hardened Image Scan Verification](../../screenshots/01-backend/146-docker-scout-runtime-hardened-image-scan-verification.png)
+
+---
+
+## 6.147 Docker Scout No Fixable Vulnerabilities Verification
+
+**Purpose**
+
+Demonstrates the verification of vulnerabilities with available remediation using Docker Scout, confirming that no fixable vulnerabilities were reported within the scope of the configured vulnerability scan at the time of assessment.
+
+Remaining vulnerabilities without available upstream security patches are acknowledged as residual security risks.
+
+**Screenshot**
+
+![Docker Scout No Fixable Vulnerabilities Verification](../../screenshots/01-backend/147-docker-scout-no-fixable-vulnerabilities-verification.png)
+
+---
+
+## 6.148 Post-Security Remediation Regression Testing Verification
+
+**Purpose**
+
+Demonstrates successful execution of automated regression testing following container security remediation, confirming that the implemented security improvements did not negatively affect the tested authentication and Health API functionality.
+
+**Screenshot**
+
+![Post-Security Remediation Regression Testing Verification](../../screenshots/01-backend/148-post-security-remediation-regression-testing-verification.png)
+
+---
+
+## 6.149 Isolated Docker Testing Image Build Verification
+
+**Purpose**
+
+Demonstrates the successful construction of a dedicated Docker testing image using a separate testing Dockerfile, providing an isolated Linux-based environment for automated application testing without introducing development and testing dependencies into the application delivery image.
+
+**Screenshot**
+
+![Isolated Docker Testing Image Build Verification](../../screenshots/01-backend/149-isolated-docker-testing-image-build-verification.png)
+
+---
+
+## 6.150 Linux Container Automated Regression Testing Verification
+
+**Purpose**
+
+Demonstrates successful execution of the complete automated regression testing suite within an isolated Linux Docker container using Python and Pytest.
+
+All twelve authentication and Health API tests passed successfully, validating application compatibility within the containerized Linux environment.
+
+**Screenshot**
+
+![Linux Container Automated Regression Testing Verification](../../screenshots/01-backend/150-linux-container-automated-regression-testing-verification.png)
+
+---
+
+## 6.151 Hardened Application Container Startup Verification
+
+**Purpose**
+
+Demonstrates successful startup of the security-hardened CloudOps ServiceDesk application container, confirming that the application initializes correctly following container security remediation and runtime configuration improvements.
+
+**Screenshot**
+
+![Hardened Application Container Startup Verification](../../screenshots/01-backend/151-hardened-application-container-startup-verification.png)
+
+---
+
+## 6.152 Hardened Application Health API Verification
+
+**Purpose**
+
+Demonstrates successful execution of the Health API within the security-hardened application container, confirming application availability and successful HTTP response following container security improvements.
+
+**Screenshot**
+
+![Hardened Application Health API Verification](../../screenshots/01-backend/152-hardened-application-health-api-verification.png)
+
+---
+
+## 6.153 Hardened Application Database Connectivity Verification
+
+**Purpose**
+
+Demonstrates successful database connectivity between the security-hardened CloudOps ServiceDesk application container and the PostgreSQL database service, validating continued database accessibility following container security and runtime configuration improvements.
+
+**Screenshot**
+
+![Hardened Application Database Connectivity Verification](../../screenshots/01-backend/153-hardened-application-database-connectivity-verification.png)
+
+---
+
+## 6.154 Docker Compose Service Recovery Verification
+
+**Purpose**
+
+Demonstrates successful recovery of the Docker Compose application environment, confirming that the containerized services can be restored and initialized correctly following service interruption and configuration adjustments.
+
+**Screenshot**
+
+![Docker Compose Service Recovery Verification](../../screenshots/01-backend/154-docker-compose-service-recovery-verification.png)
+
+---
+
+## 6.155 Docker Database Schema Migration Verification
+
+**Purpose**
+
+Demonstrates successful execution of database schema migrations using Alembic within the containerized application environment, validating database schema consistency and compatibility between the application models and PostgreSQL database.
+
+**Screenshot**
+
+![Docker Database Schema Migration Verification](../../screenshots/01-backend/155-docker-database-schema-migration-verification.png)
+
+---
+
+## 6.156 Final Docker Delivery Image Build Verification
+
+**Purpose**
+
+Demonstrates the successful construction of the final security-hardened Docker application image following dependency remediation, operating system package updates, runtime hardening and application configuration improvements.
+
+The image establishes the application packaging foundation required for the upcoming Continuous Delivery implementation.
+
+**Screenshot**
+
+![Final Docker Delivery Image Build Verification](../../screenshots/01-backend/156-final-docker-delivery-image-build-verification.png)
+
+---
+
+## 6.157 Final Docker Image Sensitive File Exclusion Verification
+
+**Purpose**
+
+Demonstrates the final verification of sensitive file exclusion from the Docker application delivery image, confirming that confidential configuration files, development resources and unnecessary project files are excluded from the packaged application environment.
+
+**Screenshot**
+
+![Final Docker Image Sensitive File Exclusion Verification](../../screenshots/01-backend/157-final-docker-image-sensitive-file-exclusion-verification.png)
+
+---
+
+## 6.158 Final Docker Delivery Image Vulnerability Scan
+
+**Purpose**
+
+Demonstrates the final vulnerability assessment of the security-hardened Docker application delivery image using Docker Scout, providing visibility into remaining security vulnerabilities following the implemented dependency remediation and container hardening measures.
+
+**Screenshot**
+
+![Final Docker Delivery Image Vulnerability Scan](../../screenshots/01-backend/158-final-docker-delivery-image-vulnerability-scan.png)
+
+---
+
+## 6.159 Final Docker Image No Fixable Vulnerabilities Verification
+
+**Purpose**
+
+Demonstrates the final verification of vulnerabilities with available security fixes within the Docker application delivery image.
+
+The assessment confirms that no fixable vulnerabilities were reported within the scope of the configured scan at the time of verification. Remaining vulnerabilities without available upstream patches are recognized as residual security risks requiring future reassessment.
+
+**Screenshot**
+
+![Final Docker Image No Fixable Vulnerabilities Verification](../../screenshots/01-backend/159-final-docker-image-no-fixable-vulnerabilities-verification.png)
+
+---
+
+## 6.160 Final Isolated Application Runtime Verification
+
+**Purpose**
+
+Demonstrates successful execution of the final security-hardened Docker application image within an isolated containerized validation environment, confirming that the application remains operational independently of the local Python development environment.
+
+**Screenshot**
+
+![Final Isolated Application Runtime Verification](../../screenshots/01-backend/160-final-isolated-application-runtime-verification.png)
+
+---
+
+## 6.161 Hardened Application Authentication Integration Verification
+
+**Purpose**
+
+Demonstrates successful end-to-end authentication integration testing within the security-hardened Docker application environment.
+
+The verification confirms successful user registration, user login, JWT access token generation, authenticated endpoint access and user identity validation.
+
+The successful HTTP 403 Forbidden response also confirms that unauthorized access to administrator-protected resources is correctly restricted through Role-Based Access Control (RBAC).
+
+**Screenshot**
+
+![Hardened Application Authentication Integration Verification](../../screenshots/01-backend/161-hardened-application-authentication-integration-verification.png)
+
+---
+
+## 6.162 Continuous Delivery (CD)
+
+**Purpose**
+
+Demonstrates automated application delivery using GitHub Actions, enabling consistent application packaging and controlled delivery following successful Continuous Integration validation.
+
 **Screenshot**
 
 *To be added after implementation.*
 
 ---
 
-## 6.137 Kubernetes
+## 6.163 Kubernetes
 
 **Purpose**
 
@@ -1605,7 +1938,7 @@ Demonstrates container orchestration and application deployment using Kubernetes
 
 ---
 
-## 6.138 AWS Production Infrastructure
+## 6.164 AWS Production Infrastructure
 
 **Purpose**
 
@@ -1617,7 +1950,7 @@ Demonstrates the complete production deployment of the CloudOps ServiceDesk infr
 
 ---
 
-## 6.139 Prometheus
+## 6.165 Prometheus
 
 **Purpose**
 
@@ -1629,7 +1962,7 @@ Demonstrates infrastructure and application metrics collection using Prometheus 
 
 ---
 
-## 6.140 Grafana
+## 6.166 Grafana
 
 **Purpose**
 
@@ -1641,7 +1974,7 @@ Demonstrates infrastructure and application dashboard visualization using Grafan
 
 ---
 
-## 6.141 Loki
+## 6.167 Loki
 
 **Purpose**
 
@@ -1653,7 +1986,7 @@ Demonstrates centralized log aggregation, storage and visualization using Loki f
 
 ---
 
-## 6.142 Production Deployment
+## 6.168 Production Deployment
 
 **Purpose**
 
@@ -1693,3 +2026,4 @@ Demonstrates the completed production deployment of the CloudOps ServiceDesk pla
 | 2.11 | Added Ansible localhost connectivity, system verification, Apache web server provisioning, HTTP response, provisioning idempotency and CloudOps ServiceDesk website deployment verification screenshots. |
 | 2.12 | Added local automated Health API unit testing verification using Pytest, confirming successful health check response, timestamp and background notification invocation validation. |
 | 2.13 | Added GitHub Actions CI pipeline execution and automated application testing verification screenshots, demonstrating successful isolated testing environment configuration, dependency validation, Python source code validation and successful execution of all three Health API unit tests within the GitHub Actions environment. |
+| 2.14 | Added Docker application image construction, sensitive file exclusion, Docker Scout vulnerability assessments, PyJWT authentication security remediation, automated regression testing, operating system package updates, container security hardening, runtime hardening, fixable vulnerability verification, isolated Docker testing, Linux container regression testing, hardened application startup, Health API validation, PostgreSQL connectivity, Docker Compose service recovery, Alembic database schema migrations, final Docker delivery image validation, isolated application runtime verification and end-to-end authentication integration verification screenshots. These additions demonstrate successful container security remediation and application validation in preparation for Continuous Delivery, while acknowledging residual vulnerabilities without available upstream security patches. |

@@ -12,7 +12,6 @@ from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 from sqlalchemy.orm import relationship
 
-
 from app.core.status import TicketStatus
 from app.db.base import Base
 
@@ -54,10 +53,10 @@ class Ticket(Base):
     )
 
     assigned_to: Mapped[uuid.UUID | None] = mapped_column(
-    UUID(as_uuid=True),
-    ForeignKey("users.id"),
-    nullable=True,
-)
+        UUID(as_uuid=True),
+        ForeignKey("users.id"),
+        nullable=True,
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -71,11 +70,11 @@ class Ticket(Base):
     )
 
     creator = relationship(
-    "User",
-    foreign_keys="Ticket.created_by",
-)
+        "User",
+        foreign_keys="Ticket.created_by",
+    )
 
-assignee = relationship(
-    "User",
-    foreign_keys="Ticket.assigned_to",
-)
+    assignee = relationship(
+        "User",
+        foreign_keys="Ticket.assigned_to",
+    )

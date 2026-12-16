@@ -16,6 +16,11 @@ dist/
 
 # Environment Variables
 .env
+.env.*
+
+# Allow non-sensitive environment configuration templates
+!.env.example
+!.env.*.example
 
 # VS Code
 .vscode/

@@ -1,4 +1,5 @@
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import InvalidTokenError
 
 from fastapi import Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -29,22 +30,27 @@ def get_token_payload(
             token,
             settings.SECRET_KEY,
             algorithms=[settings.ALGORITHM],
+            options={
+                "require": ["exp", "sub"],
+            },
         )
 
         email = payload.get("sub")
 
-        if email is None:
+        if not isinstance(email, str) or not email.strip():
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid authentication credentials",
+                headers={"WWW-Authenticate": "Bearer"},
             )
 
         return payload
 
-    except JWTError:
+    except InvalidTokenError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication credentials",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
 
@@ -64,6 +70,7 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     return user
