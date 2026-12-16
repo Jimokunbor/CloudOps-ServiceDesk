@@ -1,6 +1,6 @@
-# CloudOps ServiceDesk - Continuous Integration Pipeline
+# CloudOps ServiceDesk - Continuous Integration and Delivery Pipeline
 
-name: CloudOps ServiceDesk CI
+name: CloudOps ServiceDesk CI/CD
 
 # Trigger the workflow when changes are pushed
 # or pull requests target the main branch.
@@ -16,11 +16,15 @@ on:
   # Allow manual workflow execution from GitHub Actions.
   workflow_dispatch:
 
-# Restrict workflow permissions to read-only repository access.
+# Restrict default workflow permissions to read-only repository access.
 permissions:
   contents: read
 
 jobs:
+
+  # ============================================================
+  # Continuous Integration (CI)
+  # ============================================================
 
   # Validate the Python application source code
   # and execute automated application tests.
@@ -46,9 +50,7 @@ jobs:
       # without requiring a running PostgreSQL server.
       DATABASE_URL: "sqlite:///:memory:"
 
-      # Configure non-production authentication values
-      # without exposing sensitive application credentials.
-      SECRET_KEY: "cloudops-ci-testing-key-not-for-production"
+      # Configure authentication parameters for isolated CI testing.
       ALGORITHM: "HS256"
       ACCESS_TOKEN_EXPIRE_MINUTES: "30"
 
@@ -57,16 +59,27 @@ jobs:
       # Download the CloudOps ServiceDesk repository.
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # Configure the Python execution environment.
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14.11"
 
       # Verify the installed Python version.
       - name: Verify Python version
         run: python --version
+
+      # Generate a temporary authentication secret
+      # without exposing its value in workflow logs.
+      - name: Generate temporary authentication secret
+        shell: bash
+        run: |
+          SECRET_KEY=$(python -c "import secrets; print(secrets.token_hex(32))")
+          echo "::add-mask::$SECRET_KEY"
+          echo "SECRET_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
 
       # Upgrade the Python package manager.
       - name: Upgrade pip
@@ -87,3 +100,194 @@ jobs:
       # Execute automated application tests using Pytest.
       - name: Run automated application tests
         run: python -m pytest tests/ -v
+
+  # ============================================================
+  # Continuous Delivery (CD)
+  # ============================================================
+
+  # Build, scan and publish the CloudOps ServiceDesk Docker image
+  # following successful Continuous Integration validation.
+  docker-delivery:
+    name: Docker Image Build and Delivery
+
+    # Require successful completion of the CI job.
+    needs: python-validation
+
+    # Restrict image publishing to main branch pushes
+    # and authorized manual workflow executions.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+
+    # Execute the delivery job on an Ubuntu-based GitHub runner.
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 30
+
+    # Grant only the permissions required for image publishing.
+    permissions:
+      contents: read
+      packages: write
+
+    # Configure GitHub Container Registry.
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_NAME: jimokunbor/cloudops-servicedesk
+      LOCAL_IMAGE: cloudops-servicedesk:delivery-validation
+
+    steps:
+
+      # Download the validated application source code.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Configure Docker Buildx for automated image building.
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Generate container image tags and repository metadata.
+      - name: Generate Docker image metadata
+        id: metadata
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long
+          labels: |
+            org.opencontainers.image.title=CloudOps ServiceDesk
+            org.opencontainers.image.description=Enterprise-style IT Service Management platform
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      # Build the application image locally before publication.
+      - name: Build Docker image for security validation
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/app/Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: ${{ env.LOCAL_IMAGE }}
+          labels: ${{ steps.metadata.outputs.labels }}
+
+      # Report all detected HIGH and CRITICAL vulnerabilities,
+      # including vulnerabilities without available fixes.
+      - name: Generate container vulnerability report
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ env.LOCAL_IMAGE }}
+          format: table
+          exit-code: "0"
+          ignore-unfixed: false
+          vuln-type: "os,library"
+          severity: "HIGH,CRITICAL"
+
+      # Prevent publication when fixable HIGH or CRITICAL
+      # vulnerabilities are detected.
+      - name: Enforce container vulnerability security gate
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ env.LOCAL_IMAGE }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "HIGH,CRITICAL"
+
+      # Authenticate securely with GitHub Container Registry
+      # only after successful container security validation.
+      - name: Authenticate with GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Tag and publish the same security-validated image
+      # without rebuilding or modifying its contents.
+      - name: Publish validated Docker image
+        shell: bash
+        env:
+          IMAGE_TAGS: ${{ steps.metadata.outputs.tags }}
+        run: |
+          set -euo pipefail
+
+          while IFS= read -r IMAGE_TAG; do
+            if [ -n "$IMAGE_TAG" ]; then
+              docker tag "$LOCAL_IMAGE" "$IMAGE_TAG"
+              docker push "$IMAGE_TAG"
+            fi
+          done <<< "$IMAGE_TAGS"
+
+      # Retrieve and verify the published image digest.
+      - name: Verify published image digest
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          IMAGE_REFERENCE="$REGISTRY/$IMAGE_NAME:sha-$GITHUB_SHA"
+
+          IMAGE_DIGEST=$(docker buildx imagetools inspect \
+            "$IMAGE_REFERENCE" \
+            --format '{{json .Manifest}}' | jq -r '.digest')
+
+          if [[ ! "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "Image digest verification failed."
+            exit 1
+          fi
+
+          docker pull "$REGISTRY/$IMAGE_NAME@$IMAGE_DIGEST"
+
+          PUBLISHED_IMAGE_ID=$(docker image inspect \
+            "$REGISTRY/$IMAGE_NAME@$IMAGE_DIGEST" \
+            --format '{{.Id}}')
+
+          LOCAL_IMAGE_ID=$(docker image inspect \
+            "$LOCAL_IMAGE" \
+            --format '{{.Id}}')
+
+          if [ "$PUBLISHED_IMAGE_ID" != "$LOCAL_IMAGE_ID" ]; then
+            echo "Published image does not match the validated image."
+            exit 1
+          fi
+
+          IMAGE_REVISION=$(docker image inspect \
+            "$REGISTRY/$IMAGE_NAME@$IMAGE_DIGEST" \
+            --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')
+
+          if [ "$IMAGE_REVISION" != "$GITHUB_SHA" ]; then
+            echo "Published image source revision verification failed."
+            exit 1
+          fi
+
+          echo "Published image digest verified successfully."
+          echo "IMAGE_DIGEST=$IMAGE_DIGEST" >> "$GITHUB_ENV"
+
+      # Confirm successful container image delivery.
+      - name: Verify delivery completion
+        shell: bash
+        run: |
+          echo "CloudOps ServiceDesk Docker image published successfully."
+          echo "Registry: $REGISTRY"
+          echo "Image: $REGISTRY/$IMAGE_NAME"
+          echo "Source commit: $GITHUB_SHA"
+          echo "Image digest: $IMAGE_DIGEST"
+
+      # Generate a delivery summary in GitHub Actions.
+      - name: Generate Continuous Delivery summary
+        shell: bash
+        run: |
+          {
+            echo "## CloudOps ServiceDesk - Continuous Delivery"
+            echo ""
+            echo "- Application validation: Passed"
+            echo "- Container security gate: Passed"
+            echo "- Container publication: Successful"
+            echo "- Image integrity verification: Passed"
+            echo "- Registry: $REGISTRY"
+            echo "- Image: $REGISTRY/$IMAGE_NAME"
+            echo "- Source commit: $GITHUB_SHA"
+            echo "- Image digest: $IMAGE_DIGEST"
+          } >> "$GITHUB_STEP_SUMMARY"
