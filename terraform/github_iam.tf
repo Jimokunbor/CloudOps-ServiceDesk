@@ -1,5 +1,6 @@
 # GitHub Actions IAM Trust Policy
 # Restricts AWS authentication to the CloudOps ServiceDesk main branch
+# using immutable GitHub owner and repository identifiers.
 
 data "aws_iam_policy_document" "github_actions_trust" {
   statement {
@@ -25,7 +26,7 @@ data "aws_iam_policy_document" "github_actions_trust" {
       variable = "token.actions.githubusercontent.com:sub"
 
       values = [
-        "repo:Jimokunbor/CloudOps-ServiceDesk:ref:refs/heads/main"
+        "repo:Jimokunbor@130062738/CloudOps-ServiceDesk@1314982228:ref:refs/heads/main"
       ]
     }
   }
