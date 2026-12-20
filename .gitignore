@@ -44,5 +44,16 @@ htmlcov/
 *.tfstate
 *.tfstate.*
 
+# Terraform execution plan files
+*.tfplan
+
+# Terraform environment-specific variable files
+*.tfvars
+*.tfvars.json
+
+# Allow non-sensitive Terraform configuration templates
+!*.tfvars.example
+!*.tfvars.json.example
+
 # Docker
 *.pid

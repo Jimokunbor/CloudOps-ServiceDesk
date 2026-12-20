@@ -1,4 +1,4 @@
-# CloudOps ServiceDesk - Continuous Integration and Delivery Pipeline
+﻿# CloudOps ServiceDesk - Continuous Integration and Delivery Pipeline
 
 name: CloudOps ServiceDesk CI/CD
 
@@ -31,7 +31,6 @@ jobs:
   python-validation:
     name: Python Application Validation
 
-    # Execute the job on an Ubuntu-based GitHub runner.
     runs-on: ubuntu-24.04
 
     timeout-minutes: 10
@@ -46,11 +45,10 @@ jobs:
       ENVIRONMENT: "testing"
       DEBUG: "False"
 
-      # Provide a temporary in-memory database configuration
-      # without requiring a running PostgreSQL server.
+      # Configure an isolated in-memory database.
       DATABASE_URL: "sqlite:///:memory:"
 
-      # Configure authentication parameters for isolated CI testing.
+      # Configure authentication parameters for CI testing.
       ALGORITHM: "HS256"
       ACCESS_TOKEN_EXPIRE_MINUTES: "30"
 
@@ -117,21 +115,29 @@ jobs:
     # and authorized manual workflow executions.
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
 
-    # Execute the delivery job on an Ubuntu-based GitHub runner.
     runs-on: ubuntu-24.04
 
     timeout-minutes: 30
 
-    # Grant only the permissions required for image publishing.
+    # Prevent simultaneous container delivery operations.
+    concurrency:
+      group: cloudops-servicedesk-container-delivery
+      cancel-in-progress: false
+
+    # Grant only the permissions required for image publication
+    # and AWS federated authentication.
     permissions:
       contents: read
       packages: write
+      id-token: write
 
-    # Configure GitHub Container Registry.
+    # Configure container registries and AWS deployment region.
     env:
       REGISTRY: ghcr.io
       IMAGE_NAME: jimokunbor/cloudops-servicedesk
       LOCAL_IMAGE: cloudops-servicedesk:delivery-validation
+      AWS_REGION: eu-west-1
+      ECR_REPOSITORY: cloudops-servicedesk
 
     steps:
 
@@ -141,7 +147,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Configure Docker Buildx for automated image building.
+      # Authenticate securely with Docker Hub.
       - name: Authenticate with Docker Hub
         uses: docker/login-action@v3
         with:
@@ -149,6 +155,7 @@ jobs:
           username: jimokunbor
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # Configure Docker Buildx for automated image building.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
         with:
@@ -205,6 +212,10 @@ jobs:
           vuln-type: "os,library"
           severity: "HIGH,CRITICAL"
 
+      # ========================================================
+      # GitHub Container Registry (GHCR)
+      # ========================================================
+
       # Authenticate securely with GitHub Container Registry
       # only after successful container security validation.
       - name: Authenticate with GitHub Container Registry
@@ -214,9 +225,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Tag and publish the same security-validated image
+      # Publish the same security-validated image to GHCR
       # without rebuilding or modifying its contents.
-      - name: Publish validated Docker image
+      - name: Publish validated Docker image to GHCR
         shell: bash
         env:
           IMAGE_TAGS: ${{ steps.metadata.outputs.tags }}
@@ -230,8 +241,8 @@ jobs:
             fi
           done <<< "$IMAGE_TAGS"
 
-      # Retrieve and verify the published image digest.
-      - name: Verify published image digest
+      # Retrieve and verify the GHCR image digest.
+      - name: Verify GHCR image digest
         shell: bash
         run: |
           set -euo pipefail
@@ -243,7 +254,7 @@ jobs:
             --format '{{json .Manifest}}' | jq -r '.digest')
 
           if [[ ! "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
-            echo "Image digest verification failed."
+            echo "GHCR image digest verification failed."
             exit 1
           fi
 
@@ -258,7 +269,7 @@ jobs:
             --format '{{.Id}}')
 
           if [ "$PUBLISHED_IMAGE_ID" != "$LOCAL_IMAGE_ID" ]; then
-            echo "Published image does not match the validated image."
+            echo "GHCR image does not match the validated image."
             exit 1
           fi
 
@@ -267,36 +278,197 @@ jobs:
             --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')
 
           if [ "$IMAGE_REVISION" != "$GITHUB_SHA" ]; then
-            echo "Published image source revision verification failed."
+            echo "GHCR source revision verification failed."
             exit 1
           fi
 
-          echo "Published image digest verified successfully."
+          echo "GHCR image digest verified successfully."
           echo "IMAGE_DIGEST=$IMAGE_DIGEST" >> "$GITHUB_ENV"
 
-      # Confirm successful container image delivery.
-      - name: Verify delivery completion
+      # ========================================================
+      # AWS Federated Authentication
+      # ========================================================
+
+      # Obtain temporary AWS credentials through GitHub OIDC.
+      # No permanent AWS access keys are stored in GitHub.
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: CloudOpsServiceDeskDelivery
+          role-duration-seconds: 900
+          mask-aws-account-id: true
+
+      # Verify successful AWS federated authentication.
+      - name: Verify AWS federated authentication
         shell: bash
         run: |
-          echo "CloudOps ServiceDesk Docker image published successfully."
-          echo "Registry: $REGISTRY"
-          echo "Image: $REGISTRY/$IMAGE_NAME"
-          echo "Source commit: $GITHUB_SHA"
-          echo "Image digest: $IMAGE_DIGEST"
+          set -euo pipefail
 
-      # Generate a delivery summary in GitHub Actions.
+          CALLER_ARN=$(aws sts get-caller-identity \
+            --query Arn \
+            --output text)
+
+          if [[ "$CALLER_ARN" != *":assumed-role/cloudops-servicedesk-github-actions/CloudOpsServiceDeskDelivery" ]]; then
+            echo "Unexpected AWS IAM role."
+            exit 1
+          fi
+
+          echo "AWS OIDC authentication verified successfully."
+          echo "Temporary IAM role credentials confirmed."
+
+      # ========================================================
+      # Amazon Elastic Container Registry (ECR)
+      # ========================================================
+
+      # Authenticate Docker with the private Amazon ECR registry.
+      - name: Authenticate with Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+        with:
+          mask-password: "true"
+
+      # Generate a unique immutable image tag for every run attempt.
+      # This prevents tag conflicts during workflow reruns.
+      - name: Configure Amazon ECR image reference
+        shell: bash
+        env:
+          ECR_REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+        run: |
+          set -euo pipefail
+
+          ECR_IMAGE_TAG="sha-${GITHUB_SHA}-run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          ECR_IMAGE_URI="$ECR_REGISTRY/$ECR_REPOSITORY"
+
+          echo "ECR_IMAGE_TAG=$ECR_IMAGE_TAG" >> "$GITHUB_ENV"
+          echo "ECR_IMAGE_URI=$ECR_IMAGE_URI" >> "$GITHUB_ENV"
+
+          echo "Immutable ECR image tag configured successfully."
+
+      # Publish the same security-validated Docker image to ECR.
+      # No additional image build is required.
+      - name: Publish validated Docker image to Amazon ECR
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker tag \
+            "$LOCAL_IMAGE" \
+            "$ECR_IMAGE_URI:$ECR_IMAGE_TAG"
+
+          docker push "$ECR_IMAGE_URI:$ECR_IMAGE_TAG"
+
+          echo "Amazon ECR image publication successful."
+
+      # Retrieve and verify the published ECR image digest.
+      - name: Verify Amazon ECR image digest
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ECR_IMAGE_DIGEST=$(aws ecr describe-images \
+            --region "$AWS_REGION" \
+            --repository-name "$ECR_REPOSITORY" \
+            --image-ids "imageTag=$ECR_IMAGE_TAG" \
+            --query 'imageDetails[0].imageDigest' \
+            --output text)
+
+          if [[ ! "$ECR_IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "Amazon ECR image digest verification failed."
+            exit 1
+          fi
+
+          docker pull "$ECR_IMAGE_URI@$ECR_IMAGE_DIGEST"
+
+          ECR_PUBLISHED_IMAGE_ID=$(docker image inspect \
+            "$ECR_IMAGE_URI@$ECR_IMAGE_DIGEST" \
+            --format '{{.Id}}')
+
+          LOCAL_IMAGE_ID=$(docker image inspect \
+            "$LOCAL_IMAGE" \
+            --format '{{.Id}}')
+
+          if [ "$ECR_PUBLISHED_IMAGE_ID" != "$LOCAL_IMAGE_ID" ]; then
+            echo "Amazon ECR image does not match the validated image."
+            exit 1
+          fi
+
+          ECR_IMAGE_REVISION=$(docker image inspect \
+            "$ECR_IMAGE_URI@$ECR_IMAGE_DIGEST" \
+            --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')
+
+          if [ "$ECR_IMAGE_REVISION" != "$GITHUB_SHA" ]; then
+            echo "Amazon ECR source revision verification failed."
+            exit 1
+          fi
+
+          echo "ECR_IMAGE_DIGEST=$ECR_IMAGE_DIGEST" >> "$GITHUB_ENV"
+
+          echo "Amazon ECR image digest verified successfully."
+          echo "Amazon ECR image source revision verified successfully."
+
+      # ========================================================
+      # Dual-Registry Delivery Verification
+      # ========================================================
+
+      # Confirm successful delivery to both container registries.
+      - name: Verify dual-registry delivery completion
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "GHCR delivery verification failed."
+            exit 1
+          fi
+
+          if [[ ! "$ECR_IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "Amazon ECR delivery verification failed."
+            exit 1
+          fi
+
+          echo "CloudOps ServiceDesk dual-registry delivery successful."
+          echo "GHCR image digest: $IMAGE_DIGEST"
+          echo "Amazon ECR image digest: $ECR_IMAGE_DIGEST"
+          echo "Source commit: $GITHUB_SHA"
+          echo "Both registries contain the validated application image."
+
+      # Generate the final delivery summary in GitHub Actions.
       - name: Generate Continuous Delivery summary
         shell: bash
         run: |
           {
             echo "## CloudOps ServiceDesk - Continuous Delivery"
             echo ""
+            echo "### Application and Security Validation"
+            echo ""
             echo "- Application validation: Passed"
             echo "- Container security gate: Passed"
+            echo "- AWS OIDC authentication: Passed"
+            echo "- Temporary AWS credentials: Verified"
+            echo ""
+            echo "### GitHub Container Registry"
+            echo ""
             echo "- Container publication: Successful"
             echo "- Image integrity verification: Passed"
             echo "- Registry: $REGISTRY"
             echo "- Image: $REGISTRY/$IMAGE_NAME"
-            echo "- Source commit: $GITHUB_SHA"
             echo "- Image digest: $IMAGE_DIGEST"
+            echo ""
+            echo "### Amazon Elastic Container Registry"
+            echo ""
+            echo "- Container publication: Successful"
+            echo "- Image integrity verification: Passed"
+            echo "- AWS region: $AWS_REGION"
+            echo "- Repository: $ECR_REPOSITORY"
+            echo "- Immutable image tag: $ECR_IMAGE_TAG"
+            echo "- Image digest: $ECR_IMAGE_DIGEST"
+            echo ""
+            echo "### Delivery Verification"
+            echo ""
+            echo "- Source commit: $GITHUB_SHA"
+            echo "- Dual-registry delivery: Successful"
+            echo "- Validated application image: Verified in both registries"
           } >> "$GITHUB_STEP_SUMMARY"
