@@ -2,7 +2,8 @@ import logging
 import os
 
 
-LOG_DIRECTORY = "logs"
+# Configure the logging directory for local and container environments.
+LOG_DIRECTORY = os.getenv("LOG_DIRECTORY", "logs")
 LOG_FILE = os.path.join(LOG_DIRECTORY, "cloudops.log")
 
 os.makedirs(LOG_DIRECTORY, exist_ok=True)
