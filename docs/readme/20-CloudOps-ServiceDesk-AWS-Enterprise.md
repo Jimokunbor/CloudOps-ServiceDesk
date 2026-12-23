@@ -1,3 +1,4 @@
+
 # CloudOps ServiceDesk AWS Enterprise
 
 Enterprise Cloud Infrastructure Documentation
@@ -14,9 +15,9 @@ Architecture Type: Production-Oriented Enterprise Infrastructure
 
 ---
 
-# 1. Introduction
+## 1. Introduction
 
-## Purpose
+### Purpose
 
 This document provides a consolidated overview of the Amazon Web Services (AWS) infrastructure developed for the CloudOps ServiceDesk platform. It documents the cloud architecture, Infrastructure as Code (IaC) implementation, enterprise networking, security, compute, storage and deployment strategy implemented throughout the project.
 
@@ -24,7 +25,7 @@ The infrastructure has been designed using AWS best practices and Terraform to d
 
 ---
 
-# 2. AWS Enterprise Architecture
+## 2. AWS Enterprise Architecture
 
 The CloudOps ServiceDesk infrastructure is deployed using a multi-tier AWS architecture consisting of networking, security, compute, load balancing and storage services.
 
@@ -50,9 +51,9 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ---
 
-# 3. AWS Services Implemented
+## 3. AWS Services Implemented
 
-## Networking
+### Networking
 
 - Amazon Virtual Private Cloud (VPC)
 - Public Subnets
@@ -64,7 +65,7 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ---
 
-## Identity and Security
+### Identity and Security
 
 - IAM Role
 - IAM Instance Profile
@@ -73,7 +74,7 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ---
 
-## Compute
+### Compute
 
 - Amazon EC2
 - Launch Template
@@ -81,7 +82,7 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ---
 
-## Load Balancing
+### Load Balancing
 
 - Application Load Balancer (ALB)
 - Target Group
@@ -89,7 +90,7 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ---
 
-## Storage
+### Storage
 
 - Amazon S3
 - Bucket Versioning
@@ -98,9 +99,9 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ---
 
-# 4. AWS Infrastructure Build Progress
+## 4. AWS Infrastructure Build Progress
 
-## Completed
+### Completed
 
 - Configure AWS Provider
 - Define Project Variables
@@ -122,13 +123,13 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ---
 
-## Current Phase
+### Current Phase
 
 - Amazon RDS PostgreSQL
 
 ---
 
-## Planned Enterprise Services
+### Planned Enterprise Services
 
 - AWS Secrets Manager
 - AWS Systems Manager (SSM)
@@ -143,10 +144,10 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ---
 
-# 5. Enterprise Infrastructure Summary
+## 5. Enterprise Infrastructure Summary
 
 | Category | Implementation Status |
-|-----------|-----------------------|
+| --- | --- |
 | Infrastructure as Code | Completed |
 | Enterprise Networking | Completed |
 | Security Configuration | Completed |
@@ -162,7 +163,7 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ---
 
-# 6. Enterprise Features
+## 6. Enterprise Features
 
 The AWS infrastructure currently provides:
 
@@ -181,7 +182,7 @@ The AWS infrastructure currently provides:
 
 ---
 
-# 7. AWS Roadmap
+## 7. AWS Roadmap
 
 The remaining enterprise infrastructure will be implemented in the following order:
 
@@ -199,7 +200,7 @@ The remaining enterprise infrastructure will be implemented in the following ord
 
 ---
 
-# 8. Repository References
+## 8. Repository References
 
 The detailed implementation of this infrastructure is documented throughout the project repository.
 
@@ -210,7 +211,7 @@ The detailed implementation of this infrastructure is documented throughout the 
 
 ---
 
-# 9. Document Status
+## 9. Document Status
 
 **Status:** Actively Maintained
 

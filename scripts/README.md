@@ -1,3 +1,4 @@
+
 # CloudOps ServiceDesk Scripts
 
 ## Overview
@@ -10,15 +11,15 @@ As the project evolves, additional scripts will be introduced to automate enterp
 
 ---
 
-# Current Scripts
+## Current Scripts
 
-## web_server.sh
+### web_server.sh
 
-### Purpose
+#### Web Server Configuration Purpose
 
 Automatically configures a newly created Amazon EC2 instance during its first boot using Terraform User Data.
 
-### Responsibilities
+#### Responsibilities
 
 - Updates the Ubuntu operating system
 - Installs the Apache Web Server
@@ -26,105 +27,105 @@ Automatically configures a newly created Amazon EC2 instance during its first bo
 - Starts the Apache service
 - Deploys the CloudOps ServiceDesk landing page
 
-### Used By
+#### Used By
 
 - Terraform EC2 Instance
 - Terraform Launch Template
 - Auto Scaling Group
 
-### Why It Is Important to CloudOps ServiceDesk
+#### Web Server Configuration Benefits
 
 This script automatically prepares every new EC2 instance with the required web server configuration, ensuring consistent deployments while eliminating manual server setup.
 
 ---
 
-# Planned Scripts
+## Planned Scripts
 
-## deploy_application.sh
+### deploy_application.sh
 
-### Purpose
+#### Application Deployment Purpose
 
 Deploys the latest version of the CloudOps ServiceDesk application to the production web server.
 
-### Why It Is Important to CloudOps ServiceDesk
+#### Application Deployment Benefits
 
 Automates application deployment, making software updates faster, more reliable and consistent across all application servers.
 
 ---
 
-## configure_ssm.sh
+### configure_ssm.sh
 
-### Purpose
+#### Systems Manager Configuration Purpose
 
 Registers Amazon EC2 instances with AWS Systems Manager (SSM) and configures secure remote administration.
 
-### Why It Is Important to CloudOps ServiceDesk
+#### Systems Manager Configuration Benefits
 
 Enables secure server management without requiring SSH access, improving operational security and simplifying infrastructure administration.
 
 ---
 
-## install_cloudwatch_agent.sh
+### install_cloudwatch_agent.sh
 
-### Purpose
+#### CloudWatch Agent Installation Purpose
 
 Installs and configures the Amazon CloudWatch Agent for centralized monitoring and log collection.
 
-### Why It Is Important to CloudOps ServiceDesk
+#### CloudWatch Agent Installation Benefits
 
 Provides continuous monitoring of infrastructure health, application performance and system logs, allowing issues to be identified and resolved quickly.
 
 ---
 
-## backup_database.sh
+### backup_database.sh
 
-### Purpose
+#### Database Backup Purpose
 
 Creates automated backups of the PostgreSQL database.
 
-### Why It Is Important to CloudOps ServiceDesk
+#### Database Backup Benefits
 
 Protects critical application data by creating regular database backups that can be used for recovery after failures or accidental data loss.
 
 ---
 
-## restore_database.sh
+### restore_database.sh
 
-### Purpose
+#### Database Restoration Purpose
 
 Restores PostgreSQL databases from previously created backups.
 
-### Why It Is Important to CloudOps ServiceDesk
+#### Database Restoration Benefits
 
 Supports disaster recovery by restoring application data quickly, reducing downtime and maintaining business continuity.
 
 ---
 
-## health_check.sh
+### health_check.sh
 
-### Purpose
+#### Health Check Purpose
 
 Performs automated health checks against the application, web server and supporting infrastructure.
 
-### Why It Is Important to CloudOps ServiceDesk
+#### Health Check Benefits
 
 Continuously verifies that application services are operating correctly, helping detect failures early and maintain a reliable production environment.
 
 ---
 
-## cleanup.sh
+### cleanup.sh
 
-### Purpose
+#### System Cleanup Purpose
 
 Performs routine server maintenance by removing temporary files and unnecessary system data.
 
-### Why It Is Important to CloudOps ServiceDesk
+#### System Cleanup Benefits
 
 Maintains server performance, optimizes storage usage and keeps the operating system clean and efficient over time.
 
 ---
 
-# Future Scripts
+## Future Scripts
 
 As additional AWS services are implemented, this directory may include automation scripts for:
 
@@ -142,6 +143,6 @@ As additional AWS services are implemented, this directory may include automatio
 
 ---
 
-# Status
+## Status
 
 Actively Maintained
