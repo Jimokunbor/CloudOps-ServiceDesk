@@ -17,10 +17,17 @@
     "current_milestone": "documentation-synchronisation",
     "last_reviewed": "2026-12-24",
     "latest_delivery": {
-      "source_commit": "3d78bb5",
-      "workflow_run_id": "51598222090",
+      "source_commit": "0d07f5c",
+      "workflow_run_id": "51640741749",
       "registry": "cloudops-servicedesk",
       "region": "eu-west-1"
+    },
+    "documentation_ci": {
+      "source_commit": "0d07f5cddda9d7e6cbc0d036e0814418f2de711b",
+      "workflow_run_id": "51640741900",
+      "run_number": 1,
+      "conclusion": "success",
+      "url": "https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/51640741900"
     }
   },
   "milestones": [
@@ -83,7 +90,6 @@
       "status": "in_progress",
       "summary": "Centralized metadata, repository source inspection, controlled Markdown generation, documentation reconciliation, requirements traceability, automated regression testing, delivery scope detection, dedicated documentation CI and pre-commit automation.",
       "outstanding": [
-        "Remote GitHub Actions documentation workflow validation",
         "Remote documentation-only delivery exclusion validation",
         "Final remote validation evidence registration"
       ],
@@ -111,7 +117,8 @@
         "scripts/documentation/tests/test_pre_commit.py"
       ],
       "evidence": [
-        179
+        179,
+        180
       ]
     },
     {
@@ -204,8 +211,8 @@
     {
       "id": "DOC-005",
       "requirement": "Automated documentation consistency checks",
-      "status": "in_progress",
-      "verification": "47 regression tests passed. Automatic pre-commit synchronisation and commit readiness validated locally. Remote GitHub Actions validation remains outstanding."
+      "status": "validated",
+      "verification": "47 local regression tests and pre-commit validation passed. Remote documentation CI workflow run 51640741900 completed successfully on source commit 0d07f5c."
     }
   ],
   "evidence_confidentiality_review": {

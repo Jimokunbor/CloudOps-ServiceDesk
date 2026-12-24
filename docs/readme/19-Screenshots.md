@@ -1330,15 +1330,21 @@ I recorded the successful local validation of my documentation synchronisation a
 
 ![Documentation Automation Pre-Commit Validation](../../screenshots/01-backend/179-Documentation-Automation-Pre-Commit-Validation.png)
 
+### Figure 180. GitHub Actions Documentation CI Validation
+
+I recorded the successful GitHub-hosted Ubuntu documentation CI execution associated with commit 0d07f5c and workflow run 51640741900. The dedicated Documentation Validation job completed successfully, confirming automated regression testing and documentation consistency validation in the remote CI environment. The existing application CI/CD workflow also completed successfully.
+
+![GitHub Actions Documentation CI Validation](../../screenshots/01-backend/180-GitHub-Actions-Documentation-CI-Validation.png)
+
 <!-- END GENERATED: evidence-register -->
 
 ## 13. Planned Work and Pending Validation
 
 <!-- BEGIN GENERATED: current-status -->
 
-I have registered 179 technical evidence records, covering Figures 1-179.
+I have registered 180 technical evidence records, covering Figures 1-180.
 
-The next available evidence number is 180.
+The next available evidence number is 181.
 
 ### Current Validation Status
 
@@ -1355,7 +1361,6 @@ The next available evidence number is 180.
 - Ongoing confidentiality review of remaining historical evidence.
 - Ongoing cloud cost review.
 - Production cost forecasting and validation.
-- Remote GitHub Actions documentation workflow validation.
 - Remote documentation-only delivery exclusion validation.
 - Final remote validation evidence registration.
 
@@ -1412,6 +1417,7 @@ I only record milestones as completed when their implementation and validation h
 | 2.16 | Added Figures 170-176 covering GitHub Actions IAM permissions, dual-registry CI/CD delivery, Amazon ECR image publication, non-root container security hardening and hardened image delivery verification. Final visual evidence review and ECR vulnerability acceptance remain pending. |
 | 2.17 | Added Figures 177-178 covering the Amazon ECR vulnerability assessment, development-stage security review and residual security risks. Production security acceptance remains outstanding. |
 | 2.18 | Added Figure 179 documenting automatic pre-commit documentation synchronisation, successful execution of 47 regression tests and local Git commit readiness. |
+| 2.19 | Added Figure 180 documenting successful remote GitHub Actions documentation CI execution, regression testing and documentation consistency validation. |
 
 ## 17. Document Status
 

@@ -1612,6 +1612,15 @@
       "display": "image",
       "caption_markdown": "I recorded the successful local validation of my documentation synchronisation and Git pre-commit automation. After automatically synchronising 12 outdated documentation files, I validated all 47 automated regression tests, documentation consistency and staged Git changes. The pre-commit hook completed successfully with exit code zero. Remote GitHub Actions validation remains a separate acceptance activity.",
       "verification": "locally_validated"
+    },
+    {
+      "number": 180,
+      "title": "GitHub Actions Documentation CI Validation",
+      "path": "screenshots/01-backend/180-GitHub-Actions-Documentation-CI-Validation.png",
+      "alt_text": "GitHub Actions Documentation CI Validation",
+      "display": "image",
+      "caption_markdown": "I recorded the successful GitHub-hosted Ubuntu documentation CI execution associated with commit 0d07f5c and workflow run 51640741900. The dedicated Documentation Validation job completed successfully, confirming automated regression testing and documentation consistency validation in the remote CI environment. The existing application CI/CD workflow also completed successfully.",
+      "verification": "remotely_validated"
     }
   ]
 }

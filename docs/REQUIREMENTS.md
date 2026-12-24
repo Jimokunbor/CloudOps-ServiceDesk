@@ -605,6 +605,6 @@ This section is generated from the project metadata and repository source invent
 | DOC-002 | Preservation of manually authored content | validated | Controlled reconciliation, historical preservation, revision protection and rollback tests passed. |
 | DOC-003 | Screenshot reference validation | validated | Evidence registry, sequential numbering and screenshot reference validation passed. |
 | DOC-004 | Sensitive information exclusion | in progress | Sensitive source path exclusion tests passed. Targeted credential-related evidence review completed. Ongoing historical evidence confidentiality review remains required. |
-| DOC-005 | Automated documentation consistency checks | in progress | 47 regression tests passed. Automatic pre-commit synchronisation and commit readiness validated locally. Remote GitHub Actions validation remains outstanding. |
+| DOC-005 | Automated documentation consistency checks | validated | 47 local regression tests and pre-commit validation passed. Remote documentation CI workflow run 51640741900 completed successfully on source commit 0d07f5c. |
 
 <!-- END GENERATED: documentation-sync -->
