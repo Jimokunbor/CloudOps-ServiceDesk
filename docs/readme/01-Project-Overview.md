@@ -1,496 +1,212 @@
 # Project Overview
 
-## Overview
+## 1. Introduction
 
-CloudOps ServiceDesk is an enterprise-style Information Technology Service Management (ITSM) platform developed to demonstrate modern software engineering, cloud engineering, DevOps, Infrastructure as Code (IaC), cloud architecture and cloud-native deployment practices.
+CloudOps ServiceDesk is an enterprise-style Information Technology Service Management (ITSM) platform that I am developing to demonstrate practical software engineering, cloud engineering and DevOps skills.
 
-The platform simulates a real-world enterprise service desk where users submit IT support requests, technicians manage assigned incidents and administrators oversee operational activities through secure, role-based workflows.
+I designed the platform around a service desk workflow in which users submit IT support requests, technicians manage assigned tickets and administrators oversee support operations through role-based access control.
 
-Rather than focusing solely on application development, this project demonstrates the complete software delivery lifecycle—from requirements analysis and system architecture to backend development, database design, infrastructure automation, cloud networking, compute provisioning, containerization, monitoring and cloud deployment.
+My approach extends beyond backend development. I am building and validating the application, database, container environment, cloud infrastructure and software delivery pipeline as connected parts of the same engineering project.
 
-CloudOps ServiceDesk is being developed as a production-oriented engineering project that reflects the technologies, development practices and operational standards commonly adopted by enterprise organisations.
+## 2. Business Problem
 
----
+Organisations depend on reliable IT support to maintain business continuity. Fragmented support processes, manual ticket assignment, inconsistent access controls and limited operational visibility can make incidents difficult to manage.
 
-# Business Problem
+CloudOps ServiceDesk addresses these problems through a structured ticket management API, controlled access to application resources and a consistent approach to infrastructure provisioning and software delivery.
 
-Modern organisations rely heavily on efficient IT support operations to minimise service disruption and maintain business continuity. Traditional support processes often suffer from fragmented workflows, inconsistent ticket management, limited operational visibility and manual administrative tasks.
+## 3. Project Objectives
 
-CloudOps ServiceDesk addresses these challenges by providing a structured platform for managing support requests, assigning incidents to technicians, tracking ticket lifecycles, enforcing secure access control and deploying enterprise infrastructure using Infrastructure as Code (IaC) for consistent, repeatable and scalable cloud environments.
+- Develop a maintainable REST API with secure authentication and authorization.
+- Implement ticket management and role-based support workflows.
+- Maintain a relational database with version-controlled schema migrations.
+- Integrate background processing, caching, health checks and application logging.
+- Introduce AI-assisted ticket management through a dedicated service layer.
+- Build reproducible container environments and automate application testing.
+- Provision AWS infrastructure using Terraform and automate server configuration using Ansible.
+- Establish secure, traceable container delivery through GitHub Actions.
+- Manage infrastructure costs throughout development and testing.
+- Extend the platform towards container orchestration, observability and production deployment.
 
----
+## 4. Application Foundation
 
-# Project Vision
+### 4.1 Backend Engineering
 
-The long-term vision of CloudOps ServiceDesk is to evolve into a fully featured cloud-native IT Service Management platform that demonstrates enterprise backend engineering, Infrastructure as Code, automated deployment, cloud networking, cloud security, container orchestration, observability and modern DevOps practices.
+I developed the backend using Python and FastAPI, separating API routes, business services, database models, request and response schemas, security dependencies and application configuration.
 
-As development progresses, the platform will incorporate advanced enterprise capabilities including infrastructure automation, configuration management, continuous integration and deployment, monitoring, centralized logging, cloud deployment, Kubernetes orchestration, high availability and production-ready scalability.
+The API uses OpenAPI and Swagger UI for documentation and interactive testing. Dedicated health endpoints support application availability checks.
 
----
+### 4.2 Authentication and Authorization
 
-# Project Goals
+The authentication layer supports user registration, login, password hashing, JWT access tokens, bearer authentication and retrieval of the authenticated user's profile.
 
-The primary goals of this project are to:
+Role-Based Access Control (RBAC) separates application permissions through defined user roles and protected API endpoints. Authentication and access restrictions are included in automated security testing.
 
-- Develop a secure enterprise REST API.
-- Implement Role-Based Access Control (RBAC).
-- Build a scalable ticket management platform.
-- Demonstrate modern software engineering principles.
-- Design and provision enterprise AWS infrastructure using Terraform.
-- Implement secure cloud networking with Amazon VPC.
-- Automate server configuration using Ansible.
-- Containerize services using Docker.
-- Deploy workloads using Kubernetes.
-- Automate software delivery using GitHub Actions.
-- Deploy the platform to Amazon Web Services (AWS).
-- Implement enterprise monitoring, logging and observability.
-- Produce professional technical documentation throughout the development lifecycle.
+### 4.3 Ticket Management
 
----
+The ticket management layer provides the foundation for creating and retrieving support tickets, assigning tickets to technicians, tracking ownership and managing ticket status. Ticket models, schemas and services separate data persistence from application workflows.
 
-# Key Objectives
+Further service desk capabilities are maintained in the project roadmap.
 
-## Introduction
+### 4.4 Database Engineering
 
-CloudOps ServiceDesk was developed to demonstrate the practical application of modern software engineering, cloud engineering and DevOps principles through the design and implementation of an enterprise-style Information Technology Service Management (ITSM) platform.
+I integrated PostgreSQL with SQLAlchemy ORM and Alembic to manage relational data and database schema changes. The user and ticket models use UUID identifiers and relationships for ticket ownership and assignment.
 
-Rather than focusing solely on backend development, the project demonstrates the complete software delivery lifecycle, including secure application development, database engineering, Infrastructure as Code (IaC), cloud infrastructure provisioning, cloud networking, deployment automation, monitoring, technical documentation and operational best practices.
+Database migrations support repeatable schema initialization and controlled changes across application environments.
 
-The objectives defined below guide every stage of the project's development and serve as measurable goals throughout each implementation milestone.
+### 4.5 Background Processing and Logging
 
----
+Redis provides the supporting in-memory service and message broker for Celery. Background task processing allows work to be handled outside the main API request cycle.
 
-## Primary Objectives
+Structured application logging, environment-specific configuration and health checks support development, troubleshooting and runtime verification.
 
-### Build an Enterprise ITSM Platform
+### 4.6 Artificial Intelligence Integration
 
-Develop a secure and scalable IT Service Management platform capable of supporting incident management, ticket lifecycle management, user administration and operational workflows commonly found within enterprise environments.
+I introduced a modular AI service layer with provider abstraction, configuration, prompts, schemas and dedicated API endpoints for ticket classification, summarization and priority recommendation.
 
----
+The internal service layer has been tested through Swagger UI. Integration with an external large language model provider remains a future extension.
 
-### Demonstrate Modern Backend Engineering
+## 5. Containerization and Security
 
-Design and implement a production-oriented RESTful API using FastAPI while following clean architecture, modular design principles, dependency injection and maintainable coding standards.
+I packaged the application using Docker and Docker Compose to provide a reproducible multi-container environment containing FastAPI, PostgreSQL, Redis, Celery and Nginx.
 
----
+Nginx provides reverse proxy routing, while container networking, persistent storage and health checks support the local application environment.
 
-### Implement Secure Authentication and Authorization
+The container hardening phase included dependency remediation, sensitive-file exclusion, image vulnerability scanning, isolated Linux container testing and runtime verification. Separate application and testing Dockerfiles support delivery and automated testing requirements.
 
-Develop a secure authentication system using JWT and OAuth2 while enforcing Role-Based Access Control (RBAC) to protect application resources, administrative functions and enterprise APIs.
+Database migration, application health and authentication integration were verified as part of the hardened container validation process.
 
----
+## 6. AWS Infrastructure Engineering
 
-### Design a Reliable Relational Database
+I used Terraform to define, provision and manage AWS infrastructure in a repeatable manner. The following capabilities were implemented and exercised during the infrastructure development phases. Historical deployment evidence does not imply that every resource remains running today.
 
-Develop a normalized PostgreSQL database supported by SQLAlchemy ORM and Alembic migrations to ensure data integrity, maintainability and version-controlled schema evolution.
+### 6.1 Networking and Access Control
 
----
+- Amazon VPC with public and private subnets.
+- Internet Gateway, NAT Gateway and route tables.
+- Security groups, IAM roles and instance profiles.
+- Amazon S3 gateway VPC endpoint and VPC peering configuration.
+- AWS Systems Manager and Session Manager integration.
 
-### Build Enterprise Cloud Infrastructure
+### 6.2 Compute and Traffic Management
 
-Design and provision enterprise AWS infrastructure using Terraform, including networking, compute resources, security configuration and reusable Infrastructure as Code (IaC) components that enable consistent, repeatable and automated cloud deployments.
+- Amazon EC2 and Apache web server provisioning.
+- Application Load Balancer, listeners and target group health checks.
+- Launch templates and Auto Scaling Group configuration.
+- Public access verification of the CloudOps ServiceDesk landing page.
 
----
+### 6.3 Storage and Database Services
 
-### Implement Secure Cloud Networking
+- Amazon S3 with versioning, encryption and lifecycle configuration.
+- Amazon RDS PostgreSQL with private networking and security controls.
+- AWS Secrets Manager integration for database credentials.
+- RDS recovery snapshot creation and preservation during database decommissioning.
 
-Design a secure and scalable cloud networking architecture using Amazon Virtual Private Cloud (VPC), public and private subnets, Internet Gateway, NAT Gateway, route tables and security groups following AWS networking best practices.
+### 6.4 DNS and HTTPS
 
----
+I configured Amazon Route 53 hosted zones and DNS records, integrated AWS Certificate Manager (ACM) and verified HTTPS access through the Application Load Balancer, including HTTP-to-HTTPS redirection.
 
-### Automate Server Configuration
+This phase validated the cloud web infrastructure and landing page. It did not establish a permanent production deployment of the complete FastAPI platform.
 
-Implement automated server provisioning and configuration management using Ansible to reduce manual deployment tasks, standardize server configuration and improve operational consistency.
+### 6.5 FinOps and Infrastructure Lifecycle
 
----
+I introduced Terraform-managed AWS budgets, cost alerts and Cost Explorer reviews to monitor infrastructure expenditure.
 
-### Containerize the Application
+After completing selected infrastructure tests, I decommissioned resources where appropriate, preserved database recovery snapshots and verified the resulting Terraform state. This approach allows infrastructure capabilities to be tested without unnecessarily maintaining all resources continuously.
 
-Package the application using Docker to create portable, reproducible environments suitable for development, testing and production deployment.
+## 7. Configuration Management
 
----
+I used Ansible to demonstrate automated system verification, Apache provisioning and deployment of the CloudOps ServiceDesk website.
 
-### Deploy with Kubernetes
+Connectivity checks, HTTP response verification and repeated playbook execution were used to validate configuration consistency and idempotency.
 
-Deploy containerized workloads using Kubernetes to demonstrate scalable application orchestration, service discovery, configuration management, workload resilience and high availability.
+## 8. Continuous Integration and Continuous Delivery
 
----
+### 8.1 Continuous Integration
 
-### Implement CI/CD
+I configured GitHub Actions to validate application changes through an isolated Ubuntu-based testing environment. The workflow runs on pushes and pull requests targeting the main branch and supports manual execution.
 
-Develop an automated Continuous Integration and Continuous Deployment pipeline using GitHub Actions to streamline software delivery, automate testing and improve deployment reliability.
+The validation job uses Python, an in-memory SQLite database and a temporary authentication secret. It installs development dependencies, checks dependency consistency, compiles Python source files and runs automated Pytest tests.
 
----
+### 8.2 Container Build and Security Validation
 
-### Deploy to Amazon Web Services
+The delivery job runs after successful application validation and is restricted to main-branch pushes and manual executions on the main branch.
 
-Host the complete platform within Amazon Web Services (AWS) while implementing enterprise networking, compute, storage, security, monitoring and scalable application deployment.
+Docker Buildx builds the Linux application image once for security validation. Trivy reports high and critical vulnerabilities, including those without available fixes. A separate security gate prevents publication when fixable high or critical vulnerabilities are detected.
 
----
+Passing this gate does not mean that the image contains no vulnerabilities.
 
-### Implement Enterprise Monitoring
+### 8.3 Dual-Registry Container Delivery
 
-Integrate enterprise monitoring and observability tools to collect application metrics, monitor infrastructure health, visualize operational data, centralize logs and improve operational visibility.
+I extended the delivery pipeline to publish the same validated application image to GitHub Container Registry (GHCR) and Amazon Elastic Container Registry (ECR), without rebuilding the image between publications.
 
----
+GHCR uses latest and source-commit tags. ECR uses a unique tag containing the source commit, workflow run identifier and run attempt.
 
-### Produce Professional Documentation
+The workflow verifies each registry image digest, compares the published image ID with the locally validated image ID and checks the source revision recorded in the image metadata.
 
-Maintain comprehensive technical documentation throughout the project lifecycle to ensure every engineering decision, implementation milestone, architectural component and cloud infrastructure deployment is clearly documented.
+### 8.4 AWS Federated Authentication
 
----
+GitHub Actions uses OpenID Connect (OIDC) to assume a dedicated AWS IAM role and obtain temporary credentials instead of relying on permanent AWS access keys in GitHub.
 
-# Long-Term Objectives
+The delivery workflow requests a 900-second role session and verifies the assumed role identity before authenticating with Amazon ECR.
 
-As development progresses, CloudOps ServiceDesk will continue evolving into a production-oriented cloud-native platform capable of demonstrating enterprise backend engineering, Infrastructure as Code (IaC), cloud networking, DevOps automation, container orchestration, cloud infrastructure management, observability, security and operational excellence.
+### 8.5 Amazon ECR Configuration
 
-The long-term objective is to produce a complete engineering portfolio that reflects the technologies, development standards, cloud architecture and deployment practices commonly adopted within modern enterprise environments, while demonstrating end-to-end implementation from software development through production-ready cloud infrastructure.
+I defined the private ECR repository in Terraform in the Europe (Ireland) region, `eu-west-1`.
 
----
+The repository configuration includes immutable image tags, AES-256 encryption, vulnerability scanning on push, resource tagging and a lifecycle policy configured to retain the two most recently pushed images.
 
-# Intended Audience
+The latest delivery workflow successfully completed application validation, container security validation, AWS authentication and dual-registry publication. Final review of the ECR vulnerability assessment and delivery evidence remains pending.
 
-This project is intended for:
+## 9. Current Development Status
 
-- Technical Recruiters
-- Hiring Managers
-- Software Engineers
-- Backend Developers
-- Cloud Engineers
-- DevOps Engineers
-- Platform Engineers
-- Site Reliability Engineers (SREs)
-- Infrastructure Engineers
-- Solutions Architects
-- Students studying cloud technologies
-- Developers interested in enterprise software architecture
+The application foundation, container environment, AWS infrastructure exercises, configuration management, automated testing and secure container delivery workflow have been implemented.
 
----
+The latest implementation checkpoint is commit `72cb8ac`, which hardens the container runtime and finalizes the AWS OIDC delivery workflow. The subsequent documentation formatting commit does not introduce new application capabilities.
 
-# Project Highlights
+The project remains under active development. The current delivery pipeline publishes validated images to container registries; it does not automatically deploy the complete application to a live production environment.
 
-CloudOps ServiceDesk demonstrates practical experience in:
+## 10. Planned Development
 
-- Enterprise REST API Development
-- Secure Authentication and Authorization
-- Role-Based Access Control (RBAC)
-- PostgreSQL Database Design
-- Database Version Control using Alembic
-- Infrastructure as Code (Terraform)
-- Amazon Virtual Private Cloud (VPC)
-- Public and Private Network Architecture
-- Internet Gateway and NAT Gateway Configuration
-- Route Table Configuration
-- Security Group Design
-- Amazon EC2 Deployment
-- Apache Web Server Provisioning
-- Application Load Balancer (ALB)
-- Configuration Management (Ansible)
-- Containerization (Docker)
-- Container Orchestration (Kubernetes)
-- Cloud Deployment (AWS)
-- Continuous Integration and Continuous Deployment (CI/CD)
-- Monitoring and Observability
-- Enterprise Documentation
-- Production-Oriented Software Engineering
+The remaining roadmap includes:
 
----
+- Extended user administration, ticket workflows, SLA management, reporting, search, notifications and audit capabilities.
+- Additional authentication and security enhancements, including MFA, SSO and refresh-token support.
+- Application integration with cloud storage and managed database services for production use.
+- Kubernetes orchestration, including workload resilience and scaling, with Amazon EKS as a planned AWS option.
+- Prometheus, Grafana and Loki integration for metrics, dashboards and centralized logging.
+- Further AWS monitoring, audit and security controls, including CloudWatch, CloudTrail and AWS WAF.
+- Automated production deployment, operational recovery and end-to-end production validation.
 
-# Platform Features
+## 11. Development Approach
 
-## Introduction
+I follow a milestone-based engineering process:
 
-CloudOps ServiceDesk is designed as an enterprise-style Information Technology Service Management (ITSM) platform. Its capabilities are introduced through milestone-based development, ensuring that each feature is fully implemented, tested, documented and validated before progressing to the next phase.
+1. Analyse requirements and define the implementation scope.
+2. Review the existing architecture and source code.
+3. Design and implement the required changes.
+4. Test functionality, integration and security.
+5. Verify the results and capture relevant evidence.
+6. Review infrastructure costs and resource lifecycle requirements.
+7. Update technical documentation.
+8. Commit and push validated changes to GitHub.
 
-The platform combines enterprise backend engineering, cloud infrastructure, DevOps automation and Artificial Intelligence services to provide a modern IT Service Management solution.
+This process keeps implementation, verification and documentation aligned throughout development.
 
----
+## 12. Intended Audience
 
-# Current Features
+CloudOps ServiceDesk is an engineering portfolio project intended for technical recruiters, hiring managers, software engineers, cloud engineers, DevOps engineers and other infrastructure and platform engineering professionals.
 
-The following features are currently available within the platform.
+It also provides a practical reference for developers studying the relationship between application engineering, cloud infrastructure and software delivery.
 
-## Authentication
+## 13. Related Documentation
 
-- User Registration
-- Secure User Login
-- Password Hashing
-- JWT Authentication
-- OAuth2 Password Flow
-- Protected API Endpoints
-- Current User Profile
-- Access Token Generation
-- Bearer Token Authentication
-
----
-
-## Authorization
-
-- Role-Based Access Control (RBAC)
-- Administrator Role
-- Technician Role
-- User Role
-- Endpoint Authorization
-- Permission Validation
-- Role-Based Endpoint Protection
-
----
-
-## Ticket Management
-
-- Create Support Tickets
-- View Tickets
-- Update Tickets
-- Delete Tickets
-- Assign Tickets to Technicians
-- View Assigned Tickets
-- Update Ticket Status
-- Dashboard Summary
-- Ticket Ownership
-- Ticket Workflow Management
-
----
-
-## Artificial Intelligence
-
-- AI Service Layer
-- Provider Abstraction Layer
-- AI Configuration
-- Ticket Classification
-- Ticket Summarization
-- Ticket Priority Recommendation
-- AI REST API Endpoints
-- Swagger AI Documentation
-
----
-
-## Database
-
-- PostgreSQL Integration
-- SQLAlchemy ORM
-- Alembic Database Migrations
-- UUID Primary Keys
-- Relational Data Model
-- Version-Controlled Database Schema
-
----
-
-## API
-
-- RESTful API
-- FastAPI Framework
-- Swagger UI
-- OpenAPI Specification
-- Request Validation
-- Response Validation
-- Interactive API Documentation
-- Enterprise Health API
-
----
-
-## Containerization
-
-- Docker
-- Docker Compose
-- Multi-Container Architecture
-- Docker Networking
-- Persistent Volumes
-- Docker Health Checks
-- Nginx Reverse Proxy
-- Redis Integration
-- Celery Background Processing
-- Structured Logging
-
----
-
-## Cloud Infrastructure
-
-- Infrastructure as Code (Terraform)
-- AWS CLI Integration
-- Amazon Virtual Private Cloud (VPC)
-- Public Subnets
-- Private Subnets
-- Internet Gateway
-- NAT Gateway
-- Public Route Tables
-- Private Route Tables
-- Security Groups
-- IAM Roles and Instance Profiles
-- Amazon EC2 Deployment
-- Apache Web Server Provisioning
-- Application Load Balancer (ALB)
-- Automated Infrastructure Deployment
-- Resource Tagging
-
----
-
-# Planned Enterprise Features
-
-The following capabilities will be implemented throughout future development milestones.
-
-## User Management
-
-- User Profile Management
-- Department Management
-- Account Activation
-- Password Reset
-- User Preferences
-
----
-
-## Ticket Enhancements
-
-- Categories
-- Priority Management
-- SLA Tracking
-- Due Dates
-- Attachments
-- Internal Notes
-- Ticket Tags
-- Escalation Rules
-- Ticket Reopening
-- Ticket History
-
----
-
-## Dashboard and Reporting
-
-- Administrator Dashboard
-- Technician Dashboard
-- End User Dashboard
-- Analytics
-- Operational Reports
-- Performance Reports
-- SLA Reports
-
----
-
-## Search
-
-- Global Search
-- Advanced Filtering
-- Sorting
-- Saved Searches
-
----
-
-## Notifications
-
-- Email Notifications
-- Assignment Notifications
-- Status Change Notifications
-- Reminder Notifications
-
----
-
-## Audit and Compliance
-
-- Audit Logs
-- Activity Timeline
-- User Activity Reports
-- Security Event Logging
-
----
-
-## AWS Infrastructure
-
-- Auto Scaling Group
-- Launch Template
-- Amazon S3
-- Amazon RDS PostgreSQL
-- AWS Secrets Manager
-- Systems Manager (SSM)
-- VPC Endpoints
-- Route 53
-- AWS Certificate Manager (ACM)
-- CloudWatch
-- CloudTrail
-- AWS WAF
-- Backup Strategy
-
----
-
-## Configuration Management
-
-- Ansible
-- Automated Server Provisioning
-- Configuration Standardization
-- Deployment Automation
-
----
-
-## DevOps
-
-- GitHub Actions
-- Continuous Integration
-- Continuous Deployment
-- Automated Testing
-- Infrastructure Automation
-
----
-
-## Container Orchestration
-
-- Kubernetes
-- Amazon EKS
-- High Availability
-- Self-Healing Workloads
-- Horizontal Scaling
-
----
-
-## Monitoring and Observability
-
-- Prometheus
-- Grafana
-- Loki
-- Centralized Logging
-- Performance Monitoring
-- Metrics Collection
-- Alert Management
-
----
-
-## Storage
-
-- Amazon S3
-- File Uploads
-- Backup Storage
-
----
-
-## Security
-
-- Multi-Factor Authentication (MFA)
-- Single Sign-On (SSO)
-- Refresh Tokens
-- Secrets Management
-- Security Hardening
-
----
-
-# Development Approach
-
-Every new feature follows the same engineering lifecycle:
-
-1. Requirements Analysis
-2. System Design
-3. Implementation
-4. Testing
-5. Verification
-6. Documentation
-7. Technical Review
-8. Git Commit
-9. Push to GitHub
-
-This structured approach ensures that every capability is fully implemented, verified, documented and committed before development proceeds to the next milestone, maintaining consistency with the project's enterprise architecture and long-term roadmap.
-
----
-
-# Current Development Status
-
-CloudOps ServiceDesk is currently under active development.
-
-The enterprise backend platform has been successfully implemented, together with the initial AWS cloud infrastructure provisioned using Terraform. The current infrastructure includes a Virtual Private Cloud (VPC), public and private subnets, Internet Gateway, NAT Gateway, public and private route tables, security groups, IAM roles and instance profiles, an Amazon EC2 web server and an Application Load Balancer (ALB), all automatically provisioned through Infrastructure as Code (IaC).
-
-Development is now progressing toward implementing an Auto Scaling Group (ASG), Amazon S3, Amazon RDS PostgreSQL, AWS Secrets Manager, Systems Manager (SSM), VPC Endpoints, CloudWatch monitoring, Route 53, AWS Certificate Manager (ACM), CloudTrail, AWS WAF and the remaining cloud infrastructure required for a highly available, resilient and enterprise-ready deployment.
+- [System Architecture](03-System-Architecture.md)
+- [Project Structure](04-Project-Structure.md)
+- [Security](09-Security.md)
+- [DevOps](10-DevOps.md)
+- [Infrastructure](11-Infrastructure.md)
+- [Deployment](12-Deployment.md)
+- [Project Status](15-Project-Status.md)
+- [Roadmap](16-Roadmap.md)
+- [Implementation Evidence](19-Screenshots.md)
+- [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)

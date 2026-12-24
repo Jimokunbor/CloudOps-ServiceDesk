@@ -1,361 +1,214 @@
 # Enterprise Technologies
 
-## Introduction
+## 1. Introduction
 
-CloudOps ServiceDesk has been designed as an enterprise-oriented engineering project that demonstrates technologies, architectural patterns and operational practices commonly adopted within modern software engineering, cloud computing, Infrastructure as Code (IaC) and DevOps environments.
+I am developing CloudOps ServiceDesk as an enterprise-oriented engineering project that brings together software development, cloud infrastructure, security, automation and operational practices. My objective is to demonstrate the software delivery lifecycle through incremental, documented and validated implementations rather than claim production readiness before it has been established.
 
-Rather than focusing solely on application functionality, the project demonstrates the complete software delivery lifecycle, including backend engineering, database design, cloud infrastructure provisioning, automation, containerization, deployment, monitoring and enterprise documentation.
+## 2. Implementation Status
 
-The following sections describe the enterprise technologies and engineering disciplines demonstrated throughout the project.
+The technology descriptions in this document distinguish implemented foundations, previously validated infrastructure, delivery capabilities awaiting final acceptance and planned work. Historical AWS validation does not imply that the resources remain running. Dependency versions describe the reviewed configuration rather than a new runtime inventory.
 
----
+## 3. Backend Engineering
 
-# Enterprise Software Engineering
+The application uses a modular FastAPI architecture with API routers, business services, database models, schemas and dependency injection. Uvicorn provides the ASGI runtime, while Pydantic supports request and response validation. OpenAPI and Swagger UI provide API discovery and interactive verification.
 
-## Backend Engineering
+| Technology | Configured version |
+| --- | --- |
+| Python container runtime | 3.14.11 |
+| FastAPI | 0.140.10 |
+| Uvicorn | 0.51.0 |
+| Pydantic | 2.13.4 |
+| Starlette | 1.3.1 |
 
-CloudOps ServiceDesk demonstrates enterprise backend development through:
+Status: Implemented.
 
-- Modular application architecture.
-- Layered application design.
-- RESTful API development.
-- Business service separation.
-- Dependency Injection.
-- Request validation.
-- Response validation.
-- Enterprise service architecture.
+## 4. Authentication and Authorization
 
-Current Status
+The identity foundation uses JWT authentication, OAuth2 password-form login, bcrypt password hashing and current-user dependencies. The role model defines user, technician, manager and administrator roles. Protected routes and selected role checks are implemented; comprehensive authorization enforcement and security remediation remain outstanding.
 
-Implemented
+| Technology | Configured version |
+| --- | --- |
+| PyJWT | 2.15.1 |
+| bcrypt | 4.0.1 |
+| Passlib | 1.7.4 |
+| cryptography | 50.0.0 |
 
----
+Status: Implemented foundation; security review and remediation pending.
 
-## Authentication and Authorization
+## 5. Database Engineering
 
-The project demonstrates secure identity and access management using:
+PostgreSQL provides relational persistence for users and tickets. SQLAlchemy manages database models, sessions and entity relationships. UUID identifiers, foreign keys and Alembic migrations support consistent schema management. The database and application ticket-status definitions require reconciliation.
 
-- JWT Authentication.
-- OAuth2 Password Flow.
-- Role-Based Access Control (RBAC).
-- Password hashing.
-- Protected API endpoints.
-- Current user validation.
+| Technology | Configured version |
+| --- | --- |
+| PostgreSQL container | 17 |
+| SQLAlchemy | 2.0.51 |
+| Psycopg | 3.3.4 |
+| Alembic | 1.18.5 |
 
-Current Status
+Status: Implemented; schema consistency review pending.
 
-Implemented
+## 6. IT Service Management and API Engineering
 
----
+The ticketing foundation supports creation, retrieval, assignment, updates, status transitions and assigned-ticket dashboard counts. Authentication and ticket endpoints are organized into separate routers. Advanced incident, problem, change, asset and knowledge management remain roadmap capabilities rather than verified complete modules.
 
-## Database Engineering
+Status: Core ticketing implemented; advanced ITSM planned.
 
-The platform demonstrates enterprise database practices through:
+## 7. Artificial Intelligence Engineering
 
-- PostgreSQL.
-- SQLAlchemy ORM.
-- Alembic database migrations.
-- UUID primary keys.
-- Relational database design.
-- Entity relationships.
-- Version-controlled schema management.
+The AI module separates configuration, prompts, schemas, provider interfaces and service logic. Classification, summarization and priority recommendation endpoints demonstrate the intended integration architecture. OpenAI, Azure, Ollama and Amazon Bedrock provider classes currently return placeholder responses. Live inference, provider credentials, output validation and production controls are not yet established.
 
-Current Status
+Status: Architectural foundation implemented; live provider integration planned.
 
-Implemented
+## 8. Containerization and Reverse Proxy
 
----
+Docker packages the application using a Python slim-trixie base image. Docker Compose coordinates the FastAPI application, PostgreSQL, Redis, Celery worker and Nginx. The application image runs under a dedicated non-root user and excludes development artifacts and sensitive configuration from its build context. Nginx forwards HTTP requests to the application container and supplies forwarded request headers.
 
-## API Engineering
+The local Compose configuration is a development platform, not a hardened production orchestration environment.
 
-The REST API demonstrates:
+Status: Implemented and previously validated.
 
-- REST architectural principles.
-- JSON communication.
-- OpenAPI Specification.
-- Swagger UI documentation.
-- Request validation.
-- Response validation.
-- Consistent error handling.
-- Modular endpoint organization.
+## 9. Redis and Background Processing
 
-Current Status
+Redis provides the Celery message broker and result backend. The Redis Python client is pinned to 6.4.0 and Celery to 5.5.3. The Redis 7 container uses append-only persistence and snapshot configuration. Celery uses JSON task and result serialization, UTC settings and task discovery configuration.
 
-Implemented
+A notification-processing demonstration task has been executed previously. External notification delivery, resilient broker configuration and production queue operations remain future work.
 
----
+Status: Implemented foundation and previously validated task execution.
 
-## Artificial Intelligence Engineering
+## 10. Application Logging and Health
 
-The platform demonstrates enterprise AI architecture through:
+Python logging writes timestamped messages with severity and logger names to the console and a configurable log file. The health endpoint provides application metadata and dispatches a demonstration background task. It does not yet provide comprehensive dependency readiness verification.
 
-- AI service layer.
-- Provider abstraction.
-- Prompt management.
-- Ticket classification.
-- Ticket summarization.
-- Priority recommendation.
-- Provider-independent architecture.
+Centralized logging, log rotation, dependency readiness probes and operational alerting remain planned.
 
-Current Status
+Status: Implemented foundation.
 
-Implemented
+## 11. Infrastructure as Code
 
----
+Terraform defines AWS resources using provider configuration, variables, local values, outputs and declarative resource definitions. The reviewed configuration requires Terraform 1.6 or later, AWS provider compatible with the 6.13 constraint and random provider compatible with the 3.7 constraint.
 
-## Infrastructure as Code
+Infrastructure planning, validation, provisioning and controlled decommissioning have been demonstrated. Remote state management and locking, complete example configuration and production infrastructure controls require further implementation.
 
-The platform demonstrates Infrastructure as Code (IaC) through:
+Status: Implemented and previously validated.
 
-- Terraform.
-- Declarative infrastructure.
-- AWS Provider.
-- Variables and local values.
-- Reusable infrastructure components.
-- Infrastructure validation.
-- Infrastructure planning.
-- Automated resource provisioning.
-- Infrastructure version control.
+## 12. AWS Cloud Engineering
 
-Current Status
+My AWS infrastructure work demonstrates the following engineering areas through Terraform and historical deployment evidence.
 
-Implemented
+| Engineering area | Technologies and capabilities |
+| --- | --- |
+| Networking | VPC, public and private subnets, Internet Gateway, NAT Gateway, route tables |
+| Network integration | VPC peering and S3 gateway endpoint |
+| Compute | EC2, User Data, launch templates and Auto Scaling Groups |
+| Traffic management | Application Load Balancer, target groups and health checks |
+| Identity | IAM roles, instance profiles and Systems Manager access |
+| Storage | S3, versioning, encryption and lifecycle configuration |
+| Managed database | RDS PostgreSQL, private subnet placement and recovery snapshot |
+| Secrets | Secrets Manager resource and secret version configuration |
+| DNS and certificates | Route 53, ACM DNS validation, HTTPS and HTTP redirection |
+| Cost management | AWS Budgets, billing alerts and Cost Explorer review |
+| Image delivery | Amazon ECR and GitHub OIDC federation |
 
----
+The EC2 and Ansible Apache website deployments demonstrated infrastructure and configuration management. They did not constitute a production deployment of the FastAPI application. Some previously validated resources were decommissioned for cost control.
 
-## Cloud Engineering
+Status: Infrastructure capabilities previously validated; ECR final acceptance pending.
 
-CloudOps ServiceDesk currently demonstrates AWS cloud engineering through:
+## 13. Configuration Management
 
-- Amazon Virtual Private Cloud (VPC).
-- Public networking.
-- Private networking.
-- Internet Gateway.
-- NAT Gateway.
-- Route Tables.
-- Security Groups.
-- Amazon EC2.
-- IAM Roles.
-- IAM Instance Profiles.
-- EC2 User Data automation.
-- Infrastructure tagging.
+Ansible uses a local inventory and playbooks for system verification and Apache provisioning. The provisioning playbook manages package installation, service state, directories, templates and static website assets. Historical validation includes connectivity, system facts, HTTP access and repeatable execution.
 
-Current Status
+Remote production configuration and automated application rollout remain future work.
 
-Implemented
+Status: Implemented and previously validated.
 
----
+## 14. Automated Testing
 
-## Containerization
+Pytest 9.2.0 is defined in the development requirements. The dedicated testing Dockerfile uses the same Python base image as the application, installs development dependencies, checks dependency consistency and executes regression tests. The testing configuration uses SQLite in memory and receives authentication settings at runtime.
 
-The project demonstrates enterprise containerization through:
+The existing regression suite contains nine authentication-token tests and three health tests. Previous validation also included application and container integration checks. Comprehensive database, API authorization, performance and failure-recovery tests remain outstanding.
 
-- Docker.
-- Docker Compose.
-- Multi-container architecture.
-- PostgreSQL container.
-- Redis container.
-- Celery worker.
-- NGINX reverse proxy.
-- Docker Health Checks.
+Status: Implemented and previously validated.
 
-Current Status
+## 15. Continuous Integration and Delivery
 
-Implemented
+GitHub Actions validates dependencies, compiles Python source and executes automated tests before image delivery. The delivery workflow builds a Linux AMD64 application image, applies container security checks and publishes the image to GitHub Container Registry and Amazon ECR.
 
----
+GitHub OIDC provides temporary AWS credentials through a dedicated IAM role. The workflow verifies the assumed identity and checks the published images against the locally built image and source revision. ECR uses immutable delivery tags, encryption, scan-on-push configuration and a two-image retention policy.
 
-## Configuration Management
+The latest recovered successful workflow is run 14. Final ECR vulnerability assessment and acceptance remain outstanding. Registry delivery is not equivalent to automated production rollout.
 
-Server configuration will demonstrate:
+Status: CI and registry delivery implemented and validated; final ECR acceptance pending.
 
-- Ansible.
-- Automated provisioning.
-- Configuration consistency.
-- Deployment automation.
+## 16. Security Engineering
 
-Current Status
+Security controls include password hashing, signed JWTs, selected role checks, environment-based configuration, non-root application containers, restricted image build context, Trivy vulnerability scanning and AWS identity federation. AWS infrastructure also demonstrates security groups, private database placement, encrypted storage, HTTPS and IMDSv2 on the standalone EC2 configuration.
 
-Planned
+Trivy reports high and critical vulnerabilities and blocks delivery when fixable vulnerabilities of those severities are detected. This policy does not guarantee that the image contains no vulnerabilities. Application authorization, credential handling and infrastructure security remediation must be completed before production readiness is claimed.
 
----
+Status: Security controls implemented; remediation and final acceptance pending.
 
-## Container Orchestration
+## 17. FinOps and Infrastructure Lifecycle
 
-Container management will demonstrate:
+I use AWS budget thresholds, forecast alerts, Cost Explorer review and controlled infrastructure decommissioning to manage development costs. ECR image retention also limits unnecessary accumulation of registry artifacts. Recovery snapshots preserve selected database recovery options after decommissioning.
 
-- Kubernetes.
-- Amazon Elastic Kubernetes Service (EKS).
-- Service discovery.
-- Horizontal scaling.
-- High availability.
-- Self-healing workloads.
+Cost management is an ongoing engineering responsibility, not a guarantee of zero cloud charges.
 
-Current Status
+Status: Previously validated cost-management practices.
 
-Planned
+## 18. Container Orchestration and GitOps
 
----
+The original enterprise roadmap includes Kubernetes, Helm, Argo CD and production deployment. Amazon EKS remains a potential AWS orchestration platform. Service discovery, scaling, self-healing, deployment strategies and workload availability require implementation and validation.
 
-## CI/CD
+Status: Planned.
 
-The project will demonstrate:
+## 19. Monitoring and Observability
 
-- GitHub Actions.
-- Continuous Integration.
-- Continuous Deployment.
-- Automated testing.
-- Build automation.
-- Deployment pipelines.
-- Infrastructure validation.
+The roadmap includes CloudWatch, SNS, CloudTrail, X-Ray, Prometheus, Grafana, Loki, Alertmanager and OpenTelemetry. These technologies will support infrastructure metrics, application metrics, centralized logs, tracing and alerting. Log collection tooling will be selected during implementation rather than assuming a specific collector is already deployed.
 
-Current Status
+Status: Planned beyond the existing application logging and health foundation.
 
-Planned
+## 20. Documentation Engineering and Version Control
 
----
+Git and GitHub provide version-controlled source, infrastructure, configuration and documentation. The project maintains requirements, architecture, API, database, security, deployment, roadmap and screenshot evidence documentation.
 
-## Monitoring and Observability
+The approved Automated Documentation Synchronisation milestone will introduce deterministic Python scripts, a central YAML milestone registry, designated generated sections, link and Markdown validation and GitHub Actions consistency checks. Manual approval of verified milestones and preservation of engineering narratives remain essential. No automatic commits or external AI service are required by the proposed design.
 
-Operational monitoring will demonstrate:
+Status: Documentation and version control implemented; documentation automation planned.
 
-- Amazon CloudWatch.
-- Prometheus.
-- Grafana.
-- Infrastructure metrics.
-- Application metrics.
-- Health monitoring.
-- Alerting.
+## 21. Engineering Philosophy
 
-Current Status
+My engineering approach emphasizes modular design, separation of concerns, infrastructure as code, incremental delivery, reproducibility, security, maintainability, operational visibility and cost awareness. Production readiness is an objective supported by evidence and acceptance checks rather than an assumed property of the technology stack.
 
-Planned
+## 22. Enterprise Readiness and Roadmap
 
----
+The current project demonstrates backend engineering, relational persistence, authentication, ticketing, containerization, background processing, infrastructure provisioning, configuration management, automated testing and secure registry delivery.
 
-## Logging
+Remaining work follows the original 14-phase roadmap, including advanced AWS services, orchestration, observability, advanced ITSM, production readiness, documentation automation, interface finishing, enterprise operations and portfolio presentation. Operational scripts for deployment, health checks, database backup and restoration, cleanup, SSM configuration and CloudWatch agent installation are currently placeholders.
 
-Operational logging will demonstrate:
+## 23. Related Documentation
 
-- Loki.
-- Promtail.
-- Centralized logging.
-- Log aggregation.
-- Operational troubleshooting.
+- [Project Overview](01-Project-Overview.md)
+- [System Architecture](03-System-Architecture.md)
+- [Project Structure](04-Project-Structure.md)
+- [Security](09-Security.md)
+- [DevOps](10-DevOps.md)
+- [Infrastructure](11-Infrastructure.md)
+- [Deployment](12-Deployment.md)
+- [AI Integration](14-AI-Integration.md)
+- [Project Status](15-Project-Status.md)
+- [Roadmap](16-Roadmap.md)
+- [Screenshots](19-Screenshots.md)
+- [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
-Current Status
-
-Planned
-
----
-
-## Security Engineering
-
-CloudOps ServiceDesk currently applies enterprise security through:
-
-- Secure password storage.
-- Bcrypt password hashing.
-- JWT Authentication.
-- OAuth2 Password Flow.
-- Role-Based Access Control (RBAC).
-- Protected API endpoints.
-- UUID primary keys.
-- Environment variable configuration.
-- IAM Roles.
-- Security Groups.
-- IMDSv2 enforcement.
-- Principle of Least Privilege.
-
-Current Status
-
-Implemented
-
----
-
-## Documentation Engineering
-
-The project demonstrates professional documentation practices through:
-
-- Software Requirements Specification (SRS).
-- Technical architecture documentation.
-- Infrastructure documentation.
-- Deployment documentation.
-- API documentation.
-- Screenshot documentation.
-- README documentation.
-- Milestone-driven documentation workflow.
-
-Current Status
-
-Implemented
-
----
-
-## Version Control
-
-The development workflow demonstrates:
-
-- Git.
-- GitHub.
-- Incremental commits.
-- Milestone-based development.
-- Version history.
-- Documentation versioning.
-
-Current Status
-
-Implemented
-
----
-
-# Engineering Philosophy
-
-CloudOps ServiceDesk has been developed according to the following engineering principles:
-
-- Clean Architecture.
-- Separation of Concerns.
-- Documentation-Driven Development.
-- Infrastructure as Code (IaC).
-- Security by Design.
-- Modular Development.
-- Cloud-Native Engineering.
-- Automation First.
-- Scalability.
-- Maintainability.
-- Production Readiness.
-- Incremental Delivery.
-
----
-
-# Enterprise Readiness
-
-CloudOps ServiceDesk currently demonstrates practical experience across multiple enterprise engineering disciplines, including backend development, database engineering, Artificial Intelligence integration, cloud infrastructure provisioning, Infrastructure as Code (IaC), containerization, authentication, security engineering and technical documentation.
-
-As development continues, the platform will be expanded through Application Load Balancing, managed database services, configuration management, Continuous Integration and Continuous Deployment (CI/CD), Kubernetes orchestration, monitoring, centralized logging and production deployment.
-
-The completed project will demonstrate the technologies, workflows and engineering standards commonly adopted by modern enterprise software and cloud engineering teams.
-
----
-
-# Related Documentation
-
-- 04-Technology-Stack.md
-- 05-System-Architecture.md
-- 12-DevOps.md
-- 13-Infrastructure.md
-- 14-Deployment.md
-
----
-
-# Revision History
+## 24. Revision History
 
 | Version | Description |
-|----------|-------------|
+| --- | --- |
 | 1.0 | Initial enterprise technologies documentation created. |
 | 1.1 | Added Artificial Intelligence engineering, Docker, Docker Compose, Infrastructure as Code (Terraform), AWS cloud infrastructure provisioning, enterprise security enhancements and updated implementation status across all engineering disciplines. |
+| 1.2 | Reconstructed technology coverage through ECR delivery, including Ansible, testing, container hardening, CI/CD, OIDC, FinOps, verified dependencies and documentation automation roadmap. Clarified implementation boundaries and outstanding acceptance requirements. |
 
----
+## 25. Document Status
 
-# Document Status
-
-Actively Maintained
+Actively maintained. Final cross-document validation and implementation acceptance remain pending.

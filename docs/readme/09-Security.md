@@ -1,289 +1,157 @@
 # Security
 
-## Introduction
+## 1. Introduction
 
-Security is a fundamental design principle throughout CloudOps ServiceDesk. Every component of the platform has been developed with the objective of protecting users, application resources, infrastructure and sensitive information while supporting secure software engineering, cloud engineering and DevOps practices.
+I am developing CloudOps ServiceDesk with security controls across the application, database, container delivery pipeline and AWS infrastructure. This document records the implemented controls and separates them from production readiness requirements.
 
-Security considerations are integrated into application development, authentication, database design, API implementation, Infrastructure as Code (IaC), cloud networking and future production deployment within Amazon Web Services (AWS).
+## 2. Security objectives
 
----
+- Protect credentials and application data.
+- Authenticate users and authorize access to resources.
+- Reduce unnecessary network and container exposure.
+- Deliver validated container images through restricted identities.
+- Maintain reproducible infrastructure and security configuration.
 
-# Security Objectives
+## 3. Application identity and access
 
-The security strategy aims to:
+The FastAPI application uses bcrypt through Passlib to hash passwords before database storage. Login uses OAuth2 password-form credentials and issues a signed JWT access token. Protected requests validate the signature, permitted algorithm, expiration and subject before retrieving the current user.
 
-- Protect user identities.
-- Protect sensitive application data.
-- Prevent unauthorized access.
-- Secure communication between clients and the API.
-- Enforce Role-Based Access Control (RBAC).
-- Protect cloud infrastructure.
-- Follow secure software development practices.
-- Support future enterprise security enhancements.
+The role enumeration contains User, Technician, Manager and Administrator. Role-based checks are implemented for selected operations; authentication alone does not establish resource ownership or permission to perform every operation.
 
----
+Credential handling, active-account enforcement, resource-level authorization and consistent ticket workflow enforcement require further remediation. Detailed unresolved findings should remain in a controlled remediation record until resolved. Password hashing does not establish that all application logging is safe.
 
-# Current Security Implementation
+## 4. Database and configuration security
 
-The following security controls are currently implemented within the platform.
+PostgreSQL stores user password hashes and uses primary keys, unique email indexing, foreign keys and enumerations to enforce schema integrity. These constraints complement rather than replace authorization.
 
-## Password Security
+SQLAlchemy obtains its connection URL from application settings. Alembic uses the application engine URL instead of a separate hardcoded connection string. Environment files are excluded from Git and the application image by the respective ignore rules.
 
-User passwords are never stored in plain text.
+The local Compose database uses PostgreSQL 17 and a persistent volume. Host port exposure, database readiness checks, debug logging and backup arrangements require review before production use.
 
-Implemented controls include:
+## 5. Container image hardening
 
-- Password hashing.
-- Bcrypt hashing algorithm.
-- Passlib password management.
-- Secure password verification.
+The application Dockerfile implements the following controls:
 
----
+- Python 3.14.11 Debian Slim Trixie base image.
+- Operating system package updates and package index cleanup.
+- Dedicated non-root user and group with ID 10001 and a non-login shell.
+- Dedicated application log directory with mode 750.
+- Pinned pip and setuptools installation versions.
+- Dependency consistency checking with `pip check`.
+- Removal of pip after dependency installation.
+- Non-root execution of the Uvicorn application.
 
-## Authentication
+The `.dockerignore` excludes environment files, private keys, certificates, Terraform state and variables, local databases, logs, tests, documentation and infrastructure source directories from the build context.
 
-The application authenticates users using:
+The `.gitignore` excludes environment files, Terraform state and plans, local development configuration and logs. Non-sensitive templates are allowed. Ignore rules do not remove previously tracked secrets or guarantee that repository history is clean.
 
-- JWT Authentication.
-- OAuth2 Password Flow.
+Further hardening includes digest pinning, runtime capability restrictions, filesystem protection and separation of development and production Compose settings.
 
-Authenticated users receive a signed JWT access token that must accompany every protected API request.
+## 6. CI/CD security controls
 
----
+The GitHub Actions workflow separates application validation from container delivery. Application validation includes dependency checks, Python compilation and automated tests. Delivery depends on successful validation and is restricted to eligible main-branch runs.
 
-## Authorization
+The workflow uses restricted job permissions, disables persisted checkout credentials and generates a masked test secret. The delivery job receives the permissions needed for registry publication and OIDC authentication.
 
-Role-Based Access Control (RBAC) restricts access to protected endpoints.
+### Container vulnerability scanning
 
-Current roles include:
+Trivy produces a report of high and critical vulnerabilities, including findings without available fixes. A separate blocking gate rejects high or critical findings with available fixes. Passing this gate does not establish that the image contains no vulnerabilities.
 
-- User
-- Technician
-- Administrator
+### Image identity verification
 
-Permissions are validated before protected operations are executed.
+A single locally built application image is delivered to GHCR and Amazon ECR. Registry digests are retrieved and validated, and images pulled by digest are checked against the local image identity and source revision. The workflow independently verifies both registry copies; it does not directly compare their manifest digests for equality.
 
----
+## 7. AWS federated identity
 
-## API Protection
+Terraform defines a GitHub OIDC provider with the AWS STS audience and a dedicated IAM delivery role. The trust policy uses exact audience and subject matching, including immutable GitHub owner and repository identifiers and the main branch.
 
-Current API protection includes:
+The role permits a maximum session duration of 3600 seconds. The delivery workflow requests temporary credentials for 900 seconds and verifies the assumed identity. Permanent AWS access keys are not required for this workflow.
 
-- Protected endpoints.
-- JWT validation.
-- Role validation.
-- Request validation.
-- Response validation.
-- HTTP exception handling.
-- Interactive OpenAPI documentation.
+The ECR policy restricts image upload, retrieval and verification operations to the project repository. The authorization token action uses a wildcard resource because it does not support repository-level restriction.
 
----
+EC2 uses a separate IAM role and instance profile with the AmazonSSMManagedInstanceCore policy. This separates infrastructure identity from container delivery identity.
 
-## Database Security
+## 8. Amazon ECR protection
 
-Current database protection includes:
+The private ECR repository is managed through Terraform. Its configuration includes AES256 encryption, immutable tags, scanning on push and a lifecycle policy retaining the two most recent images. Forced repository deletion is disabled.
 
-- Password hashing.
-- UUID primary keys.
-- Foreign key constraints.
-- SQLAlchemy ORM.
-- Alembic migration management.
-- Version-controlled schema changes.
+The workflow publishes unique delivery tags containing source revision and workflow run identifiers. Image immutability and digest verification support traceability. The final ECR vulnerability assessment remains a separate acceptance activity.
 
----
+## 9. AWS network security
 
-## Infrastructure Security
+The infrastructure design separates public and private subnets, with route tables, an internet gateway, NAT gateway and dedicated security groups.
 
-The AWS infrastructure is provisioned using Infrastructure as Code (IaC) through Terraform.
+The public Application Load Balancer accepts HTTP and HTTPS. The web security group permits HTTP from the ALB security group. The RDS security group permits PostgreSQL traffic from the web security group.
 
-Current infrastructure security includes:
+The standalone EC2 configuration requires IMDSv2 and attaches an IAM instance profile. Its public addressing and administrative access configuration require production review. The S3 gateway endpoint is associated with the private route table, supporting access to S3 without routing that traffic through the public internet.
 
-- Amazon Virtual Private Cloud (VPC).
-- Public and private subnet separation.
-- Internet Gateway.
-- NAT Gateway.
-- Public and private route tables.
-- Security Groups.
-- IAM Roles.
-- IAM Instance Profiles.
-- EC2 User Data provisioning.
-- Infrastructure tagging.
+Security groups and routing are separate controls; private subnet placement alone does not establish complete isolation.
 
----
-
-## EC2 Instance Security
+## 10. TLS and certificate management
 
-Current EC2 security controls include:
+Terraform defines an ACM certificate validated through Route 53 DNS records. The ALB redirects HTTP to HTTPS with HTTP 301 and uses the `ELBSecurityPolicy-TLS13-1-2-2021-06` policy for its HTTPS listener.
 
-- IMDSv2 required.
-- IAM Role attachment.
-- Security Group protection.
-- Private networking.
-- Controlled public access.
-- Automated provisioning using Terraform.
+TLS terminates at the ALB, which forwards traffic to an HTTP target group. This is not end-to-end TLS. Backend encryption requirements and production deletion protection remain subject to review.
 
----
+The earlier HTTPS validation concerned the infrastructure demonstration workload, not a confirmed live production deployment of the ServiceDesk API.
 
-## Environment Configuration
+## 11. RDS and Secrets Manager
 
-Sensitive configuration values are stored using environment variables rather than hard-coded within the application.
+The RDS Terraform configuration defines PostgreSQL 17.5, encrypted GP3 storage, a private subnet group, a dedicated security group and disabled public accessibility. The current development configuration uses Single-AZ deployment, one-day backup retention and no automatic final snapshot on deletion.
 
-Examples include:
+Secrets Manager stores database username and password values supplied through Terraform variables. The secret version ignores subsequent changes to its secret string. RDS also ignores password changes in its lifecycle configuration. These settings require a coordinated rotation strategy.
 
-- Secret Key.
-- Database URL.
-- JWT Configuration.
-- Environment settings.
+Secret storage is implemented in infrastructure code; application runtime retrieval from Secrets Manager has not been established by this review. Terraform state must be protected because sensitive values can be retained in state even when variable output is masked.
 
----
+Historical RDS validation and recovery snapshot work should not be interpreted as confirmation of an active production database.
 
-# Secure Development Practices
+## 12. Validation and acceptance
 
-CloudOps ServiceDesk follows modern secure software engineering practices.
+Previously completed validation includes automated JWT and health tests, container runtime checks and successful CI/CD delivery. The latest recorded delivery milestone is GitHub Actions run 14, associated with commit `72cb8ac`.
 
-These include:
+This documentation review inspected source configuration without running new application tests, vulnerability scans or live AWS permission checks. The existing controls therefore describe verified configuration and previously recorded evidence, not a new security certification.
 
-- Separation of Concerns.
-- Layered Architecture.
-- Principle of Least Privilege.
-- Modular Design.
-- Infrastructure as Code (IaC).
-- Version Control.
-- Dependency Management.
-- Secure Password Storage.
-- Input Validation.
-- Documentation-Driven Development.
+## 13. Production readiness priorities
 
----
+Before production deployment, I will address the following areas:
 
-# Current Cloud Security Architecture
+- Credential handling and sensitive logging.
+- Account state and resource-level authorization.
+- Ticket workflow and database enumeration consistency.
+- Network exposure and administrative access restrictions.
+- Database backup, recovery and credential rotation.
+- Terraform state protection and repository secret scanning.
+- Container runtime restrictions and vulnerability remediation.
+- Security regression tests and final delivery acceptance.
 
-The current AWS security architecture consists of:
+Detailed unresolved weaknesses must be reviewed and remediated before publishing the updated documentation to the public repository.
 
-```text
-Internet
-    │
-    ▼
-Internet Gateway
-    │
-    ▼
-Public Subnet
-    │
-    ▼
-Security Group
-    │
-    ▼
-Amazon EC2
-    │
-    ▼
-IAM Role
-    │
-    ▼
-Private AWS Resources
-```
+## 14. Enterprise security roadmap
 
-All infrastructure is provisioned and managed using Terraform.
+Planned enhancements include MFA, SSO, refresh tokens, password reset, account lockout, rate limiting, CORS policy review, security audit logging, CloudTrail, WAF, monitoring and incident response procedures.
 
----
+OWASP guidance, GDPR security principles and the AWS Well-Architected security pillar provide future review criteria. No formal compliance or certification claim is made.
 
-# Enterprise Security Roadmap
+## 15. Related documentation
 
-Future security improvements will include:
+- [System Architecture](03-System-Architecture.md)
+- [API Reference](05-API-Reference.md)
+- [Authentication](06-Authentication.md)
+- [Ticket Lifecycle](07-Ticket-Lifecycle.md)
+- [Database Design](08-Database-Design.md)
+- [DevOps](10-DevOps.md)
+- [Infrastructure](11-Infrastructure.md)
+- [Screenshots](19-Screenshots.md)
+- [AWS Enterprise](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
-## Identity Security
-
-- Multi-Factor Authentication (MFA).
-- Single Sign-On (SSO).
-- Refresh Tokens.
-- Password Reset.
-- Account Lockout.
-
----
-
-## Infrastructure Security
-
-- Application Load Balancer.
-- AWS Certificate Manager (ACM).
-- AWS WAF.
-- VPC Endpoints.
-- AWS Secrets Manager.
-- AWS Systems Manager Parameter Store.
-- AWS CloudTrail.
-- Amazon RDS private deployment.
-
----
-
-## API Security
-
-- Rate Limiting.
-- API Gateway.
-- CORS Policy.
-- Request Throttling.
-- API Versioning.
-
----
-
-## Monitoring and Auditing
-
-- Audit Logs.
-- Security Event Logging.
-- Login History.
-- User Activity Tracking.
-- CloudWatch.
-- Prometheus.
-- Grafana.
-- Loki.
-
----
-
-## Compliance
-
-Future development will consider alignment with:
-
-- OWASP Top 10.
-- Secure REST API Design.
-- Principle of Least Privilege.
-- Defense in Depth.
-- GDPR Security Principles.
-- AWS Well-Architected Framework Security Pillar.
-
----
-
-# Security Principles
-
-CloudOps ServiceDesk has been designed around the following security principles:
-
-- Confidentiality.
-- Integrity.
-- Availability.
-- Least Privilege.
-- Defense in Depth.
-- Secure by Design.
-- Secure by Default.
-- Separation of Duties.
-- Infrastructure as Code.
-- Principle of Minimal Exposure.
-
----
-
-# Related Documentation
-
-- 04-Technology-Stack.md
-- 05-System-Architecture.md
-- 08-Authentication.md
-- 10-Database-Design.md
-
----
-
-# Revision History
+## 16. Revision history
 
 | Version | Description |
-|----------|-------------|
+| --- | --- |
 | 1.0 | Initial security documentation created. |
 | 1.1 | Added Role-Based Access Control (RBAC), Infrastructure as Code (IaC), AWS networking security, EC2 security controls, IAM integration, cloud security architecture and expanded enterprise security roadmap. |
+| 1.2 | Updated application, database, container, CI/CD, OIDC, ECR and AWS infrastructure security documentation; separated implemented controls from remediation and production readiness requirements. |
 
----
+## 17. Document status
 
-# Document Status
-
-Actively Maintained
+Actively maintained. Final Markdown validation and security remediation remain outstanding.

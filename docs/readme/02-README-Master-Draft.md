@@ -4,8 +4,6 @@ Enterprise-style IT Service Management (ITSM) platform integrating
 Backend Engineering, Cloud Engineering, DevOps, Infrastructure as Code,
 Cloud Security, Configuration Management and Cloud-Native Technologies.
 
----
-
 ## Project Overview
 
 CloudOps ServiceDesk is an enterprise-style IT Service Management
@@ -27,61 +25,57 @@ Each development milestone is supported by technical documentation,
 implementation evidence, testing results and version-controlled
 source code.
 
----
-
 ## Current Project Status
 
-| Component | Status |
-|-----------|--------|
-| Project Foundation | Completed |
-| Backend Engineering | Completed |
-| Authentication and Authorization | Completed |
-| Core IT Service Management | Completed |
-| Database Engineering | Completed |
-| Enterprise Backend Platform | Completed |
-| Docker Containerization | Completed |
-| Docker Compose | Completed |
-| Nginx Reverse Proxy | Completed |
-| Redis Integration | Completed |
-| Celery Background Processing | Completed |
-| AI Service Layer | Completed |
-| Terraform Infrastructure as Code | Completed |
-| Core AWS Enterprise Infrastructure | Implemented and Validated |
-| AWS Cost Management and FinOps | Completed |
-| Ansible Configuration Management | Completed |
-| Automated Application Testing | Completed |
-| Docker Security Hardening | Completed |
-| GitHub Actions Continuous Integration | Completed |
-| GitHub Container Registry | Completed |
-| GitHub Actions Continuous Delivery | Completed |
-| Amazon ECR | Next Milestone |
-| Kubernetes | Planned |
-| Helm | Planned |
-| Argo CD | Planned |
-| Additional AWS Enterprise Services | Planned |
-| Observability and Monitoring | Planned |
-| Advanced Enterprise ITSM | Planned |
-| Final Production Deployment | Planned |
+| Component                             | Status                    |
+| ------------------------------------- | ------------------------- |
+| Project Foundation                    | Completed                 |
+| Backend Engineering                   | Completed                 |
+| Authentication and Authorization      | Completed                 |
+| Core ticket management                | Implemented               |
+| Database Engineering                  | Completed                 |
+| Enterprise Backend Platform           | Completed                 |
+| Docker Containerization               | Completed                 |
+| Docker Compose                        | Completed                 |
+| Nginx Reverse Proxy                   | Completed                 |
+| Redis Integration                     | Completed                 |
+| Celery Background Processing          | Completed                 |
+| AI Service Layer                      | Completed                 |
+| Terraform Infrastructure as Code      | Completed                 |
+| Core AWS Enterprise Infrastructure    | Implemented and Validated |
+| AWS Cost Management and FinOps        | Completed                 |
+| Ansible Configuration Management      | Completed                 |
+| Automated Application Testing         | Completed                 |
+| Docker Security Hardening             | Completed                 |
+| GitHub Actions Continuous Integration | Completed                 |
+| GitHub Container Registry             | Completed                 |
+| GitHub Actions Continuous Delivery    | Completed                 |
+| Amazon ECR and GitHub OIDC            | Implemented and Validated |
+| Kubernetes                            | Planned                   |
+| Helm                                  | Planned                   |
+| Argo CD                               | Planned                   |
+| Additional AWS Enterprise Services    | Planned                   |
+| Observability and Monitoring          | Planned                   |
+| Advanced Enterprise ITSM              | Planned                   |
+| Final Production Deployment           | Planned                   |
 
 **Development Status:** Active Development
 
-**Current Version:** v1.0.0
+**Application Version:** v1.0.0 (configured version; not a production release claim)
 
 **Current Phase:** Phase 7 — DevOps and Platform Engineering
 
-**Latest Completed Milestone:** GitHub Actions CI/CD
+**Latest Completed Milestone:** Secure GHCR and Amazon ECR dual-registry delivery
 
-**Next Milestone:** Amazon Elastic Container Registry (Amazon ECR)
+**Next Milestone:** Final ECR vulnerability assessment and delivery acceptance
 
-**Documentation Revision:** 2.15
+**Evidence Revision:** 2.15 baseline; ECR/OIDC evidence added, final phase revision pending
 
-**Implementation Evidence:** Figures 1–163
+**Implementation Evidence:** Figures 1–169 (final delivery evidence pending)
 
 Previously validated AWS resources are not necessarily continuously
 running. Temporary infrastructure has been decommissioned where
 appropriate as part of the project's FinOps strategy.
-
----
 
 ## 1. Project Foundation
 
@@ -109,8 +103,6 @@ control required for subsequent engineering milestones.
 - Project documentation.
 - Git ignore configuration.
 
----
-
 ## 2. Backend Engineering
 
 Status: Completed
@@ -119,7 +111,7 @@ The application is developed using Python and FastAPI, with
 a modular architecture that separates API endpoints, application
 configuration, database models, validation schemas and business logic.
 
-### Implemented Components
+### Backend Engineering - Implemented Components
 
 - Python application development.
 - FastAPI framework.
@@ -138,8 +130,6 @@ configuration, database models, validation schemas and business logic.
 - Health Check API.
 - Automated application testing.
 
----
-
 ## 3. Authentication and Authorization
 
 Status: Completed
@@ -148,7 +138,7 @@ The authentication and authorization implementation provides
 controlled access to application resources through secure
 authentication mechanisms and role-based permissions.
 
-### Implemented Components
+### Authentication and Authorization - Implemented Components
 
 - User registration.
 - User login.
@@ -169,12 +159,12 @@ authentication mechanisms and role-based permissions.
 
 ### Application Roles
 
-| Role | Responsibility |
-|------|----------------|
-| User | Access IT support services and manage support requests. |
-| Technician | Support ticket handling and technical service operations. |
-| Manager | Support service management and operational oversight. |
-| Administrator | Perform authorized administrative operations. |
+| Role          | Responsibility                                            |
+| ------------- | --------------------------------------------------------- |
+| User          | Access IT support services and manage support requests.   |
+| Technician    | Support ticket handling and technical service operations. |
+| Manager       | Support service management and operational oversight.     |
+| Administrator | Perform authorized administrative operations.             |
 
 ### Authentication Validation
 
@@ -190,8 +180,6 @@ validated through:
 
 Unauthorized administrator access was successfully rejected
 with an HTTP 403 response.
-
----
 
 ## 4. IT Service Management
 
@@ -236,9 +224,7 @@ Closed
 
 ### Incident Management
 
-- Incident management functionality.
-- Incident-related application services.
-- Incident management API integration.
+Support incidents are handled through the ticket workflow. A separate incident-specific API and service are not verified in the current repository inventory.
 
 ### Operational Support
 
@@ -250,8 +236,6 @@ Closed
 Advanced enterprise ITSM capabilities are maintained separately
 within the future development roadmap.
 
----
-
 ## 5. Database Engineering
 
 Status: Completed
@@ -259,7 +243,7 @@ Status: Completed
 PostgreSQL provides the relational database foundation for
 the application.
 
-### Implemented Components
+### Database Engineering - Implemented Components
 
 - PostgreSQL database installation and configuration.
 - PostgreSQL database creation.
@@ -286,8 +270,6 @@ the application.
 - Database configuration verification.
 - Encrypted database recovery snapshot.
 - Controlled database infrastructure decommissioning.
-
----
 
 ## 6. Enterprise Backend Platform
 
@@ -421,8 +403,6 @@ Implemented components:
 The Celery worker was successfully validated within the
 containerized application environment.
 
----
-
 ## 7. Artificial Intelligence Integration
 
 Status: Initial AI Service Layer Completed
@@ -430,7 +410,7 @@ Status: Initial AI Service Layer Completed
 The application includes an AI service layer that establishes
 the foundation for intelligent IT service management.
 
-### Implemented Components
+### Artificial Intelligence Integration - Implemented Components
 
 - Modular AI service layer.
 - Intelligent ticket analysis.
@@ -445,12 +425,9 @@ the foundation for intelligent IT service management.
 - AI-powered automatic ticket assignment.
 - External AI provider integration.
 - OpenAI or Azure OpenAI integration.
-- AI prompt templates.
-- AI configuration management.
+- Further AI prompt and configuration enhancements.
 
 External AI provider integration is not classified as completed.
-
----
 
 ## 8. Infrastructure as Code — Terraform
 
@@ -460,7 +437,7 @@ I implemented Terraform to define, provision, validate and
 manage AWS infrastructure through version-controlled
 configuration files.
 
-### Implemented Components
+### Infrastructure as Code — Terraform - Implemented Components
 
 - Terraform installation.
 - Terraform project structure.
@@ -500,10 +477,7 @@ Infrastructure Verification
 Infrastructure State Management
 ```
 
-Remote Terraform state and collaborative state locking
-remain planned infrastructure management extensions.
-
----
+Remote Terraform state and collaborative state locking require separate configuration and operational verification.
 
 ## 9. AWS Enterprise Infrastructure
 
@@ -722,8 +696,6 @@ Temporary HTTPS testing infrastructure was decommissioned
 after successful validation as part of the project's
 cost management strategy.
 
----
-
 ## 10. AWS Cost Management and FinOps
 
 Status: Completed and Maintained
@@ -736,7 +708,7 @@ The objective is to provision infrastructure when required,
 validate its functionality, preserve necessary recovery
 resources and remove unnecessary running infrastructure.
 
-### Implemented Components
+### AWS Cost Management and FinOps - Implemented Components
 
 - AWS cost management.
 - Terraform-managed monthly AWS Budget.
@@ -786,8 +758,6 @@ The project continues to prioritize:
 AWS Budgets provide cost visibility and notifications;
 they are not treated as automatic spending limits.
 
----
-
 ## 11. Configuration Management — Ansible
 
 Status: Completed
@@ -795,7 +765,7 @@ Status: Completed
 I implemented Ansible to demonstrate automated infrastructure
 configuration and repeatable server provisioning.
 
-### Implemented Components
+### Configuration Management — Ansible - Implemented Components
 
 - Ansible installation and configuration.
 - Ansible inventory configuration.
@@ -812,8 +782,6 @@ configuration and repeatable server provisioning.
 
 The implementation demonstrates repeatable configuration
 management and reduces reliance on manual server configuration.
-
----
 
 ## 12. Automated Application Testing
 
@@ -857,16 +825,14 @@ application testing from the production-oriented delivery image.
 
 The isolated Linux container test suite successfully completed:
 
-| Test Category | Result |
-|---------------|--------|
-| Authentication Tests | 9 Passed |
-| Health API Tests | 3 Passed |
-| Total Tests | 12 Passed |
+| Test Category        | Result    |
+| -------------------- | --------- |
+| Authentication Tests | 9 Passed  |
+| Health API Tests     | 3 Passed  |
+| Total Tests          | 12 Passed |
 
 Advanced load testing, chaos testing and final production
 workload validation remain planned.
-
----
 
 ## 13. Docker Security Hardening
 
@@ -917,8 +883,6 @@ patches are acknowledged.
 The application image is not represented as completely
 vulnerability-free.
 
----
-
 ## 14. Continuous Integration — GitHub Actions
 
 Status: Completed and Validated
@@ -927,7 +891,7 @@ I implemented Continuous Integration using GitHub Actions
 to automatically validate application changes before
 container delivery.
 
-### Implemented Components
+### Continuous Integration — GitHub Actions - Implemented Components
 
 - GitHub Actions workflow configuration.
 - Main branch push triggers.
@@ -949,8 +913,6 @@ container delivery.
 Continuous Delivery is dependent on successful completion
 of the Continuous Integration job.
 
----
-
 ## 15. Continuous Delivery — GitHub Actions
 
 Status: Completed and Validated
@@ -959,7 +921,7 @@ I implemented Continuous Delivery to automatically construct,
 security-scan, validate and publish the CloudOps ServiceDesk
 application container image.
 
-### Implemented Components
+### Continuous Delivery — GitHub Actions - Implemented Components
 
 - Continuous Integration dependency enforcement.
 - Secure Docker Hub authentication.
@@ -996,28 +958,28 @@ automated validation and container image publication.
 
 ### Successful CI/CD Execution
 
-| Validation | Result |
-|------------|--------|
-| GitHub Actions Workflow Run | 8 |
-| Source Commit | 2ac5bac |
-| Application Validation | Passed |
-| Automated Application Testing | Passed |
-| Docker Hub Authentication | Passed |
-| Docker Buildx Configuration | Passed |
-| Docker Image Construction | Passed |
-| Trivy Vulnerability Scanning | Completed |
-| Container Security Gate | Passed |
-| GHCR Authentication | Passed |
-| Container Image Publication | Successful |
-| Image Integrity Verification | Passed |
-| Continuous Integration Duration | 26 seconds |
-| Continuous Delivery Duration | 1 minute 22 seconds |
-| Total Workflow Duration | 1 minute 55 seconds |
-| Overall Workflow Status | Successful |
+| Validation                      | Result              |
+| ------------------------------- | ------------------- |
+| GitHub Actions Workflow Run     | 8                   |
+| Source Commit                   | 2ac5bac             |
+| Application Validation          | Passed              |
+| Automated Application Testing   | Passed              |
+| Docker Hub Authentication       | Passed              |
+| Docker Buildx Configuration     | Passed              |
+| Docker Image Construction       | Passed              |
+| Trivy Vulnerability Scanning    | Completed           |
+| Container Security Gate         | Passed              |
+| GHCR Authentication             | Passed              |
+| Container Image Publication     | Successful          |
+| Image Integrity Verification    | Passed              |
+| Continuous Integration Duration | 26 seconds          |
+| Continuous Delivery Duration    | 1 minute 22 seconds |
+| Total Workflow Duration         | 1 minute 55 seconds |
+| Overall Workflow Status         | Successful          |
 
 ### Continuous Delivery Execution Evidence
 
-![Successful Continuous Delivery Pipeline](screenshots/01-backend/162-Successful-Continuous-Delivery-Pipeline.png)
+![Successful Continuous Delivery Pipeline](../../screenshots/01-backend/162-Successful-Continuous-Delivery-Pipeline.png)
 
 *Figure 162: Successful GitHub Actions Continuous Delivery
 execution, demonstrating application validation, container
@@ -1028,18 +990,38 @@ image integrity verification.*
 
 ### CI/CD Architecture and Workflow
 
-![CloudOps ServiceDesk CI/CD Architecture](screenshots/01-backend/163-GitHub-Actions-CICD-Pipeline-Architecture.png)
+![CloudOps ServiceDesk CI/CD Architecture](../../screenshots/01-backend/163-GitHub-Actions-CICD-Pipeline-Architecture.png)
 
 *Figure 163: CloudOps ServiceDesk Continuous Integration
 and Continuous Delivery architecture and workflow.*
 
-The implemented pipeline delivers validated container images
-to GitHub Container Registry.
+The original pipeline delivered validated images to GitHub Container Registry. I subsequently extended the same workflow to Amazon ECR without rebuilding the validated image.
 
-Amazon ECR integration, Kubernetes orchestration, GitOps
-and final production deployment remain subsequent milestones.
+### Amazon ECR and AWS OIDC Integration
 
----
+I provisioned a private ECR repository in `eu-west-1` using Terraform and configured GitHub OIDC federation to obtain temporary AWS role credentials rather than storing permanent AWS access keys in GitHub.
+
+- Private repository named `cloudops-servicedesk`.
+- Immutable tags incorporating the source SHA, workflow run ID and attempt.
+- AES-256 encryption and basic scanning on push.
+- Lifecycle policy retaining the two most recently pushed images.
+- Temporary AWS role sessions lasting 900 seconds, with caller identity verification.
+- Main-branch-only image delivery for push and manual workflow events.
+- Trivy reporting of high and critical vulnerabilities, including unfixed findings.
+- Publication blocked when fixable high or critical vulnerabilities are detected.
+- Registry digest, local image ID and source revision verification for both published images.
+
+The workflow verifies each registry independently against the validated local image. It does not explicitly compare the two registry manifest digests for equality.
+
+### Latest Delivery Validation
+
+Workflow run 14, source commit `72cb8ac`, completed successfully in 2 minutes 34 seconds. Application validation, the container security gate, AWS OIDC authentication and temporary credentials were verified. The private ECR repository was observed with two images.
+
+[View workflow run 14](https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/50705667650)
+
+Figures 164–169 document Terraform ECR deployment, repository configuration, lifecycle policy, OIDC IAM deployment, identity provider and trust relationship. The final ECR scan review and phase acceptance remain outstanding. Passing the security gate does not establish that the image is vulnerability-free.
+
+Kubernetes orchestration, GitOps and automated production workload deployment remain planned.
 
 ## 16. Security Engineering
 
@@ -1099,68 +1081,68 @@ and automated application delivery.
 - Automated application security validation.
 - Container image digest verification.
 - Source commit traceability.
-
----
+- AWS OIDC federation and temporary IAM credentials.
+- ECR immutable tags, encryption and scanning on push.
 
 ## 17. Technology Stack
 
 ### Implemented Technologies
 
-| Engineering Area | Technologies |
-|------------------|--------------|
-| Backend Development | Python, FastAPI |
-| Data Validation | Pydantic |
-| Database Engineering | PostgreSQL, SQLAlchemy, Alembic |
-| API Development | REST API, OpenAPI, Swagger UI |
-| Authentication | JWT, PyJWT, OAuth2 |
-| Password Security | Passlib, BCrypt |
-| Authorization | RBAC |
-| Containerization | Docker, Docker Compose, Docker Buildx |
-| Reverse Proxy | Nginx |
-| Message Broker | Redis |
-| Background Processing | Celery |
-| Web Server Automation | Apache HTTP Server |
-| Infrastructure as Code | Terraform, HCL |
-| Cloud Administration | AWS CLI |
-| Configuration Management | Ansible |
-| Application Testing | Pytest |
-| Container Security | Docker Scout, Trivy |
-| CI/CD | GitHub Actions |
-| Container Registry | GitHub Container Registry |
-| Version Control | Git, GitHub, GitHub Desktop |
-| Development Environment | Visual Studio Code |
-| Technical Documentation | Markdown, YAML, Architecture Diagrams |
+| Engineering Area         | Technologies                          |
+| ------------------------ | ------------------------------------- |
+| Backend Development      | Python, FastAPI                       |
+| Data Validation          | Pydantic                              |
+| Database Engineering     | PostgreSQL, SQLAlchemy, Alembic       |
+| API Development          | REST API, OpenAPI, Swagger UI         |
+| Authentication           | JWT, PyJWT, OAuth2                    |
+| Password Security        | Passlib, BCrypt                       |
+| Authorization            | RBAC                                  |
+| Containerization         | Docker, Docker Compose, Docker Buildx |
+| Reverse Proxy            | Nginx                                 |
+| Message Broker           | Redis                                 |
+| Background Processing    | Celery                                |
+| Web Server Automation    | Apache HTTP Server                    |
+| Infrastructure as Code   | Terraform, HCL                        |
+| Cloud Administration     | AWS CLI                               |
+| Configuration Management | Ansible                               |
+| Application Testing      | Pytest                                |
+| Container Security       | Docker Scout, Trivy                   |
+| CI/CD                    | GitHub Actions                        |
+| Container Registry       | GitHub Container Registry, Amazon ECR |
+| Version Control          | Git, GitHub, GitHub Desktop           |
+| Development Environment  | Visual Studio Code                    |
+| Technical Documentation  | Markdown, YAML, Architecture Diagrams |
 
 ### Implemented AWS Services and Components
 
-| Engineering Area | AWS Services and Components |
-|------------------|-----------------------------|
-| Networking | Amazon VPC, Public Subnets, Private Subnets |
-| Internet Connectivity | Internet Gateway, NAT Gateway |
-| Network Routing | Public and Private Route Tables |
-| Network Security | Security Groups |
-| Private Networking | VPC Endpoints, VPC Peering |
-| Identity Management | IAM Roles, IAM Instance Profiles |
-| Compute | Amazon EC2 |
-| Compute Automation | EC2 User Data |
-| Load Balancing | Application Load Balancer, Target Groups |
-| High Availability | Launch Templates, Auto Scaling Groups |
-| Object Storage | Amazon S3 |
-| Managed Database | Amazon RDS PostgreSQL |
-| Secrets Management | AWS Secrets Manager |
-| Systems Administration | AWS Systems Manager, Session Manager |
-| DNS Management | Amazon Route 53 |
-| Certificate Management | AWS Certificate Manager |
-| Secure Application Access | HTTPS, HTTP-to-HTTPS Redirect |
-| Financial Management | AWS Budgets, AWS Cost Explorer |
-| Recovery | Encrypted RDS Recovery Snapshots |
+| Engineering Area          | AWS Services and Components                              |
+| ------------------------- | -------------------------------------------------------- |
+| Networking                | Amazon VPC, Public Subnets, Private Subnets              |
+| Internet Connectivity     | Internet Gateway, NAT Gateway                            |
+| Network Routing           | Public and Private Route Tables                          |
+| Network Security          | Security Groups                                          |
+| Private Networking        | VPC Endpoints, VPC Peering                               |
+| Identity Management       | IAM Roles, IAM Instance Profiles, GitHub OIDC federation |
+| Compute                   | Amazon EC2                                               |
+| Compute Automation        | EC2 User Data                                            |
+| Load Balancing            | Application Load Balancer, Target Groups                 |
+| High Availability         | Launch Templates, Auto Scaling Groups                    |
+| Object Storage            | Amazon S3                                                |
+| Managed Database          | Amazon RDS PostgreSQL                                    |
+| Secrets Management        | AWS Secrets Manager                                      |
+| Systems Administration    | AWS Systems Manager, Session Manager                     |
+| DNS Management            | Amazon Route 53                                          |
+| Certificate Management    | AWS Certificate Manager                                  |
+| Secure Application Access | HTTPS, HTTP-to-HTTPS Redirect                            |
+| Financial Management      | AWS Budgets, AWS Cost Explorer                           |
+| Recovery                  | Encrypted RDS Recovery Snapshots                         |
+| Container Delivery        | Amazon ECR                                               |
 
 ### Planned Technologies
 
 The following technologies are included in the development
 roadmap but are not classified as implemented:
 
-- Amazon Elastic Container Registry (Amazon ECR).
 - Kubernetes.
 - Helm.
 - Argo CD.
@@ -1182,8 +1164,6 @@ roadmap but are not classified as implemented:
 - OpenTelemetry.
 - OpenAI or Azure OpenAI integration.
 
----
-
 ## 18. Project Structure
 
 ```text
@@ -1194,22 +1174,28 @@ CloudOps-ServiceDesk/
 |       `-- ci.yml
 |
 |-- app/
+|   |-- ai/
 |   |-- api/
+|   |-- celery/
 |   |-- core/
 |   |-- db/
+|   |-- logging/
 |   |-- models/
 |   |-- schemas/
 |   |-- services/
+|   |-- settings/
 |   `-- utils/
 |
 |-- alembic/
 |-- database/
 |-- diagrams/
 |-- docker/
-|   `-- app/
-|       |-- Dockerfile
-|       |-- Dockerfile.test
-|       `-- Dockerfile.test.dockerignore
+|   |-- app/
+|   |   |-- Dockerfile
+|   |   |-- Dockerfile.test
+|   |   `-- Dockerfile.test.dockerignore
+|   |-- nginx/
+|   `-- redis/
 |
 |-- docs/
 |   |-- readme/
@@ -1240,8 +1226,6 @@ automation, testing and technical documentation.
 Directories reserved for future implementation do not
 indicate completed functionality.
 
----
-
 ## 19. Project Documentation
 
 The project maintains dedicated technical documentation
@@ -1251,36 +1235,34 @@ evidence.
 
 ### Documentation Index
 
-| Document | Description |
-|----------|-------------|
-| [01 — Project Overview](docs/readme/01-Project-Overview.md) | Project background, purpose and objectives. |
-| [02 — README Master Draft](docs/readme/02-README-Master-Draft.md) | Master project documentation. |
-| [03 — System Architecture](docs/readme/03-System-Architecture.md) | Application and infrastructure architecture. |
-| [04 — Project Structure](docs/readme/04-Project-Structure.md) | Repository organization and application structure. |
-| [05 — API Reference](docs/readme/05-API-Reference.md) | Application API endpoints and services. |
-| [06 — Authentication](docs/readme/06-Authentication.md) | Authentication, authorization and access control. |
-| [07 — Ticket Lifecycle](docs/readme/07-Ticket-Lifecycle.md) | Ticket management and lifecycle workflow. |
-| [08 — Database Design](docs/readme/08-Database-Design.md) | Database architecture and schema management. |
-| [09 — Security](docs/readme/09-Security.md) | Application, infrastructure and platform security. |
-| [10 — DevOps](docs/readme/10-DevOps.md) | Containerization, automation and CI/CD. |
-| [11 — Infrastructure](docs/readme/11-Infrastructure.md) | Infrastructure architecture and provisioning. |
-| [12 — Deployment](docs/readme/12-Deployment.md) | Application and infrastructure deployment. |
-| [13 — Enterprise Technologies](docs/readme/13-Enterprise-Technologies.md) | Enterprise technology integration. |
-| [14 — AI Integration](docs/readme/14-AI-Integration.md) | Artificial intelligence service integration. |
-| [15 — Project Status](docs/readme/15-Project-Status.md) | Current development and implementation status. |
-| [16 — Roadmap](docs/readme/16-Roadmap.md) | Completed and planned development milestones. |
-| [17 — Getting Started](docs/readme/17-Getting-Started.md) | Application setup and execution guidance. |
-| [18 — License](docs/readme/18-License.md) | Project licensing information. |
-| [19 — Screenshots](docs/readme/19-Screenshots.md) | Implementation evidence and revision history. |
-| [20 — AWS Enterprise Infrastructure](docs/readme/20-CloudOps-ServiceDesk-AWS-Enterprise.md) | Detailed AWS enterprise infrastructure implementation. |
+| Document                                                                        | Description                                            |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [01 — Project Overview](01-Project-Overview.md)                                 | Project background, purpose and objectives.            |
+| [02 — README Master Draft](02-README-Master-Draft.md)                           | Master project documentation.                          |
+| [03 — System Architecture](03-System-Architecture.md)                           | Application and infrastructure architecture.           |
+| [04 — Project Structure](04-Project-Structure.md)                               | Repository organization and application structure.     |
+| [05 — API Reference](05-API-Reference.md)                                       | Application API endpoints and services.                |
+| [06 — Authentication](06-Authentication.md)                                     | Authentication, authorization and access control.      |
+| [07 — Ticket Lifecycle](07-Ticket-Lifecycle.md)                                 | Ticket management and lifecycle workflow.              |
+| [08 — Database Design](08-Database-Design.md)                                   | Database architecture and schema management.           |
+| [09 — Security](09-Security.md)                                                 | Application, infrastructure and platform security.     |
+| [10 — DevOps](10-DevOps.md)                                                     | Containerization, automation and CI/CD.                |
+| [11 — Infrastructure](11-Infrastructure.md)                                     | Infrastructure architecture and provisioning.          |
+| [12 — Deployment](12-Deployment.md)                                             | Application and infrastructure deployment.             |
+| [13 — Enterprise Technologies](13-Enterprise-Technologies.md)                   | Enterprise technology integration.                     |
+| [14 — AI Integration](14-AI-Integration.md)                                     | Artificial intelligence service integration.           |
+| [15 — Project Status](15-Project-Status.md)                                     | Current development and implementation status.         |
+| [16 — Roadmap](16-Roadmap.md)                                                   | Completed and planned development milestones.          |
+| [17 — Getting Started](17-Getting-Started.md)                                   | Application setup and execution guidance.              |
+| [18 — License](18-License.md)                                                   | Project licensing information.                         |
+| [19 — Screenshots](19-Screenshots.md)                                           | Implementation evidence and revision history.          |
+| [20 — AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md) | Detailed AWS enterprise infrastructure implementation. |
 
 ### Additional Project Documentation
 
-[Project Overview](docs/PROJECT_OVERVIEW.md)
+[Project Overview](../PROJECT_OVERVIEW.md)
 
-[Complete Documentation Directory](docs/)
-
----
+[Complete Documentation Directory](../)
 
 ## 20. Implementation Evidence
 
@@ -1290,47 +1272,47 @@ security assessments, automated testing, configuration
 management and Continuous Delivery.
 
 The screenshot documentation is maintained through
-revision 2.15, with numbered figures through Figure 163.
+revision 2.15 as the historical baseline, with additional ECR and OIDC evidence through Figure 169. Final phase revision remains pending.
 
 ### Evidence Coverage
 
-| Revision | Implementation Evidence |
-|----------|-------------------------|
-| 1.0 | Initial screenshot documentation. |
-| 1.1 | Backend Foundation. |
-| 1.2 | Docker Compose, Docker Desktop, PostgreSQL, Swagger and Nginx reverse proxy. |
-| 1.3 | Health API and FastAPI health endpoint. |
-| 1.4 | Docker health checks, structured logging, environment configuration, Redis, Celery and multi-container platform. |
-| 1.5 | AI module imports, AI API documentation, runtime verification and AI service testing. |
-| 1.6 | Terraform project structure, installation, AWS CLI, initialization, validation, formatting and execution planning. |
-| 1.7 | Terraform provider, variables, local values, VPC, subnets, gateways, route tables, Security Groups, EC2 and website deployment. |
-| 1.8 | Application Load Balancer, DNS, Target Groups, listeners, Launch Templates, Auto Scaling Groups and instance health verification. |
-| 1.9 | Amazon S3 deployment, bucket verification, versioning and server-side encryption. |
-| 2.0 | Amazon RDS PostgreSQL deployment, database connectivity, security, configuration and Terraform outputs. |
-| 2.1 | AWS Secrets Manager deployment, secret configuration, secret version verification and Terraform outputs. |
-| 2.2 | AWS Systems Manager, EC2 IAM roles, managed IAM policies, managed nodes and Session Manager. |
-| 2.3 | Amazon S3 Gateway VPC Endpoint, VPC Peering and route table verification. |
-| 2.4 | Amazon Route 53, Hosted Zone, Alias records, NS records and SOA records. |
-| 2.5 | AWS Certificate Manager deployment, DNS certificate validation and Route 53 domain access. |
-| 2.6 | Terraform-managed AWS monthly Budget, budget configuration and notification emails. |
-| 2.7 | AWS Cost Explorer, encrypted RDS recovery snapshots, database decommissioning, recovery verification, cost optimization and infrastructure consistency. |
-| 2.8 | AWS Budget forecasted cost alert verification. |
-| 2.9 | Terraform HTTPS infrastructure, Load Balancer target health, HTTP-to-HTTPS redirect, secure application access and ACM certificate attachment. |
-| 2.10 | Post-HTTPS FinOps shutdown and final infrastructure consistency verification. |
-| 2.11 | Ansible connectivity, system verification, Apache provisioning, HTTP response, idempotency and website deployment. |
-| 2.12 | Automated Health API unit testing using Pytest. |
-| 2.13 | GitHub Actions Continuous Integration, isolated testing configuration, dependency validation, syntax validation and automated application testing. |
-| 2.14 | Docker image construction, sensitive file exclusion, Docker Scout assessments, PyJWT remediation, regression testing, operating system updates, container and runtime hardening, isolated Linux testing, application startup, Health API validation, PostgreSQL connectivity, Docker Compose recovery, Alembic migrations and end-to-end authentication integration. |
-| 2.15 | Successful Continuous Delivery, Docker Hub authentication, Docker Buildx, Trivy vulnerability scanning, security gate enforcement, GHCR publication, image tagging, digest verification, source commit traceability and CI/CD architecture. |
+| Revision | Implementation Evidence                                                                                                                                                                                                                                                                                                                                              |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0      | Initial screenshot documentation.                                                                                                                                                                                                                                                                                                                                    |
+| 1.1      | Backend Foundation.                                                                                                                                                                                                                                                                                                                                                  |
+| 1.2      | Docker Compose, Docker Desktop, PostgreSQL, Swagger and Nginx reverse proxy.                                                                                                                                                                                                                                                                                         |
+| 1.3      | Health API and FastAPI health endpoint.                                                                                                                                                                                                                                                                                                                              |
+| 1.4      | Docker health checks, structured logging, environment configuration, Redis, Celery and multi-container platform.                                                                                                                                                                                                                                                     |
+| 1.5      | AI module imports, AI API documentation, runtime verification and AI service testing.                                                                                                                                                                                                                                                                                |
+| 1.6      | Terraform project structure, installation, AWS CLI, initialization, validation, formatting and execution planning.                                                                                                                                                                                                                                                   |
+| 1.7      | Terraform provider, variables, local values, VPC, subnets, gateways, route tables, Security Groups, EC2 and website deployment.                                                                                                                                                                                                                                      |
+| 1.8      | Application Load Balancer, DNS, Target Groups, listeners, Launch Templates, Auto Scaling Groups and instance health verification.                                                                                                                                                                                                                                    |
+| 1.9      | Amazon S3 deployment, bucket verification, versioning and server-side encryption.                                                                                                                                                                                                                                                                                    |
+| 2.0      | Amazon RDS PostgreSQL deployment, database connectivity, security, configuration and Terraform outputs.                                                                                                                                                                                                                                                              |
+| 2.1      | AWS Secrets Manager deployment, secret configuration, secret version verification and Terraform outputs.                                                                                                                                                                                                                                                             |
+| 2.2      | AWS Systems Manager, EC2 IAM roles, managed IAM policies, managed nodes and Session Manager.                                                                                                                                                                                                                                                                         |
+| 2.3      | Amazon S3 Gateway VPC Endpoint, VPC Peering and route table verification.                                                                                                                                                                                                                                                                                            |
+| 2.4      | Amazon Route 53, Hosted Zone, Alias records, NS records and SOA records.                                                                                                                                                                                                                                                                                             |
+| 2.5      | AWS Certificate Manager deployment, DNS certificate validation and Route 53 domain access.                                                                                                                                                                                                                                                                           |
+| 2.6      | Terraform-managed AWS monthly Budget, budget configuration and notification emails.                                                                                                                                                                                                                                                                                  |
+| 2.7      | AWS Cost Explorer, encrypted RDS recovery snapshots, database decommissioning, recovery verification, cost optimization and infrastructure consistency.                                                                                                                                                                                                              |
+| 2.8      | AWS Budget forecasted cost alert verification.                                                                                                                                                                                                                                                                                                                       |
+| 2.9      | Terraform HTTPS infrastructure, Load Balancer target health, HTTP-to-HTTPS redirect, secure application access and ACM certificate attachment.                                                                                                                                                                                                                       |
+| 2.10     | Post-HTTPS FinOps shutdown and final infrastructure consistency verification.                                                                                                                                                                                                                                                                                        |
+| 2.11     | Ansible connectivity, system verification, Apache provisioning, HTTP response, idempotency and website deployment.                                                                                                                                                                                                                                                   |
+| 2.12     | Automated Health API unit testing using Pytest.                                                                                                                                                                                                                                                                                                                      |
+| 2.13     | GitHub Actions Continuous Integration, isolated testing configuration, dependency validation, syntax validation and automated application testing.                                                                                                                                                                                                                   |
+| 2.14     | Docker image construction, sensitive file exclusion, Docker Scout assessments, PyJWT remediation, regression testing, operating system updates, container and runtime hardening, isolated Linux testing, application startup, Health API validation, PostgreSQL connectivity, Docker Compose recovery, Alembic migrations and end-to-end authentication integration. |
+| 2.15     | Successful Continuous Delivery, Docker Hub authentication, Docker Buildx, Trivy vulnerability scanning, security gate enforcement, GHCR publication, image tagging, digest verification, source commit traceability and CI/CD architecture.                                                                                                                          |
+
+Additional evidence (Figures 164–169) covers ECR deployment, repository configuration, lifecycle policy, GitHub OIDC IAM deployment, identity provider and trust relationship.
 
 The complete evidence descriptions and individual figures
 are maintained in the dedicated screenshot documentation.
 
-[View Complete Implementation Evidence](docs/readme/19-Screenshots.md)
+[View Complete Implementation Evidence](19-Screenshots.md)
 
-[Browse Screenshot Directory](screenshots/)
-
----
+[Browse Screenshot Directory](../../screenshots/)
 
 ## 21. Getting Started
 
@@ -1494,9 +1476,7 @@ Review the infrastructure documentation, AWS account
 configuration, IAM permissions, execution plan and
 potential cloud expenditure before provisioning resources.
 
-[Complete Getting Started Guide](docs/readme/17-Getting-Started.md)
-
----
+[Complete Getting Started Guide](17-Getting-Started.md)
 
 ## 22. Development Roadmap
 
@@ -1539,7 +1519,7 @@ Status: Completed
 
 - User management.
 - Ticket management.
-- Incident management.
+- Incident handling through the ticket workflow.
 - Dashboard APIs.
 - Logging.
 - Testing.
@@ -1627,10 +1607,12 @@ Completed:
 - Container image publication.
 - Container image integrity verification.
 - CI/CD architecture and workflow documentation.
+- Amazon ECR and GitHub OIDC integration.
+- Verified dual-registry container delivery.
 
 Next milestone:
 
-- Amazon Elastic Container Registry (Amazon ECR).
+- Final ECR vulnerability assessment and delivery acceptance.
 
 Planned:
 
@@ -1680,8 +1662,7 @@ Remaining enterprise extensions:
 - AI automatic assignment.
 - AI provider integration.
 - OpenAI or Azure OpenAI integration.
-- AI prompt templates.
-- AI configuration management.
+- Further AI prompt and configuration enhancements.
 
 ### Phase 10 — Production Readiness
 
@@ -1780,19 +1761,18 @@ Status: Ongoing
 - GitHub showcase.
 - Project video demonstration.
 
-[View Detailed Development Roadmap](docs/readme/16-Roadmap.md)
-
----
+[View Detailed Development Roadmap](16-Roadmap.md)
 
 ## 23. Repository Links
 
 - [GitHub Repository](https://github.com/Jimokunbor/CloudOps-ServiceDesk)
 - [GitHub Actions](https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions)
-- [Successful CI/CD Workflow](https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/49910528503)
-- [Project Documentation](docs/)
-- [Implementation Evidence](docs/readme/19-Screenshots.md)
-- [Development Roadmap](docs/readme/16-Roadmap.md)
-- [AWS Enterprise Infrastructure](docs/readme/20-CloudOps-ServiceDesk-AWS-Enterprise.md)
+- [Initial successful CI/CD workflow](https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/49910528503)
+- [Latest dual-registry delivery workflow](https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/50705667650)
+- [Project Documentation](../)
+- [Implementation Evidence](19-Screenshots.md)
+- [Development Roadmap](16-Roadmap.md)
+- [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
 ### Container Registry
 
@@ -1800,19 +1780,17 @@ Status: Ongoing
 ghcr.io/jimokunbor/cloudops-servicedesk
 ```
 
----
+Amazon ECR: private repository `cloudops-servicedesk` in `eu-west-1`; authorized AWS access is required.
 
 ## License
 
 This project is licensed under the MIT License.
 
-See the [LICENSE](LICENSE) file for details.
-
----
+See the [LICENSE](../../LICENSE) file for details.
 
 ## Author
 
-**James Okunbor**
+James Okunbor
 
 Bachelor of Science (Honours) in Computing
 
@@ -1820,9 +1798,3 @@ Backend Engineering | Cloud Engineering | DevOps |
 Infrastructure Engineering | Software Development
 
 [GitHub Profile](https://github.com/Jimokunbor)
-
----
-
-**CloudOps ServiceDesk**
-
-People | Technology | Solutions

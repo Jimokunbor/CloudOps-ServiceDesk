@@ -1,38 +1,81 @@
 # Getting Started
 
-# 1. Introduction
+## 1. Introduction
 
-This guide explains how to set up and run CloudOps ServiceDesk in a local development environment.
+This guide explains how to configure, run and validate CloudOps ServiceDesk in a local development environment.
 
-It is intended for developers, technical reviewers, recruiters and interviewers who want to explore the project, understand its architecture or contribute to its development.
+I maintain this guide to provide developers, technical reviewers and contributors with a reproducible approach to exploring the application, its supporting services, infrastructure configuration and automated delivery workflow.
 
-The guide will continue to evolve as additional enterprise technologies, cloud-native services and production deployment environments are introduced throughout the project lifecycle.
+The recommended execution method is Docker Compose because it provides a consistent environment for the application, database, reverse proxy and background processing services.
+
+This guide reflects the current implementation rather than the final production architecture.
 
 ---
 
-# 2. Prerequisites
+## 2. Prerequisites
 
-Before running the project, ensure the following software is installed.
+### 2.1 Application Development
+
+The following tools support local application development.
 
 | Software | Purpose |
-|----------|---------|
-| Git | Clone the repository |
-| Python 3.12 or later | Backend development |
-| Docker Desktop | Containerized application |
-| Docker Compose | Multi-container orchestration |
-| Visual Studio Code | Development environment |
-| GitHub Desktop (Optional) | Git repository management |
-| Terraform | Infrastructure as Code (IaC) |
-| AWS CLI | AWS authentication and infrastructure deployment |
-| EC2 Instance Connect | Secure access to Amazon EC2 instances |
-| pgAdmin 4 (Optional) | PostgreSQL administration |
-| Postman (Optional) | API testing |
+| --- | --- |
+| Git | Repository management and version control |
+| Python 3.14.11 | Reference Python runtime used by the application and testing containers |
+| Docker Desktop | Local container runtime |
+| Docker Compose | Multi-container application orchestration |
+| Visual Studio Code | Source code development |
+| GitHub Desktop | Optional graphical Git management |
+| pgAdmin 4 | Optional PostgreSQL administration |
+| Postman | Optional API testing |
+
+Python installation on the host is required for direct local Python development but is not required solely to execute the application through Docker Compose.
+
+### 2.2 Infrastructure and DevOps
+
+The following tools are required when working with the corresponding infrastructure and automation milestones.
+
+- Terraform 1.6 or later.
+- AWS CLI.
+- An authorized AWS account.
+- Ansible.
+- Ubuntu or a suitable Linux environment for Ansible execution.
+- GitHub account and appropriate repository permissions.
+
+AWS credentials and infrastructure provisioning are not required to run the local Docker Compose application.
+
+### 2.3 Reference Technology Versions
+
+The current application configuration declares the following versions.
+
+| Technology | Version |
+| --- | --- |
+| Python container runtime | 3.14.11 |
+| FastAPI | 0.140.10 |
+| SQLAlchemy | 2.0.51 |
+| Alembic | 1.18.5 |
+| PostgreSQL container | 17 |
+| Psycopg | 3.3.4 |
+| Pydantic | 2.13.4 |
+| PyJWT | 2.15.1 |
+| Uvicorn | 0.51.0 |
+| Redis container | 7 |
+| Redis Python client | 6.4.0 |
+| Celery | 5.5.3 |
+| Pytest | 9.2.0 |
+| Terraform | 1.6 or later |
+| Terraform AWS provider | ~> 6.13 |
+| Terraform Random provider | ~> 3.7 |
+
+The dependency requirements and container definitions remain the authoritative sources for software versions.
 
 ---
 
-# 3. Clone the Repository
+## 3. Repository Setup
 
-Clone the repository from GitHub.
+### 3.1 Clone the Repository
+
+For a new development environment, clone the repository.
 
 ```bash
 git clone https://github.com/Jimokunbor/CloudOps-ServiceDesk.git
@@ -44,149 +87,429 @@ Navigate into the project directory.
 cd CloudOps-ServiceDesk
 ```
 
----
+An existing development environment does not require another repository clone.
 
-# 4. Create a Virtual Environment
-
-Create a Python virtual environment.
+### 3.2 Verify the Repository
 
 ```bash
+git status
+```
+
+Review the current branch and working tree before modifying files.
+
+Existing development changes must be preserved.
+
+---
+
+## 4. Python Virtual Environment
+
+The Python virtual environment provides an isolated environment for local development and automated testing.
+
+### 4.1 Create the Virtual Environment
+
+```powershell
 python -m venv .venv
 ```
 
-Activate the environment.
+### 4.2 Activate the Virtual Environment
 
-Windows PowerShell
+Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-Windows Command Prompt
+Windows Command Prompt:
 
 ```cmd
 .venv\Scripts\activate.bat
 ```
 
----
-
-# 5. Install Dependencies
-
-Install all required Python packages.
+Linux:
 
 ```bash
-pip install -r requirements.txt
+source .venv/bin/activate
 ```
+
+### 4.3 Verify the Python Environment
+
+```bash
+python --version
+```
+
+The application and automated testing containers currently use Python 3.14.11.
 
 ---
 
-# 6. Install Terraform and AWS CLI
+## 5. Dependency Installation
 
-CloudOps ServiceDesk uses Terraform for Infrastructure as Code (IaC) and the AWS CLI for authentication and cloud resource management.
+### 5.1 Application Dependencies
 
-## Verify Terraform Installation
+Install the application dependencies for host-based development.
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 5.2 Development and Testing Dependencies
+
+Install the development requirements when working with automated tests.
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+The development requirements include the application dependencies and Pytest.
+
+### 5.3 Dependency Validation
+
+```bash
+python -m pip check
+```
+
+The application container installs runtime dependencies separately from the isolated testing image.
+
+Development and testing packages are not required in the application delivery image.
+
+---
+
+## 6. Terraform, AWS CLI and Ansible
+
+### 6.1 Verify Terraform
 
 ```bash
 terraform --version
 ```
 
-## Verify AWS CLI Installation
+The current Terraform configuration requires version 1.6 or later.
+
+### 6.2 Verify AWS CLI
 
 ```bash
 aws --version
 ```
 
-## Configure AWS Credentials
+### 6.3 AWS Authentication
 
-```bash
-aws configure
-```
+AWS infrastructure operations require an authorized AWS identity.
 
-Enter the following information when prompted.
+Use an approved AWS authentication method appropriate to the development environment.
 
-- AWS Access Key ID
-- AWS Secret Access Key
-- Default Region (for example: eu-north-1)
-- Default Output Format (json)
-
-## Verify AWS Authentication
+Verify the active identity using:
 
 ```bash
 aws sts get-caller-identity
 ```
 
-The command should return your AWS Account ID, User ID and IAM ARN.
+The returned account and identity information should be reviewed privately.
 
----
+The default AWS region defined by the project infrastructure configuration is:
 
-# 7. Configure Environment Variables
-
-Create a `.env` file in the project root.
-
-Configure the application settings, database connection and authentication values.
-
-Example:
-
-```env
-DATABASE_URL=postgresql+psycopg://postgres:password@postgres:5432/cloudops_db
-SECRET_KEY=your_secret_key
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=30
-ENVIRONMENT=development
-DEBUG=True
+```text
+eu-west-1
 ```
 
+GitHub Actions uses OpenID Connect federation and temporary AWS credentials for the automated Amazon ECR delivery workflow.
+
+This automated authentication mechanism is separate from local AWS CLI authentication.
+
+AWS credentials must not be committed to the repository or included in documentation, screenshots or application images.
+
+### 6.4 Terraform Configuration Validation
+
+From the repository root, navigate into the Terraform directory.
+
+```bash
+cd terraform
+```
+
+Initialize the Terraform working directory when required.
+
+```bash
+terraform init
+```
+
+Validate the configuration.
+
+```bash
+terraform validate
+```
+
+Check formatting.
+
+```bash
+terraform fmt -check -recursive
+```
+
+Infrastructure execution plans must be reviewed against the intended AWS account, region, environment and resource configuration.
+
+Terraform apply and destroy operations require separate approval, security review and cost assessment.
+
+Terraform remote state management and state locking remain planned activities.
+
+### 6.5 Ansible
+
+Ansible configuration management has previously been validated using a local Ubuntu environment.
+
+Verify the installation from the appropriate Linux environment.
+
+```bash
+ansible --version
+```
+
+The existing Ansible implementation includes:
+
+- Inventory configuration.
+- System verification.
+- Apache provisioning.
+- Service management.
+- Jinja2 template deployment.
+- Static asset deployment.
+- HTTP verification.
+- Idempotency validation.
+
+The Ansible demonstration is separate from deployment of the complete FastAPI application.
+
 ---
 
-# 8. Run the Application
+## 7. Environment Configuration
 
-CloudOps ServiceDesk supports two execution methods.
+### 7.1 Configuration Separation
 
-## Option 1 — Docker Compose (Recommended)
+CloudOps ServiceDesk separates host-based application configuration from Docker service configuration.
 
-Build the application.
+| Configuration file | Purpose |
+| --- | --- |
+| `.env` | Host-based application settings |
+| `.env.docker` | Docker application and Celery settings |
+| `docker/postgres/.env` | PostgreSQL container settings |
+| `app/config.py` | Application configuration loading |
+| `app/settings/development.py` | Development configuration |
+| `app/settings/production.py` | Production configuration foundation |
+
+The environment files containing credentials are maintained locally and excluded from version control.
+
+### 7.2 Application Settings
+
+The application configuration reads the following environment variables.
+
+| Variable | Purpose |
+| --- | --- |
+| `APP_NAME` | Application name |
+| `APP_VERSION` | Application version |
+| `APP_DESCRIPTION` | Application description |
+| `APP_HOST` | Application host configuration |
+| `APP_PORT` | Application port configuration |
+| `ENVIRONMENT` | Application environment |
+| `DEBUG` | Debug configuration |
+| `DATABASE_URL` | SQLAlchemy database connection |
+| `SECRET_KEY` | JWT signing secret |
+| `ALGORITHM` | JWT signing algorithm |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | JWT expiration period |
+
+The default application port is 8000, and the default token expiration period is 30 minutes.
+
+The Docker application startup command explicitly binds Uvicorn to port 8000.
+
+### 7.3 Database Configuration
+
+The database connection must correspond to the environment in which the application is running.
+
+For Docker-based execution, the PostgreSQL service is addressed using:
+
+```text
+postgres:5432
+```
+
+For host-based execution against a locally accessible PostgreSQL service, the database endpoint may be:
+
+```text
+127.0.0.1:5432
+```
+
+The current development database is named:
+
+```text
+cloudops_db
+```
+
+The SQLAlchemy connection uses the PostgreSQL Psycopg driver.
+
+Database usernames, passwords and JWT signing secrets must be configured privately.
+
+The PostgreSQL container configuration requires the appropriate PostgreSQL initialization variables, including:
+
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD`
+- `POSTGRES_DB`
+
+The application database connection must match the configured database credentials.
+
+Existing PostgreSQL volumes retain their initialized database configuration. Changing initialization variables does not automatically update existing database credentials.
+
+### 7.4 Redis and Celery Configuration
+
+The current Redis service and Celery configuration use the Docker service hostname `redis`.
+
+The configured Celery broker and result backend use:
+
+```text
+redis://redis:6379/0
+```
+
+This configuration works within the Docker Compose service network.
+
+Direct host-based execution requires compatible hostname resolution or an approved configuration change.
+
+Docker Compose remains the recommended execution method for the current application.
+
+### 7.5 Configuration Security
+
+Environment files, database credentials, authentication tokens, private keys and Terraform state must not be included in version control.
+
+The repository uses `.gitignore` and `.dockerignore` to exclude sensitive configuration and unnecessary build files.
+
+Production environment configuration exists as a foundation. A validated production deployment and application runtime integration with AWS Secrets Manager remain outstanding.
+
+---
+
+## 8. Run the Application
+
+### 8.1 Option 1 - Docker Compose (Recommended)
+
+Ensure Docker Desktop is running.
+
+Confirm that the required private environment files have been configured.
+
+Build the application containers.
 
 ```bash
 docker compose build
 ```
 
-Start all services.
+Start the development services.
 
 ```bash
-docker compose up
+docker compose up -d
 ```
 
-The following services will start automatically.
+Inspect the service status.
 
-- FastAPI
-- PostgreSQL
-- Redis
-- Celery Worker
-- Nginx
+```bash
+docker compose ps
+```
 
-Application
+The current Docker Compose environment contains the following services.
+
+| Service | Container | Published port |
+| --- | --- | --- |
+| FastAPI | cloudops-api | 8000 |
+| PostgreSQL | cloudops-postgres | 5432 |
+| Redis | cloudops-redis | 6379 |
+| Celery | cloudops-celery | Not published |
+| Nginx | cloudops-nginx | 80 |
+
+Docker Compose provides service-name resolution between the containers.
+
+The PostgreSQL and Redis services use persistent named volumes.
+
+- `postgres_data`
+- `redis_data`
+
+The current Compose configuration is intended for development. Published service ports, source bind mounts and production network restrictions require further review before production deployment.
+
+### 8.2 Database Migrations
+
+Before executing database migrations, confirm that the application is connected to the intended development database.
+
+Inspect the available migration head.
+
+```bash
+docker compose exec app alembic heads
+```
+
+Inspect the current database revision.
+
+```bash
+docker compose exec app alembic current
+```
+
+After confirming the database target and required backup arrangements, apply outstanding migrations when necessary.
+
+```bash
+docker compose exec app alembic upgrade head
+```
+
+Validate database schema consistency.
+
+```bash
+docker compose exec app alembic check
+```
+
+Database migrations must not be executed against an unintended database.
+
+The current Docker Compose startup configuration does not automatically execute Alembic migrations.
+
+### 8.3 Application Access
+
+Nginx reverse proxy:
 
 ```text
 http://localhost
 ```
 
-Swagger Documentation
+Swagger API documentation:
 
 ```text
 http://localhost/docs
 ```
 
-Health Endpoint
+Health endpoint:
 
 ```text
 http://localhost/health/
 ```
 
----
+OpenAPI specification:
 
-## Option 2 — Local Development
+```text
+http://localhost/openapi.json
+```
 
-Run the database migrations.
+Direct FastAPI access:
+
+```text
+http://127.0.0.1:8000
+```
+
+These addresses are available when the corresponding local services are running successfully.
+
+### 8.4 Option 2 - Host-Based Development
+
+Host-based execution requires:
+
+- An activated Python virtual environment.
+- Installed application dependencies.
+- Valid host-based environment configuration.
+- An accessible PostgreSQL database.
+- A compatible Redis connection.
+- A supported Celery worker environment.
+
+The current Redis and Celery service hostnames are designed for Docker networking.
+
+Host-based execution must therefore be configured and validated separately before use.
+
+After verifying the database target, inspect the migration state.
+
+```bash
+alembic heads
+```
+
+```bash
+alembic current
+```
+
+Apply outstanding migrations only when required and approved.
 
 ```bash
 alembic upgrade head
@@ -198,238 +521,578 @@ Start the FastAPI application.
 uvicorn app.main:app --reload
 ```
 
-In a second terminal, start the Celery worker.
+The Celery worker entry point is:
 
 ```bash
 celery -A app.celery.celery_app worker --loglevel=info
 ```
 
-Application
+Celery worker execution requires a compatible runtime environment. Docker or Linux is preferred for the current worker configuration.
+
+Direct application access:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-Swagger Documentation
+Swagger documentation:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
-Health Endpoint
+Health endpoint:
 
 ```text
 http://127.0.0.1:8000/health/
 ```
 
----
+### 8.5 Stop the Development Environment
 
-# 9. Verify the Installation
+Stop the Docker Compose services when required.
 
-Confirm the following.
+```bash
+docker compose stop
+```
 
-- Docker containers start successfully.
-- FastAPI application starts successfully.
-- PostgreSQL container is running.
-- Redis container is running.
-- Celery worker is running.
-- Nginx reverse proxy is running.
-- Docker Health Check reports the application as healthy.
-- Structured application logging is working.
-- Swagger UI loads successfully.
-- Health endpoint returns a successful response.
-- Redis connects successfully.
-- Background tasks execute successfully.
-- Artificial Intelligence endpoints are available in Swagger UI.
-- AI service imports successfully during application startup.
-- AI classification, summarization and priority recommendation endpoints execute successfully.
-- User registration works.
-- User login returns a JWT access token.
-- Protected endpoints require authentication.
-- Terraform is installed successfully.
-- AWS CLI is installed successfully.
-- AWS credentials are configured successfully.
-- Terraform initializes successfully.
-- Terraform validates successfully.
-- Terraform formatting completes successfully.
-- Terraform execution plan completes successfully.
-- AWS Provider configuration is verified successfully.
-- Terraform local values load successfully.
-- Terraform variables are loaded successfully.
-- Amazon Virtual Private Cloud (VPC) is deployed successfully.
-- Public subnets are created successfully.
-- Private subnets are created successfully.
-- Internet Gateway is attached successfully.
-- NAT Gateway is deployed successfully.
-- Public Route Table is configured successfully.
-- Private Route Table is configured successfully.
-- Security Groups are created successfully.
-- Amazon EC2 web server is deployed successfully.
-- Apache installs automatically through Terraform User Data.
-- CloudOps ServiceDesk web application is accessible through the EC2 public endpoint.
+The named database and Redis volumes must be preserved unless their removal is explicitly intended and approved.
+
+Persistent volumes are not a substitute for database backups.
 
 ---
 
-# 10. Project Structure
+## 9. Application and Installation Validation
 
-CloudOps ServiceDesk follows a modular enterprise architecture.
+### 9.1 Container Validation
 
-Key directories include:
+Confirm that:
 
-- app/
-- alembic/
-- docker/
-- docs/
-- kubernetes/
-- monitoring/
-- scripts/
-- terraform/
-- tests/
-- screenshots/
+- The FastAPI application container starts successfully.
+- PostgreSQL is available.
+- Redis is available.
+- The Celery worker starts successfully.
+- Nginx forwards requests to the application.
+- The application health check reports the expected status.
+- Application logging is available.
+- The database schema is consistent with the migration history.
+
+Docker Compose service startup ordering does not independently establish dependency readiness.
+
+### 9.2 API Validation
+
+The current application provides the following API foundations.
+
+- Authentication and user registration.
+- JWT login and current user retrieval.
+- Role-based access control.
+- Ticket creation and retrieval.
+- Ticket assignment.
+- Ticket status transitions.
+- Assigned-ticket dashboard.
+- Health reporting.
+- AI classification, summarization and priority recommendation interfaces.
+
+Swagger UI provides the current interactive API testing interface.
+
+Authentication and ticket operations must be validated using approved development test accounts and appropriate permissions.
+
+Further application security remediation and authorization regression testing remain outstanding.
+
+### 9.3 Background Processing Validation
+
+The Redis and Celery implementation provides an asynchronous task processing foundation.
+
+Validation includes:
+
+- Redis connectivity.
+- Celery worker availability.
+- Task registration.
+- Task dispatch.
+- Successful background task execution.
+
+The current notification task demonstrates background processing rather than external email or SMS delivery.
+
+The current health endpoint also dispatches a background task. Separation of health reporting from task execution remains an outstanding improvement.
+
+### 9.4 AI Service Validation
+
+The application includes a modular AI service layer with:
+
+- AI configuration.
+- Prompt templates.
+- Provider abstraction.
+- Response schemas.
+- Classification endpoints.
+- Summarization endpoints.
+- Priority recommendation endpoints.
+
+Provider foundations exist for:
+
+- OpenAI.
+- Azure OpenAI.
+- Ollama.
+- Amazon Bedrock.
+
+The current provider implementations return placeholder responses.
+
+Successful endpoint execution does not establish external AI inference or automated ticket decision-making.
+
+Live provider integration remains planned.
+
+### 9.5 Automated Regression Testing
+
+The current automated testing foundation includes twelve regression tests covering JWT authentication and health endpoint behavior.
+
+Development dependencies are defined in:
+
+```text
+requirements-dev.txt
+```
+
+The isolated testing container is defined in:
+
+```text
+docker/app/Dockerfile.test
+```
+
+The testing image uses an isolated SQLite in-memory database and runtime-supplied authentication configuration.
+
+The automated tests have previously passed through local, containerized and GitHub Actions validation.
+
+Testing against SQLite does not replace PostgreSQL integration testing, migration validation or production acceptance testing.
+
+### 9.6 Container Security Validation
+
+The application delivery image includes:
+
+- Python Debian Slim base image.
+- Operating system package updates.
+- Non-root application execution.
+- Restricted logging directory permissions.
+- Dependency consistency checks.
+- Removal of unnecessary packaging tools.
+- Sensitive build context exclusions.
+
+Docker Scout and Trivy have been used during previous container security validation.
+
+Passing a defined vulnerability gate does not establish that an image is free from all vulnerabilities.
+
+Final Amazon ECR vulnerability assessment remains outstanding.
 
 ---
 
-# 11. Current Enterprise Stack
+## 10. Project Structure
 
-The project currently includes:
+CloudOps ServiceDesk follows a modular repository structure.
 
-- Python
-- FastAPI
-- PostgreSQL
-- SQLAlchemy
-- Alembic
-- JWT Authentication
-- Role-Based Access Control (RBAC)
-- Docker
-- Docker Compose
-- Redis
-- Celery
-- Nginx Reverse Proxy
-- Docker Health Checks
-- Structured Logging
-- Environment Separation
-- Enterprise Health API
-- Artificial Intelligence Service Layer
-- Ticket Classification API
-- Ticket Summarization API
-- Ticket Priority Recommendation API
-- OpenAPI (Swagger)
-- Terraform
-- AWS CLI
-- Infrastructure as Code (IaC)
-- Amazon Virtual Private Cloud (VPC)
-- Public Subnets
-- Private Subnets
-- Internet Gateway
-- NAT Gateway
-- Public Route Tables
-- Private Route Tables
-- Security Groups
-- IAM Roles & Instance Profiles
-- Amazon EC2
-- Apache Web Server
+```text
+CloudOps-ServiceDesk/
+├── .github/
+├── alembic/
+├── ansible/
+├── app/
+├── database/
+├── diagrams/
+├── docker/
+├── docs/
+├── kubernetes/
+├── monitoring/
+├── nginx/
+├── screenshots/
+├── scripts/
+├── terraform/
+├── tests/
+├── .dockerignore
+├── .gitignore
+├── alembic.ini
+├── docker-compose.yml
+├── LICENSE
+├── README.md
+├── requirements.txt
+└── requirements-dev.txt
+```
 
----
+### 10.1 Application
 
-# 12. Enterprise Infrastructure Progress
+The `app/` directory contains the FastAPI application, API routes, authentication, business services, database integration, schemas, AI services, logging and background processing configuration.
 
-The CloudOps ServiceDesk infrastructure is being developed incrementally using Infrastructure as Code (IaC). The following AWS infrastructure components have been completed and verified.
+### 10.2 Database
 
-Completed
+The `alembic/` directory contains the database migration environment and versioned schema migrations.
 
-- AWS Provider Configuration
-- Project Variables
-- Local Values
-- Amazon Virtual Private Cloud (VPC)
-- Public Subnets
-- Private Subnets
-- Internet Gateway
-- NAT Gateway
-- Public Route Tables
-- Private Route Tables
-- Security Groups
-- Amazon EC2 Web Server
-- Apache Web Server Deployment
-- Terraform User Data Provisioning
-- AWS Console Infrastructure Verification
-- Public Web Application Verification
+### 10.3 Container Configuration
 
-The following enterprise infrastructure components are planned for future development milestones.
+The `docker/` directory contains the application and testing Dockerfiles, Nginx configuration and Redis configuration.
 
-Planned
+### 10.4 Infrastructure and Automation
 
-- Application Load Balancer (ALB)
-- Amazon S3
-- Amazon RDS PostgreSQL
-- Auto Scaling Group
-- CloudWatch Monitoring
-- Route 53
-- AWS Certificate Manager (ACM)
-- IAM Roles and Policies
-- AWS Secrets Manager
-- AWS Systems Manager Parameter Store
-- VPC Endpoints
-- AWS CloudTrail
-- AWS Web Application Firewall (WAF)
-- Backup Strategy
-- Terraform Remote State
-- Terraform Reusable Modules
-- Ansible Configuration Management
-- GitHub Actions Continuous Integration (CI)
-- GitHub Actions Continuous Deployment (CD)
-- Kubernetes Orchestration
-- Prometheus Monitoring
-- Grafana Dashboards
-- Loki Centralized Logging
-- Production Deployment
+The `terraform/` directory contains the AWS Infrastructure as Code configuration.
+
+The `ansible/` directory contains configuration management inventory, playbooks, templates and demonstration website assets.
+
+The `.github/workflows/` directory contains the automated application validation and delivery workflow.
+
+### 10.5 Documentation and Evidence
+
+The `docs/` directory contains project requirements, technical documentation and development records.
+
+The `screenshots/` directory contains technical implementation and validation evidence.
+
+### 10.6 Reserved Development Directories
+
+The repository includes directories reserved for future implementation.
+
+These include Kubernetes, monitoring and additional operational components.
+
+Directory presence does not establish that the corresponding technology has been implemented.
 
 ---
 
-# 13. Troubleshooting
+## 11. Current Enterprise Technology Stack
+
+### 11.1 Application Development
+
+- Python.
+- FastAPI.
+- Uvicorn.
+- Pydantic.
+- REST APIs.
+- OpenAPI and Swagger.
+- SQLAlchemy.
+- PostgreSQL.
+- Psycopg.
+- Alembic.
+
+### 11.2 Authentication and Security
+
+- JWT authentication.
+- OAuth2 bearer-token authentication.
+- PyJWT.
+- Passlib and bcrypt password hashing.
+- Role-Based Access Control.
+- Protected API endpoints.
+
+### 11.3 Containerization and Backend Services
+
+- Docker.
+- Docker Compose.
+- Nginx reverse proxy.
+- Redis.
+- Celery.
+- Persistent container volumes.
+- Application logging.
+- Docker health checks.
+- Environment configuration separation.
+
+### 11.4 Artificial Intelligence Foundation
+
+- Modular AI service layer.
+- Provider abstraction.
+- Prompt templates.
+- Ticket classification interface.
+- Ticket summarization interface.
+- Ticket priority recommendation interface.
+
+External AI provider integration remains outstanding.
+
+### 11.5 Infrastructure and Configuration Management
+
+- Terraform.
+- AWS CLI.
+- AWS infrastructure configuration.
+- Ansible.
+- Apache demonstration provisioning.
+
+### 11.6 DevOps and Continuous Delivery
+
+- Git.
+- GitHub.
+- GitHub Actions.
+- Pytest.
+- Docker Buildx.
+- Docker Scout.
+- Trivy.
+- GitHub Container Registry.
+- GitHub OpenID Connect federation.
+- Amazon Elastic Container Registry.
+
+---
+
+## 12. Enterprise Infrastructure and Development Progress
+
+### 12.1 Previously Validated AWS Infrastructure
+
+The following infrastructure components have been implemented or exercised during previous development milestones.
+
+- AWS provider configuration.
+- Terraform variables, local values and outputs.
+- Amazon Virtual Private Cloud.
+- Public and private subnets.
+- Internet Gateway.
+- NAT Gateway.
+- Public and private route tables.
+- Security groups.
+- IAM roles and instance profiles.
+- Resource tagging.
+- Amazon EC2.
+- Terraform User Data automation.
+- Apache demonstration website.
+- Application Load Balancer.
+- Target groups and listeners.
+- Launch templates.
+- Auto Scaling Group.
+- Amazon S3.
+- Bucket versioning, encryption and lifecycle policies.
+- Amazon RDS PostgreSQL.
+- Private database connectivity.
+- RDS recovery snapshot creation.
+- AWS Secrets Manager resource provisioning.
+- AWS Systems Manager.
+- Session Manager.
+- VPC endpoints.
+- VPC peering.
+- Amazon Route 53.
+- AWS Certificate Manager.
+- HTTPS and HTTP-to-HTTPS redirection.
+
+These activities establish historical infrastructure implementation and validation.
+
+They do not establish that all resources remain deployed or that the complete FastAPI application is running in production.
+
+### 12.2 AWS Cost Management
+
+AWS cost management activities have included:
+
+- AWS Budgets.
+- Budget threshold alerts.
+- Billing notifications.
+- AWS Cost Explorer.
+- Resource cost analysis.
+- Cost monitoring.
+- Cost optimization.
+- Controlled decommissioning of temporary infrastructure.
+
+Temporary AWS resources have previously been decommissioned to control development expenditure.
+
+Retained resources may continue to incur costs.
+
+AWS budget notifications do not impose a hard spending limit.
+
+### 12.3 Ansible Configuration Management
+
+The Ansible milestone has previously demonstrated:
+
+- Local system connectivity.
+- Operating system verification.
+- Apache installation and configuration.
+- Automated website provisioning.
+- Template and static asset deployment.
+- Service availability.
+- Idempotent configuration management.
+
+Production application deployment automation remains outstanding.
+
+### 12.4 GitHub Actions CI/CD
+
+The current GitHub Actions workflow provides:
+
+- Automated dependency installation.
+- Dependency consistency validation.
+- Python source compilation.
+- Automated regression testing.
+- Container image construction.
+- Container vulnerability reporting.
+- Vulnerability gate enforcement.
+- Container image publishing.
+- Image identity verification.
+- Source revision verification.
+
+The application delivery workflow publishes the validated application image to GitHub Container Registry and Amazon ECR.
+
+Docker Hub authentication supports base image retrieval rather than application image delivery.
+
+### 12.5 GitHub OIDC and Amazon ECR
+
+The AWS delivery foundation includes:
+
+- Terraform-managed GitHub OIDC identity provider.
+- Dedicated AWS IAM delivery role.
+- Temporary AWS credentials.
+- Repository-scoped delivery permissions.
+- Private Amazon ECR repository.
+- Immutable image tags.
+- Encryption.
+- Scan-on-push configuration.
+- Image lifecycle retention.
+- Image retrieval and identity verification.
+
+The latest recorded successful dual-registry delivery is GitHub Actions run 14, associated with source commit `72cb8ac`.
+
+Final Amazon ECR vulnerability assessment and formal delivery acceptance remain outstanding.
+
+Publishing an application image to a container registry does not constitute production application deployment.
+
+### 12.6 Outstanding Development Activities
+
+The following activities remain planned or require further implementation and validation.
+
+- Application security and authorization remediation.
+- Database schema consistency and recovery validation.
+- Final Amazon ECR vulnerability assessment.
+- Documentation reconstruction and acceptance.
+- Automated Documentation Synchronisation.
+- Remaining AWS enterprise monitoring and security services.
+- Terraform remote state and state locking.
+- Kubernetes orchestration.
+- Amazon EKS evaluation, subject to architecture and cost review.
+- Helm.
+- Argo CD.
+- Enterprise observability.
+- Prometheus.
+- Grafana.
+- Loki.
+- Alertmanager.
+- OpenTelemetry.
+- Extended enterprise ITSM capabilities.
+- External AI provider integration.
+- Staging and production deployment.
+- Production readiness and operational acceptance.
+
+The original fourteen-phase project roadmap remains the authoritative development structure.
+
+---
+
+## 13. Troubleshooting
+
+### 13.1 Docker and Container Services
 
 Common issues include:
 
 - Docker Desktop not running.
-- Docker containers fail to start.
-- PostgreSQL connection errors.
-- Redis connection errors.
-- Celery worker not starting.
-- Docker Health Check reports an unhealthy container.
-- Missing environment variables.
-- Alembic migration conflicts.
-- Missing Python dependencies.
-- Terraform is not installed.
-- AWS CLI is not installed.
-- AWS credentials are not configured.
-- Terraform validation errors.
-- Terraform initialization errors.
+- Container build failures.
+- Container startup failures.
 - Port conflicts.
-- AWS authentication failures.
-- EC2 Instance Connect connection errors.
-- Security Group configuration issues.
-- Route Table association errors.
-- Internet Gateway attachment issues.
-- NAT Gateway provisioning failures.
-- Apache web server not responding.
-- Terraform state synchronization issues.
+- Missing environment files.
+- Application health check failures.
+- Incorrect service configuration.
+
+Inspect the current service status.
+
+```bash
+docker compose ps
+```
+
+Review relevant service logs privately.
+
+Logs must be checked for sensitive information before being shared.
+
+### 13.2 PostgreSQL and Database Migrations
+
+Common issues include:
+
+- Incorrect database hostname.
+- Database connection failures.
+- Credential mismatches.
+- Incorrect database selection.
+- PostgreSQL initialization differences.
+- Alembic revision conflicts.
+- Database schema inconsistencies.
+
+Confirm the intended database connection and migration history before making corrective changes.
+
+Do not remove database volumes or rewrite migration history as a routine troubleshooting operation.
+
+### 13.3 Redis and Celery
+
+Common issues include:
+
+- Redis service unavailable.
+- Incorrect hostname resolution.
+- Celery worker startup failures.
+- Task registration failures.
+- Broker connectivity failures.
+
+The current Redis and Celery configuration depends on Docker service-name resolution.
+
+Verify that the services are running within the expected network.
+
+### 13.4 Application Dependencies
+
+Common issues include:
+
+- Incorrect Python environment.
+- Missing dependencies.
+- Incompatible dependency versions.
+- Incorrect virtual environment activation.
+
+Validate dependency consistency using:
+
+```bash
+python -m pip check
+```
+
+### 13.5 Terraform and AWS
+
+Common issues include:
+
+- Terraform or AWS CLI installation problems.
+- Incorrect AWS identity or region.
+- Insufficient IAM permissions.
+- Terraform initialization or validation failures.
+- Infrastructure state inconsistencies.
+- Security group configuration issues.
+- Routing configuration issues.
+- Resource provisioning failures.
+- Unexpected infrastructure costs.
+
+Review the intended infrastructure configuration, AWS identity and execution plan before making changes.
+
+### 13.6 GitHub Actions and Container Delivery
+
+Common issues include:
+
+- Dependency installation failures.
+- Automated regression test failures.
+- Container build failures.
+- Vulnerability gate failures.
+- Container registry authentication failures.
+- OIDC trust configuration issues.
+- Amazon ECR permission failures.
+- Immutable image tag conflicts.
+- Image identity or source revision verification failures.
+
+Review the relevant workflow execution and sanitized diagnostic information before modifying the delivery configuration.
 
 ---
 
-# 14. Related Documentation
+## 14. Related Documentation
 
-- PROJECT_OVERVIEW.md
-- 13-Infrastructure.md
-- 16-AI-Integration.md
-- 17-Project-Status.md
-- 18-Roadmap.md
-- 21-Screenshots.md
+- [Project Overview](01-Project-Overview.md)
+- [System Architecture](03-System-Architecture.md)
+- [Project Structure](04-Project-Structure.md)
+- [API Reference](05-API-Reference.md)
+- [Authentication](06-Authentication.md)
+- [Database Design](08-Database-Design.md)
+- [Security](09-Security.md)
+- [DevOps](10-DevOps.md)
+- [Infrastructure](11-Infrastructure.md)
+- [Deployment](12-Deployment.md)
+- [Enterprise Technologies](13-Enterprise-Technologies.md)
+- [AI Integration](14-AI-Integration.md)
+- [Project Status](15-Project-Status.md)
+- [Project Roadmap](16-Roadmap.md)
+- [License](18-License.md)
+- [Screenshots](19-Screenshots.md)
+- [AWS Enterprise Documentation](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
 ---
 
-# 15. Revision History
+## 15. Revision History
+
+Historical revision descriptions are retained as records of earlier development checkpoints rather than current production acceptance statements.
 
 | Version | Description |
-|----------|-------------|
+| --- | --- |
 | 1.0 | Initial Getting Started guide created. |
 | 1.1 | Added Docker Compose deployment instructions. |
 | 1.2 | Added Enterprise Health API and Docker execution workflow. |
@@ -437,9 +1100,16 @@ Common issues include:
 | 1.4 | Added Artificial Intelligence Service Layer and AI API execution workflow. |
 | 1.5 | Added Terraform installation, AWS CLI configuration, Infrastructure as Code (IaC) workflow, Terraform validation and AWS authentication setup. |
 | 1.6 | Updated enterprise infrastructure progress to include completed AWS networking, security groups, EC2 deployment, Apache web server provisioning and infrastructure verification. |
+| 1.7 | Reconciled the Getting Started guide with the current application dependencies, environment configuration, Docker architecture, database migration procedures, automated testing, container security, previously validated AWS infrastructure, Ansible, GitHub Actions, GHCR, OIDC and Amazon ECR. Corrected documentation references and distinguished implemented functionality from outstanding development and acceptance activities. |
 
 ---
 
-# 16. Document Status
+## 16. Document Status
 
-Actively Maintained
+Actively Maintained.
+
+Current engineering phase: Phase 7 - DevOps & Platform Engineering.
+
+Parallel documentation activity: Phase 11 - Repository & Documentation.
+
+The application remains under active development. Final production deployment and operational acceptance remain outstanding.

@@ -1,394 +1,302 @@
 # API Reference
 
-## Introduction
+## 1. Introduction
 
-CloudOps ServiceDesk exposes a RESTful API that enables secure communication between client applications and the backend platform. The API follows REST principles and returns JSON responses for all supported operations.
+I developed the CloudOps ServiceDesk REST API using FastAPI to separate client communication, authentication, ticket management, AI services and operational health reporting. This reference describes the current implementation rather than the intended production architecture.
 
-The API has been designed using FastAPI and follows a modular architecture that separates authentication, business logic, artificial intelligence, infrastructure services, background processing and data access into independent layers.
+## 2. API conventions
 
-Interactive API documentation is automatically generated through Swagger UI and OpenAPI.
+The API uses HTTP methods, JSON responses, UUID resource identifiers, Pydantic validation and JWT bearer authentication for protected routes. Login uses form-encoded credentials instead of JSON. The local development base URL is `http://127.0.0.1:8000`; the Docker reverse proxy URL is `http://localhost` when the corresponding services are running.
 
----
+Swagger UI is available at `/docs`, with the generated OpenAPI schema at `/openapi.json`. The 18 application routes below exclude automatically generated documentation routes. Examples use fictional data and do not contain real credentials.
 
-# API Design Principles
+## 3. Application home
 
-The API has been designed according to the following principles:
+`GET /` is public and returns the welcome message, running status, environment, version and debug flag. Environment, version and debug values come from application configuration.
 
-- RESTful Architecture
+## 4. Authentication API
 
-- Stateless Communication
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | Public | Create an account |
+| POST | `/auth/login` | Public | Obtain an access token |
+| GET | `/auth/me` | Authenticated | Retrieve current user |
+| GET | `/auth/admin` | Administrator | Verify administrator access |
 
-- JSON Data Exchange
+### 4.1 User registration
 
-- JWT Authentication
-
-- Role-Based Access Control (RBAC)
-
-- Input Validation
-
-- Consistent Error Handling
-
-- Modular Endpoint Design
-
-- Enterprise Health Monitoring
-
-- Asynchronous Background Processing
-
-- Artificial Intelligence Service Integration
-
----
-
-# Authentication API
-
-Base Path
-
-```text
-/auth
-```
-
-Purpose
-
-Provides authentication and identity management services.
-
-Current Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| /register | POST | Register a new user account. |
-| /login | POST | Authenticate a user and return a JWT access token. |
-| /me | GET | Return information about the authenticated user. |
-| /admin | GET | Endpoint restricted to administrators. |
-
-Access
-
-- Guest
-
-- Authenticated User
-
-- Administrator
-
----
-
-# Ticket API
-
-Base Path
-
-```text
-/tickets
-```
-
-Purpose
-
-Provides ticket management functionality throughout the application.
-
-Current Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| / | POST | Create a new ticket. |
-| / | GET | Retrieve all tickets. |
-| /my | GET | Retrieve tickets belonging to the authenticated user. |
-| /my/dashboard | GET | Retrieve dashboard summary information. |
-| /{ticket_id} | GET | Retrieve a ticket by its unique identifier. |
-| /{ticket_id} | PUT | Update an existing ticket. |
-| /{ticket_id} | DELETE | Delete a ticket. |
-| /{ticket_id}/assign | POST | Assign a ticket to a technician. |
-| /{ticket_id}/status | PATCH | Update the status of a ticket. |
-
-Access
-
-- Authenticated User
-
-- Technician
-
-- Administrator
-
----
-
-# Artificial Intelligence API
-
-Base Path
-
-```text
-/ai
-```
-
-Purpose
-
-Provides Artificial Intelligence capabilities for ticket analysis and intelligent assistance within CloudOps ServiceDesk.
-
-Current Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| /classify | POST | Classify an IT support ticket using the AI service layer. |
-| /summarize | POST | Generate a concise summary of an IT support ticket. |
-| /priority | POST | Recommend an appropriate priority level for an IT support ticket. |
-
-Current Capabilities
-
-- AI Provider Abstraction
-
-- Prompt Management
-
-- Ticket Classification
-
-- Ticket Summarization
-
-- Priority Recommendation
-
-- Provider-independent AI Architecture
-
-Supported AI Providers
-
-- OpenAI
-
-- Azure OpenAI
-
-- Ollama
-
-- AWS Bedrock
-
----
-
-# Health API
-
-Base Path
-
-```text
-/health
-```
-
-Purpose
-
-Provides application health and operational status information for developers, administrators, monitoring platforms, container orchestration systems and load balancers.
-
-Current Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| / | GET | Returns the application's operational status, environment, version and current timestamp while triggering an asynchronous background notification task. |
-
-Example Response
+The JSON request requires three string fields:
 
 ```json
 {
-    "status": "healthy",
-    "application": "CloudOps ServiceDesk",
-    "version": "1.0.0",
-    "environment": "development",
-    "timestamp": "2026-08-18T15:40:00Z"
+  "full_name": "Test User",
+  "email": "test@example.com",
+  "password": "<test-password>"
 }
 ```
 
-Supported Consumers
+The service hashes the password using Passlib and bcrypt before storing the account. The model defaults to the `user` role and an active account. The response contains `id` and `email`, with HTTP 200 on success. Email is unique at database level, but explicit duplicate-email error handling and email-format validation are not established in the inspected registration code.
 
-- Docker Health Checks
+### 4.2 User login
 
-- Docker Compose
+Send `application/x-www-form-urlencoded` data with `username` containing the email address and `password` containing the password. The endpoint uses `OAuth2PasswordRequestForm`, not the separate `LoginRequest` schema.
 
-- Nginx Reverse Proxy
-
-- Kubernetes Readiness Probes
-
-- Kubernetes Liveness Probes
-
-- Monitoring Systems
-
-- Cloud Load Balancers
-
----
-
-# Background Processing
-
-Purpose
-
-CloudOps ServiceDesk supports asynchronous task execution using Celery and Redis.
-
-Current Background Tasks
-
-| Task | Description |
-|------|-------------|
-| send_notification | Executes notification processing asynchronously without blocking API requests. |
-
-Infrastructure
-
-- Redis Message Broker
-
-- Celery Worker
-
-- Docker Container
-
-- Asynchronous Task Queue
-
----
-
-# Request Validation
-
-The API validates all incoming requests using Pydantic models.
-
-Validation includes:
-
-- Required fields
-
-- Data types
-
-- Enumerations
-
-- UUID validation
-
-- Request schema validation
-
-- Automatic request serialization
-
-- Automatic response validation
-
----
-
-# Authentication
-
-Protected endpoints require a valid JWT Bearer Token.
-
-Authentication Flow
-
-```text
-User Login
-      │
-      ▼
-JWT Access Token Generated
-      │
-      ▼
-Authorization: Bearer <token>
-      │
-      ▼
-Protected Endpoint
-```
-
----
-
-# Response Format
-
-The API returns JSON responses.
-
-Example
+A successful response has the following structure:
 
 ```json
 {
-    "id": "...",
-    "title": "Printer not working",
-    "status": "Assigned"
+  "access_token": "<access-token>",
+  "token_type": "bearer"
 }
 ```
 
----
+Invalid credentials return HTTP 401 with `Invalid email or password`. Token expiry and signing algorithm are controlled by application settings.
 
-# HTTP Status Codes
-
-Common response codes include:
-
-| Code | Meaning |
-|------|---------|
-| 200 | Request successful |
-| 201 | Resource created |
-| 400 | Invalid request |
-| 401 | Authentication required |
-| 403 | Access denied |
-| 404 | Resource not found |
-| 422 | Validation error |
-| 500 | Internal server error |
-
----
-
-# Interactive API Documentation
-
-Docker Deployment
-
-Swagger UI
+### 4.3 Protected requests
 
 ```text
-http://localhost/docs
+Authorization: Bearer <access-token>
 ```
 
-Local Development
+The token validation dependency verifies the signature and configured algorithm, requires `exp` and `sub`, and rejects an empty or invalid subject. The current-user dependency retrieves the user by email. Invalid tokens and missing users return HTTP 401.
 
-Swagger UI
+### 4.4 Current user response
+
+`GET /auth/me` returns `id`, `full_name`, `email`, `role` and `is_active`. It does not return the password hash.
+
+### 4.5 Administrator access
+
+`GET /auth/admin` uses `require_roles("admin")`. A permitted request returns `message` and `user`; a role mismatch returns HTTP 403.
+
+The role enumeration defines `user`, `technician`, `manager` and `admin`. Defining a role does not automatically grant or restrict access to every endpoint.
+
+## 5. Ticket management API
+
+All ticket routes require a valid authenticated user through a router-level dependency. The following table describes actual additional authorization checks, not a proposed permission policy.
+
+| Method | Path | Current behaviour |
+| --- | --- | --- |
+| POST | `/tickets/` | Create a ticket for the current user |
+| GET | `/tickets/` | Retrieve all tickets |
+| GET | `/tickets/my` | Retrieve tickets assigned to the current user |
+| GET | `/tickets/my/dashboard` | Count assigned tickets by status |
+| GET | `/tickets/{ticket_id}` | Retrieve a ticket by UUID |
+| PUT | `/tickets/{ticket_id}` | Update ticket fields |
+| POST | `/tickets/{ticket_id}/assign` | Assign a ticket to a technician |
+| PATCH | `/tickets/{ticket_id}/status` | Change status as administrator or assignee |
+| DELETE | `/tickets/{ticket_id}` | Delete a ticket |
+
+### 5.1 Create a ticket
+
+```json
+{
+  "title": "Printer not working",
+  "description": "The office printer is unavailable.",
+  "priority": "Medium"
+}
+```
+
+Title and description are required strings. Priority is a string defaulting to `Medium`. The service sets `created_by` from the authenticated user's UUID and initializes the status to `New`. Priority is not currently restricted by an enumeration.
+
+### 5.2 Retrieve tickets
+
+The collection endpoint returns all tickets without ownership filtering or pagination in the inspected service. The individual endpoint returns a ticket by UUID or HTTP 404 if it does not exist. The `/my` route filters by `assigned_to`, not `created_by`.
+
+### 5.3 Assigned-ticket dashboard
+
+The dashboard counts tickets assigned to the current user. Its response schema is:
+
+```json
+{
+  "assigned": 0,
+  "in_progress": 0,
+  "resolved": 0,
+  "closed": 0
+}
+```
+
+These counts do not represent all tickets across the organisation and do not include a separate count for `New`.
+
+### 5.4 Update a ticket
+
+The PUT request requires `title`, `description`, `priority` and `status`.
+
+```json
+{
+  "title": "Printer not working",
+  "description": "The printer requires investigation.",
+  "priority": "Medium",
+  "status": "Assigned"
+}
+```
+
+The service updates these fields directly and returns HTTP 404 for a missing ticket. This route does not currently enforce the dedicated status-transition rules or caller ownership restrictions.
+
+### 5.5 Assign a ticket
+
+```json
+{
+  "technician_id": "00000000-0000-4000-8000-000000000001"
+}
+```
+
+The example UUID is fictional and must be replaced with an existing technician UUID when testing. The service verifies that the ticket and target user exist and that the target user has the technician role. It sets `assigned_to` and changes a `New` ticket to `Assigned`. Other existing statuses are preserved. Missing resources return HTTP 404; a target user who is not a technician produces HTTP 400. Caller role restrictions are not currently enforced by this route.
+
+### 5.6 Change ticket status
+
+```json
+{
+  "status": "In Progress"
+}
+```
+
+The dedicated PATCH route permits the administrator or assigned user to change the status. The allowed sequence is:
 
 ```text
-http://127.0.0.1:8000/docs
+New -> Assigned -> In Progress -> Resolved -> Closed
 ```
 
-Health Endpoint
+Closed tickets have no outgoing transition. Missing tickets return HTTP 404, unauthorized callers return HTTP 403 and invalid transitions return HTTP 400. This transition enforcement applies to the dedicated status route, not the general PUT route.
 
-```text
-http://localhost/health/
+### 5.7 Delete a ticket
+
+The DELETE route removes the selected ticket and returns `{"message": "Ticket deleted successfully"}`. Missing tickets return HTTP 404. The inspected implementation does not restrict deletion to a particular role or owner.
+
+### 5.8 Ticket response schema
+
+The explicit `TicketResponse` model used by assignment and status updates contains:
+
+| Field | Type |
+| --- | --- |
+| `id` | UUID |
+| `title` | String |
+| `description` | String |
+| `status` | TicketStatus enumeration |
+| `priority` | String |
+| `created_by` | UUID |
+| `assigned_to` | UUID or null |
+| `created_at` | Datetime |
+| `updated_at` | Datetime |
+
+Other ticket retrieval, creation and update handlers return ORM objects without an explicit route response model. Uniform response-model enforcement remains an improvement area.
+
+## 6. Artificial Intelligence API
+
+| Method | Path | Intended purpose |
+| --- | --- | --- |
+| POST | `/ai/classify` | Construct a classification prompt |
+| POST | `/ai/summarize` | Construct a summarization prompt |
+| POST | `/ai/priority` | Construct a priority recommendation prompt |
+
+### 6.1 AI request parameters
+
+Each route accepts required string query parameters named `title` and `description`, rather than a JSON request body. The separate `AIRequest` model is defined but is not used by these handlers. No explicit authentication dependency is attached to these routes in the inspected implementation.
+
+### 6.2 AI response and provider status
+
+The service returns an `AIResponse` containing `provider`, `model`, `response` and `success`. With the current default configuration, the response is:
+
+```json
+{
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "response": "OpenAI integration will be implemented in a later milestone.",
+  "success": true
+}
 ```
 
----
+The provider abstraction and selection logic are implemented. OpenAI, Azure OpenAI, Ollama and AWS Bedrock provider classes currently return placeholder strings. The configured model and success flag do not demonstrate a successful external AI inference request. Exception classes exist, but comprehensive provider error handling is not established.
 
-# Current Enterprise Features
+## 7. Health API
 
-The current API platform includes:
+`GET /health/` is public. It dispatches `send_notification.delay("Health endpoint checked successfully.")` before returning a response.
 
-- RESTful API
-- JWT Authentication
-- Role-Based Access Control (RBAC)
-- Ticket Management
-- Artificial Intelligence Service Layer
-- AI Ticket Classification
-- AI Ticket Summarization
-- AI Priority Recommendation
-- Enterprise Health API
-- Docker Health Checks
-- Structured Logging
-- Environment Separation
-- Redis Integration
-- Celery Background Processing
-- Terraform Infrastructure as Code Foundation
-- AWS CLI Integration
-- OpenAPI (Swagger)
+```json
+{
+  "status": "healthy",
+  "application": "CloudOps ServiceDesk",
+  "version": "1.0.0",
+  "environment": "development",
+  "timestamp": "2026-08-18T15:40:00+00:00"
+}
+```
 
----
+The timestamp is generated in UTC. The application name, version and environment in this handler are currently hardcoded. The endpoint does not independently verify database readiness or worker availability, and broker dispatch failure may prevent a successful response. It should not be described as a comprehensive production readiness probe.
 
-# Future API Expansion
+## 8. Background processing
 
-Planned API modules include:
+I introduced Celery and Redis to separate background processing from synchronous application work. The registered `send_notification` task logs the supplied message and returns a processing confirmation. It does not currently deliver email, SMS or external notifications. Task dispatch and worker execution are separate operations.
 
-- User Administration API
-- Dashboard API
-- Reporting API
-- Notification API
-- File Upload API
-- Audit Log API
-- Asset Management API
-- Knowledge Base API
-- Analytics API
+## 9. Request validation and HTTP responses
 
----
+Pydantic validates required fields, types, UUIDs and ticket status enumeration values where declared. Database column constraints and application request validation are distinct. Explicit length, email-format and priority validation remain improvement areas.
 
-# Related Documentation
+| Code | Current meaning |
+| --- | --- |
+| 200 | Successful operations, including registration and ticket creation |
+| 400 | Invalid technician role or disallowed status transition |
+| 401 | Missing or invalid authentication credentials |
+| 403 | Administrator or assigned-ticket permission failure |
+| 404 | Ticket or technician not found |
+| 422 | FastAPI request validation failure |
+| 500 | Unhandled server error; not a normal successful response |
 
-- 05-System-Architecture.md
-- 08-Authentication.md
-- 09-Ticket-Lifecycle.md
-- 10-Database-Design.md
-- 16-AI-Integration.md
-- 17-Project-Status.md
+The inspected creation routes do not explicitly declare HTTP 201. Application HTTP exceptions generally return a JSON `detail` field; validation errors use FastAPI's validation error structure.
 
----
+## 10. Automated API validation
 
-# Revision History
+The repository contains nine JWT tests in `tests/test_authentication.py` and three health tests in `tests/test_health.py`.
+
+The authentication tests cover token generation, valid payloads, expired tokens, malformed tokens, invalid signatures, missing expiration, missing subject, empty subject and unauthorized signing algorithms. Health tests cover response content, UTC timestamp and expected notification dispatch. The health tests mock Celery dispatch and call the handler directly; they do not establish live broker connectivity or HTTP integration coverage.
+
+GitHub Actions runs the automated test suite before container delivery. The latest verified delivery workflow also includes container security scanning and delivery to GHCR and Amazon ECR. Registry delivery does not establish that the API is deployed to a live production environment.
+
+## 11. Production readiness and security improvements
+
+During the documentation audit, I identified application-level controls that require further implementation and validation before production deployment:
+
+- Remove credential and password-hash logging before further authentication testing.
+- Review existing logs and rotate credentials if actual credentials were exposed.
+- Enforce account activation checks during authentication and protected requests.
+- Apply consistent role and resource-level authorization to ticket operations.
+- Enforce status-transition rules across all ticket mutation paths.
+- Protect AI routes and establish provider integration and error handling before live use.
+- Separate health reporting from notification dispatch and implement meaningful readiness checks.
+- Expand automated coverage for registration, login, account status, ticket permissions and AI behaviour.
+- Improve request constraints, error handling and explicit response models.
+
+These are outstanding remediation items, not completed security controls. No application source changes were made as part of this documentation revision.
+
+## 12. Future API expansion
+
+Planned extensions include user administration, reporting, notifications, attachments, audit logging, asset management, knowledge base and advanced analytics. The existing assigned-ticket dashboard is already implemented; broader administrative reporting remains a future extension.
+
+## 13. Related documentation
+
+- [System Architecture](03-System-Architecture.md)
+- [Authentication](06-Authentication.md)
+- [Ticket Lifecycle](07-Ticket-Lifecycle.md)
+- [Database Design](08-Database-Design.md)
+- [Security](09-Security.md)
+- [DevOps](10-DevOps.md)
+- [AI Integration](14-AI-Integration.md)
+- [Project Status](15-Project-Status.md)
+- [Implementation Evidence](19-Screenshots.md)
+
+## 14. Revision history
 
 | Version | Description |
-|----------|-------------|
+| --- | --- |
 | 1.0 | Initial API Reference documentation created. |
 | 1.1 | Authentication and Ticket Management APIs documented. |
 | 1.2 | Health API documented and enterprise monitoring endpoints added. |
 | 1.3 | Added Docker Health Checks, Structured Logging, Environment Separation, Redis Integration and Celery Background Processing. |
 | 1.4 | Added the Artificial Intelligence API, AI provider abstraction, ticket classification, ticket summarization and priority recommendation endpoints. |
 | 1.5 | Added Terraform Infrastructure as Code foundation and AWS CLI integration to the enterprise platform documentation. |
+| 1.6 | Reconstructed the reference against the current source, clarified permissions and schemas, documented testing and delivery, and recorded outstanding production-readiness improvements. |
 
----
+Historical entries describe the documentation milestones at the time. The current implementation details and limitations are stated in the preceding sections.
 
-# Document Status
+## 15. Document status
 
-Actively Maintained
+Actively maintained. Source-reviewed through the current AWS OIDC and dual-registry delivery milestone. Application security remediation, final ECR vulnerability assessment and production deployment remain outstanding.

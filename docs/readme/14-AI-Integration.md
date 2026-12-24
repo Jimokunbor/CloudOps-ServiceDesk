@@ -1,173 +1,221 @@
 # AI Integration
 
-## Introduction
+## 1. Introduction
 
-CloudOps ServiceDesk incorporates an Artificial Intelligence (AI) service layer that provides intelligent assistance for IT support operations. The AI architecture has been designed using a provider-independent approach, allowing the platform to integrate with multiple Large Language Model (LLM) providers without requiring changes to the core application.
+I introduced a modular Artificial Intelligence (AI) service layer into CloudOps ServiceDesk to establish the foundation for intelligent IT support. The architecture separates ticket analysis requests from provider-specific implementation so that future Large Language Model (LLM) integrations can be developed independently of the core ticket service.
 
-Rather than tightly coupling the application to a single AI provider, the platform separates AI functionality into reusable services that support future expansion while maintaining a clean and modular architecture.
+The current milestone demonstrates the application architecture and request-response workflow. Live model inference remains a future implementation.
 
----
+## 2. AI Objectives
 
-# AI Objectives
+- Assist with ticket classification, summarization and priority recommendations.
+- Maintain a reusable provider-independent service interface.
+- Support controlled integration with external and locally hosted models.
+- Preserve human oversight of operational ticket decisions.
+- Establish a maintainable foundation for advanced IT service management.
 
-The AI integration has been designed to:
+## 3. Implementation Status
 
-- Improve ticket analysis.
-- Assist with ticket classification.
-- Recommend ticket priorities.
-- Generate ticket summaries.
-- Provide a provider-independent AI architecture.
-- Support future enterprise AI capabilities.
+| Component | Status |
+| --- | --- |
+| AI service layer | Implemented |
+| Provider abstraction | Implemented |
+| Configuration and prompt management | Initial implementation |
+| AI API endpoints | Implemented |
+| Response schemas | Implemented |
+| Exception classes | Defined |
+| Live provider integration | Planned |
+| Automated AI evaluation | Planned |
+| Intelligent ticket assignment | Planned |
 
----
-
-# Current AI Implementation
-
-The current implementation includes:
-
-- AI Service Layer.
-- AI Provider Abstraction.
-- AI Prompt Management.
-- Ticket Classification.
-- Ticket Summarization.
-- Ticket Priority Recommendation.
-- Swagger UI integration.
-- Runtime service initialization.
-- Enterprise AI module structure.
-
----
-
-# AI Architecture
-
-The AI request flow follows the architecture below.
+## 4. Module Structure
 
 ```text
+app/
+|-- ai/
+|   |-- __init__.py
+|   |-- config.py
+|   |-- exceptions.py
+|   |-- prompts.py
+|   |-- providers.py
+|   |-- schemas.py
+|   `-- service.py
+`-- api/
+    `-- ai.py
+```
+
+Each module has a separate responsibility. Configuration defines the provider settings, prompts establish the requested analysis, providers implement the common interface, and the service coordinates provider selection and response construction.
+
+## 5. AI Architecture
+
+```text
+Client / Swagger UI
+        |
+FastAPI AI endpoint
+        |
+Prompt construction
+        |
+AIService
+        |
+AIProvider interface
+        |
+Selected provider implementation
+        |
+AIResponse
+        |
 Client
-    │
-    ▼
-FastAPI REST API
-    │
-    ▼
-AI API Endpoints
-    │
-    ▼
-AI Service Layer
-    │
-    ▼
-Provider Abstraction
-    │
-    ▼
-Configured AI Provider
 ```
 
-This architecture separates application logic from AI providers, making the platform easier to maintain and extend.
+The current provider implementations return placeholder messages. The diagram describes the implemented application flow, not a connection to a live model. AI requests currently follow a synchronous service path; Celery and Redis are not part of this AI request flow.
 
----
+## 6. AI Configuration
 
-# Current AI Endpoints
+The initial configuration is defined in `app/ai/config.py`.
 
-Base Path
+| Setting | Configured value |
+| --- | --- |
+| Provider | openai |
+| Model | gpt-4.1-mini |
+| Temperature | 0.2 |
+| Maximum tokens | 1000 |
+| Timeout | 60 |
+| Enable AI | True |
+| Application name | Application settings |
 
-```text
-/ai
-```
+These values establish configuration defaults. They do not prove that a model has been called or that generation limits, timeout and feature enablement are enforced. Environment-based provider configuration and runtime validation remain future improvements.
 
-The current AI endpoints include:
+## 7. Provider Abstraction
 
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| /classify | POST | Classify an IT support ticket. |
-| /summarize | POST | Generate a concise ticket summary. |
-| /priority | POST | Recommend an appropriate ticket priority. |
+The abstract `AIProvider` class defines a common `generate(prompt)` interface. `AIService` selects a provider using the configured provider name.
 
----
+| Provider | Configuration key | Current implementation |
+| --- | --- | --- |
+| OpenAI | openai | Placeholder |
+| Azure OpenAI | azure | Placeholder |
+| Ollama | ollama | Placeholder |
+| Amazon Bedrock | bedrock | Placeholder |
 
-# AI Capabilities
+An unsupported provider name raises a `ValueError`. The four provider classes establish extension points without requiring a live provider account or model deployment at this stage.
 
-The Artificial Intelligence module currently supports:
+## 8. Prompt Management
 
-- Ticket Classification.
-- Ticket Summarization.
-- Ticket Priority Recommendation.
-- Prompt Management.
-- Provider-independent architecture.
-- Enterprise AI service abstraction.
+I separated prompt construction from provider implementation to keep the requested ticket analysis independent of the selected model.
 
----
+The current API workflow prepares prompts for classification, summarization and priority recommendation using the supplied ticket title and description. Future prompt management will include versioning, structured output requirements, evaluation and safeguards for untrusted ticket content.
 
-# Supported AI Providers
+## 9. AI API Endpoints
 
-The architecture currently supports future integration with:
+The AI router uses the `/ai` prefix.
 
-- OpenAI.
-- Azure OpenAI.
-- Ollama.
-- AWS Bedrock.
+| Method | Endpoint | Intended responsibility |
+| --- | --- | --- |
+| POST | `/ai/classify` | Ticket classification |
+| POST | `/ai/summarize` | Ticket summarization |
+| POST | `/ai/priority` | Priority recommendation |
 
-The provider abstraction layer enables additional AI providers to be introduced with minimal changes to the application.
+Each endpoint accepts `title` and `description` as required query parameters and invokes the AI service with the corresponding prompt. The endpoints currently demonstrate request handling rather than verified model-generated analysis.
 
----
+## 10. Request and Response Models
 
-# AI Verification
+`AIRequest` defines a string prompt. It is available as a schema foundation but is not the request body used by the current three endpoints.
 
-The current implementation has been verified through:
+`AIResponse` defines the following fields:
 
-- AI module import verification.
-- AI runtime verification.
-- Swagger UI endpoint registration.
-- AI endpoint execution.
-- JSON response validation.
-- Service initialization testing.
+| Field | Type | Responsibility |
+| --- | --- | --- |
+| provider | string | Configured provider name |
+| model | string | Configured model name |
+| response | string | Provider response |
+| success | boolean | Service response status |
 
----
+The current service sets `success` to true when constructing a response, including placeholder responses. This value must not be interpreted as evidence of successful live inference.
 
-# Enterprise AI Roadmap
+## 11. Exception Handling
 
-Future AI enhancements will include:
+The AI module defines `AIProviderError`, `AIConfigurationError` and `AIRequestError` as foundations for provider, configuration and request failures.
 
-- Automated incident categorization.
-- AI-powered ticket routing.
+Integration of these exceptions into the service and API error-handling workflow remains outstanding. Future implementation will include controlled timeout handling, provider failures and appropriate HTTP responses.
+
+## 12. Ticket Lifecycle Integration
+
+The AI endpoints are designed to assist ticket analysis. They do not currently update ticket records, assign technicians or automatically change ticket priorities and lifecycle states.
+
+The existing ticket service remains responsible for ticket operations. Future AI recommendations should be validated against business rules and authorization requirements before any operational changes are made.
+
+## 13. Security and Data Governance
+
+Before enabling live providers, I will complete the AI access-control and data-governance review. This includes:
+
+- Authentication and authorization for AI operations.
+- Secure provider credentials and environment configuration.
+- Data minimization and protection of sensitive ticket information.
+- Request limits, timeout enforcement and controlled error handling.
+- Prompt injection safeguards and validation of generated outputs.
+- Human approval for consequential ticket decisions.
+- Review of provider retention policies and applicable GDPR obligations.
+
+Provider credentials and sensitive ticket data must not be included in repository documentation, screenshots or application logs.
+
+## 14. Verification and Automated Testing
+
+Earlier development evidence records AI module import verification, runtime initialization, Swagger endpoint registration, endpoint execution and JSON response validation. These checks establish the initial service workflow rather than model accuracy.
+
+The existing automated regression suite covers authentication and health functionality. Dedicated AI tests remain a future milestone, including provider selection, prompt construction, response validation, failure handling, access control and mocked provider integration. Live provider evaluation will be performed separately using non-sensitive test data.
+
+## 15. Delivery and FinOps
+
+The AI module forms part of the application source included in the container build and delivery workflow. The project has progressed through container hardening, GitHub Actions, GitHub Container Registry and Amazon ECR delivery using AWS OIDC authentication.
+
+Registry delivery does not establish a deployed AI service or a live provider connection. Final ECR acceptance and production application deployment remain separate milestones.
+
+No external AI service is required for the current placeholder workflow. Future provider selection will consider model quality, latency, token consumption, operating costs and data governance. Usage limits and cost monitoring will be established before enabling paid inference.
+
+## 16. Enterprise AI Roadmap
+
+The original enterprise IT service management roadmap retains AI provider integration, OpenAI or Azure OpenAI integration, prompt templates, configuration management and intelligent ticket assignment. Initial prompt and configuration foundations are already present; their production implementation remains outstanding.
+
+Further planned capabilities include:
+
+- Automated incident categorization and ticket routing.
 - Intelligent technician recommendations.
-- Knowledge Base search.
-- AI-generated troubleshooting guidance.
-- Conversational AI assistant.
+- Knowledge Base search and troubleshooting guidance.
+- Conversational AI assistance.
 - Retrieval-Augmented Generation (RAG).
-- Enterprise LLM integration.
+- Enterprise LLM integration and evaluation.
+- AI operational monitoring and usage reporting.
 
----
+These are planned extensions, not completed features.
 
-# AI Design Principles
+## 17. AI Design Principles
 
-The AI module follows these engineering principles:
+- Modular architecture and separation of concerns.
+- Provider independence and reusable services.
+- Extensibility and maintainability.
+- Secure configuration and responsible data handling.
+- Evidence-based validation and incremental delivery.
+- Human oversight and cost-conscious operation.
 
-- Modular Architecture.
-- Separation of Concerns.
-- Provider Independence.
-- Reusable Services.
-- Extensibility.
-- Maintainability.
-- Enterprise Integration.
+## 18. Related Documentation
 
----
+- [System Architecture](03-System-Architecture.md)
+- [Project Structure](04-Project-Structure.md)
+- [API Reference](05-API-Reference.md)
+- [Ticket Lifecycle](07-Ticket-Lifecycle.md)
+- [Security](09-Security.md)
+- [DevOps](10-DevOps.md)
+- [Enterprise Technologies](13-Enterprise-Technologies.md)
+- [Project Status](15-Project-Status.md)
+- [Roadmap](16-Roadmap.md)
+- [Screenshots](19-Screenshots.md)
 
-# Related Documentation
-
-- 04-Technology-Stack.md
-- 05-System-Architecture.md
-- 07-API-Reference.md
-- 16-Project-Status.md
-
----
-
-# Revision History
+## 19. Revision History
 
 | Version | Description |
-|----------|-------------|
+| --- | --- |
 | 1.0 | Initial AI Integration documentation created. |
 | 1.1 | Added AI Service Layer, provider abstraction, prompt management, ticket classification, ticket summarization, priority recommendation, Swagger integration, runtime verification and enterprise AI architecture. |
+| 1.2 | Reconstructed AI architecture, configuration, provider status, API contracts, validation boundaries, security requirements and enterprise roadmap through the current container delivery milestone. |
 
----
-
-# Document Status
+## 20. Document Status
 
 Actively Maintained

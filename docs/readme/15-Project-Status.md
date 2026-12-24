@@ -2,460 +2,240 @@
 
 ## Introduction
 
-This document provides the current implementation status of CloudOps ServiceDesk.
+I maintain this document to record the implementation status of CloudOps ServiceDesk, distinguish verified achievements from planned work and identify the next engineering milestone. The project is an enterprise-oriented development and portfolio platform, not an accepted production service.
 
-It is maintained throughout the project's lifecycle and is updated whenever a development milestone is completed, reviewed or approved. Its purpose is to provide an accurate overview of the project's current progress while highlighting completed work, active development and upcoming milestones.
+## Current Project Phase
 
----
+- Engineering phase: Phase 7 — DevOps and Platform Engineering.
+- Latest delivery milestone: GitHub Actions delivery to GHCR and Amazon ECR using AWS OIDC.
+- Overall status: Active development.
+- Current activity: Documentation reconstruction and implementation reconciliation.
+- Application version: 1.0.0.
+- Status checkpoint: 23 December 2026.
 
-# Current Project Phase
+## Status Definitions
 
-Current Phase
+| Status | Meaning |
+|---|---|
+| Completed | Defined milestone implemented and previously verified. |
+| Implemented foundation | Core functionality exists; additional controls or validation remain. |
+| Previously validated | Historical implementation evidence exists; current resource availability is not implied. |
+| In progress | Implementation or final acceptance is outstanding. |
+| Planned | Work remains on the development roadmap. |
 
-AWS Infrastructure Provisioning
+## Phase 1 — Project Foundation
 
-Overall Status
+Status: Completed.
 
-Active Development
+- Repository, development environment, Git and GitHub established.
+- Modular FastAPI application, dependency injection and OpenAPI documentation implemented.
+- PostgreSQL, SQLAlchemy, UUID identifiers and Alembic migrations established.
+- Repository structure, requirements and technical documentation established.
 
----
+## Phase 2 — Authentication and Authorization
 
-# Completed Milestones
+Status: Implemented foundation.
 
-The following milestones have been successfully implemented.
+- Registration, login, JWT authentication and current-user endpoint implemented.
+- OAuth2 password flow and bcrypt password hashing established.
+- User, technician, manager and administrator roles defined.
+- Protected endpoints and role-checking dependencies implemented.
 
-## Project Foundation
+Authorization coverage, credential handling and account-state enforcement require remediation and regression testing before production acceptance.
 
-Status
+## Phase 3 — IT Service Management
 
-Completed
+Status: Implemented foundation.
 
-Deliverables
+- Ticket creation, retrieval, update, deletion and assignment implemented.
+- Assigned-ticket views and dashboard counts implemented.
+- Ticket lifecycle and dedicated status-transition service implemented.
+- Creator and assignee relationships established.
 
-- Repository created
-- Enterprise project structure established
-- Development environment configured
-- Git version control configured
-- GitHub repository initialized
-- Standard project documentation created
-- Enterprise folder structure established
+Complete ownership enforcement, role-specific permissions, reassignment controls and dedicated incident management remain subject to implementation or validation. Database and application status definitions require reconciliation.
 
----
+## Phase 4 — Enterprise Backend Services
 
-## Backend Development
+Status: Core services implemented and previously validated.
 
-Status
+- Docker and Docker Compose multi-container environment.
+- FastAPI, PostgreSQL, Redis, Celery and Nginx services.
+- Persistent database and Redis volumes, internal networking and reverse proxy.
+- Application health endpoint and Docker health check.
+- Console and file logging, environment configuration and service connectivity checks.
+- Celery worker registration and background task execution.
+- AI service abstraction, configuration, prompts, response models and three AI endpoints.
 
-Completed
+The health endpoint is not a comprehensive dependency-readiness check. AI providers currently return placeholders; live model processing and intelligent ticket decisions remain planned. Background notification processing does not yet deliver external notifications.
 
-Deliverables
+## Phase 5 — Infrastructure as Code Foundation
 
-- FastAPI application
-- Modular project architecture
-- RESTful API foundation
-- Dependency Injection
-- OpenAPI (Swagger) documentation
-- Application versioning
+Status: Completed foundation.
 
----
+- Terraform and AWS CLI configuration and authentication.
+- AWS provider, variables, local values, outputs and resource tagging.
+- Terraform initialization, formatting, validation, planning and provisioning.
+- Controlled infrastructure modification and decommissioning.
 
-## Database
+Remote state, collaborative locking and complete example configuration remain outstanding.
 
-Status
+## Phase 6 — AWS Enterprise Infrastructure
 
-Completed
+Status: Core infrastructure previously implemented and validated; extensions planned.
 
-Deliverables
+| Infrastructure area | Historical achievement |
+|---|---|
+| Networking | VPC, public and private subnets, internet and NAT gateways, route tables. |
+| Identity and security | Security groups, IAM roles, instance profiles and resource tags. |
+| Compute | EC2 and automated Apache demonstration website provisioning. |
+| Load balancing | ALB, target groups, listeners and target health verification. |
+| Availability foundation | Launch template and Auto Scaling Group integration. |
+| Storage | S3 versioning, encryption, public access controls and lifecycle policy. |
+| Database | RDS PostgreSQL provisioning, connectivity and recovery snapshot. |
+| Secrets | Secrets Manager resource and secret version verification. |
+| Systems management | Systems Manager managed nodes and Session Manager. |
+| Private networking | S3 gateway endpoint and VPC peering. |
+| DNS and TLS | Route 53, ACM DNS validation, HTTPS and HTTP redirection. |
 
-- PostgreSQL integration
-- SQLAlchemy ORM
-- Alembic migrations
-- UUID primary keys
-- Containerized PostgreSQL database
-- Persistent database storage
+Temporary infrastructure was decommissioned where appropriate for cost control. The Apache demonstration deployment is distinct from a production FastAPI deployment. Current AWS resource availability must be checked separately.
 
----
+Remaining extensions include CloudWatch, SNS, CloudTrail, X-Ray, WAF, Inspector, ElastiCache, EFS, AWS Backup and remote Terraform state with locking.
 
-## Authentication
+## Phase 7 — DevOps and Platform Engineering
 
-Status
+Status: In progress.
 
-Completed
+### Configuration Management
 
-Deliverables
+Ansible configuration, local inventory, connectivity checks, system verification and Apache website provisioning were implemented. Historical validation included HTTP access and idempotency checks.
 
-- User registration
-- User login
-- JWT authentication
-- OAuth2 Password Flow
-- Password hashing
-- Current user endpoint
-- Protected API endpoints
+### Automated Testing and Container Security
 
----
+- Dedicated isolated testing Dockerfile and development dependencies.
+- Twelve regression tests covering JWT validation and health endpoint behavior.
+- Dependency consistency checks and Python compilation checks.
+- Non-root application container, updated base packages and restricted build context.
+- Trivy vulnerability reporting and a gate for fixable high and critical vulnerabilities.
 
-## Role-Based Access Control (RBAC)
+The regression suite is not comprehensive application or production security testing.
 
-Status
+### Continuous Integration and Delivery
 
-Completed
+- GitHub Actions application validation and automated image build.
+- GHCR publication with source revision metadata and digest-based verification.
+- AWS OIDC authentication using temporary credentials and repository-scoped ECR permissions.
+- Private ECR repository in eu-west-1 with immutable tags, encryption, scan-on-push and two-image retention policy.
+- Delivery of the same locally built image to both registries, with independent digest-based pull, image identity and source revision verification.
 
-Deliverables
+Latest reviewed successful workflow: run 14, ID 50705667650, commit `72cb8ac`. Both application validation and image delivery succeeded. Final ECR vulnerability assessment and milestone acceptance remain outstanding. Registry delivery is not a production workload deployment.
 
-- Administrator role
-- Technician role
-- Role validation
-- Endpoint protection
-- Permission-based authorization
+### Remaining Platform Engineering
 
----
+- Final ECR acceptance and documentation evidence.
+- Automated Documentation Synchronisation.
+- Kubernetes orchestration, Helm packaging and Argo CD GitOps.
+- Production application deployment and deployment verification.
 
-## Ticket Management
+## Phase 8 — Observability and Monitoring
 
-Status
+Status: Planned beyond the existing application logging and health foundation.
 
-Completed
+- Prometheus, Grafana, Loki and Alertmanager.
+- Infrastructure dashboards, application metrics and centralized logging.
+- Distributed tracing using OpenTelemetry.
 
-Deliverables
+## Phase 9 — Enterprise IT Service Management
 
-- Ticket creation
-- Ticket retrieval
-- User ticket dashboard
-- Ticket assignment
-- Ticket status management
-- Administrator ticket management
+Status: Planned extensions to existing ticket management.
 
----
+- Knowledge base, asset, change and problem management.
+- Enhanced ticket assignment and reassignment, departments, comments and attachments.
+- Notifications, email integration, SLA management and escalation.
+- Audit logs, historical assignment tracking and productivity reports.
+- AI auto-assignment and live provider integration, including OpenAI or Azure OpenAI.
+- Extend existing prompt templates and AI configuration management.
 
-## Containerization
+## Phase 10 — Production Readiness
 
-Status
+Status: Partially implemented.
 
-Completed
+Historical achievements include infrastructure validation, container hardening, AWS Budgets, threshold and forecast alerts, Cost Explorer review, resource cost analysis, cost optimization and an RDS recovery snapshot.
 
-Deliverables
+Remaining work includes end-to-end high availability validation, load and chaos testing, business continuity, separate development/staging/production environments, runtime secrets integration, disaster recovery exercises and performance optimization. Production security acceptance is outstanding.
 
-- Docker Desktop installed
-- Docker Engine configured
-- Dockerfile created
-- Docker Compose configured
-- Multi-container application
-- Internal Docker networking
-- Persistent Docker volumes
+## Phase 11 — Repository and Documentation
 
----
+Status: In progress.
 
-## Infrastructure Services
+- README, requirements, architecture, infrastructure, deployment and API documentation.
+- Roadmap, project status, screenshot evidence and automation script documentation.
+- Architecture decision records and final cross-document consistency checks remain outstanding.
+- Automated Documentation Synchronisation is planned using a central milestone registry, deterministic Python generation, link and Markdown validation and GitHub Actions consistency checks.
 
-Status
+The automation will preserve manually maintained narrative and evidence, distinguish verified milestones from planned work and require approval before milestone status changes. It will not automatically commit changes or provision AWS resources.
 
-Completed
+## Phase 12 — Professional Finishing
 
-Deliverables
+Status: Planned extensions.
 
-- FastAPI application container
-- PostgreSQL container
-- Redis container
-- Celery worker container
-- Nginx reverse proxy
-- Container networking
-- Service communication
-- Container orchestration using Docker Compose
+- Custom Swagger UI and responsive user, technician, administrator and manager dashboards.
+- Notification centre, error pages, user profiles and accessibility (WCAG).
+- Branding, login screen, logo, CSS, JavaScript, dark/light theme, favicon and enterprise landing page.
 
----
+Existing Apache demonstration website assets are a separate achievement from the planned application interface.
 
-## Health Monitoring
+## Phase 13 — Enterprise Operations
 
-Status
+Status: Planned.
 
-Completed
+- Runbooks, operational playbooks, incident response and on-call documentation.
+- Maintenance procedures, release versioning, operational health and standard operating procedures.
+- Implement and validate deployment, health-check, database backup and restore, cleanup, SSM configuration and CloudWatch agent scripts currently reserved as empty placeholders.
 
-Deliverables
+## Phase 14 — Portfolio and Professional Presentation
 
-- Dedicated Health API endpoint
-- Docker Health Check
-- Application health verification
-- Environment reporting
-- Version reporting
-- UTC timestamp generation
-- Health endpoint available through the Nginx reverse proxy
-- Health endpoint documented in Swagger UI
+Status: In progress.
 
----
+- Maintain the GitHub repository and implementation evidence.
+- Prepare project demonstration, architecture explanation, interview presentation and portfolio showcase.
+- Complete demonstration video and final professional review.
 
-## Logging
+## Current Acceptance Priorities
 
-Status
+1. Complete documentation reconstruction and re-enable Markdownlint.
+2. Validate headings, links, screenshot paths, evidence confidentiality and cross-document consistency.
+3. Review outstanding application security, database enum consistency and infrastructure configuration findings; remediate and test before production acceptance.
+4. Complete ECR vulnerability assessment and record final delivery evidence.
+5. Review the working tree and commit approved changes at the appropriate milestone boundary.
+6. Implement Automated Documentation Synchronisation before the next major deployment phase.
+7. Continue the approved platform engineering roadmap.
 
-Completed
+## Evidence and FinOps
 
-Deliverables
+The official screenshot sequence currently ends at Figure 169, AWS GitHub Actions IAM Trust Relationship. Figure 170 is reserved for the next meaningful verified milestone. Screenshot evidence and final acceptance are tracked separately from source configuration.
 
-- Structured application logging
-- Centralized logger
-- Persistent log file generation
-- Application startup logging
-- Redis connectivity logging
-- Environment startup logging
+Documentation changes do not require new AWS infrastructure. Future provisioning must be reviewed for cost, security and cleanup requirements. Existing cloud resources may still incur charges; current billing and resource state require separate verification.
 
----
+## Related Documentation
 
-## Environment Configuration
+- [Project Overview](01-Project-Overview.md)
+- [System Architecture](03-System-Architecture.md)
+- [Security](09-Security.md)
+- [DevOps](10-DevOps.md)
+- [Infrastructure](11-Infrastructure.md)
+- [Deployment](12-Deployment.md)
+- [AI Integration](14-AI-Integration.md)
+- [Roadmap](16-Roadmap.md)
+- [Getting Started](17-Getting-Started.md)
+- [Screenshots](19-Screenshots.md)
+- [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
-Status
-
-Completed
-
-Deliverables
-
-- Development configuration
-- Production configuration
-- Environment separation
-- Centralized application settings
-- Runtime environment detection
-
----
-
-## Redis Integration
-
-Status
-
-Completed
-
-Deliverables
-
-- Redis service integration
-- Redis container
-- Application connectivity verification
-- Message broker configuration
-- Enterprise caching foundation
-
----
-
-## Celery Background Processing
-
-Status
-
-Completed
-
-Deliverables
-
-- Celery worker
-- Redis message broker
-- Background task execution
-- Asynchronous notification processing
-- Enterprise task queue
-- Dockerized Celery service
-
----
-
-## Artificial Intelligence
-
-Status
-
-Completed
-
-Deliverables
-
-- AI Service Layer
-- AI configuration
-- Provider abstraction layer
-- AI prompt management
-- AI service architecture
-- Ticket classification endpoint
-- Ticket summarization endpoint
-- Ticket priority recommendation endpoint
-- Swagger AI documentation
-- Enterprise AI module structure
-
----
-
-## Infrastructure as Code Foundation
-
-Status
-
-Completed
-
-Deliverables
-
-- Terraform installed
-- AWS CLI installed
-- AWS account configured
-- IAM administrator user created
-- AWS access keys configured
-- AWS authentication verified
-- Terraform project structure established
-- Terraform provider configured
-- Terraform variables configured
-- Terraform local values configured
-- Terraform project initialized
-- Terraform configuration validated
-- Terraform configuration formatted
-- Terraform execution plan verified
-- Infrastructure as Code foundation established
-
----
-
-## Documentation
-
-Status
-
-In Progress
-
-Current Deliverables
-
-- Software Requirements Specification
-- Project Overview
-- API Reference
-- Authentication documentation
-- Ticket Lifecycle
-- Database Design
-- Enterprise Technologies
-- AI Integration
-- Infrastructure documentation
-- Deployment documentation
-- Screenshot documentation
-- Project Status
-- Roadmap
-- Getting Started guide
-
----
-
-# Current Development
-
-CloudOps ServiceDesk has successfully evolved into a production-style enterprise cloud platform.
-
-The platform now includes FastAPI, PostgreSQL, SQLAlchemy, Alembic, JWT authentication, Role-Based Access Control (RBAC), Ticket Management, Docker, Docker Compose, Redis, Celery, Nginx reverse proxy, structured logging, Docker health monitoring, environment separation, an enterprise Artificial Intelligence Service Layer, and a partially deployed Amazon Web Services infrastructure managed through Terraform.
-
-Current development is focused on completing the AWS infrastructure by implementing the Application Load Balancer, Auto Scaling Group, Amazon RDS PostgreSQL, Amazon S3, Route 53, AWS Certificate Manager (ACM), CloudWatch, AWS Secrets Manager and additional production-ready cloud services.
-
----
-
-# Upcoming Milestones
-
-The following milestones are scheduled for implementation.
-
-| Milestone | Status |
-|------------|---------|
-| Application Load Balancer | In Progress |
-| Auto Scaling Group | Planned |
-| Amazon S3 | Planned |
-| Amazon RDS PostgreSQL | Planned |
-| CloudWatch Monitoring | Planned |
-| Route 53 | Planned |
-| AWS Certificate Manager (ACM) | Planned |
-| AWS Secrets Manager | Planned |
-| AWS Systems Manager | Planned |
-| VPC Endpoints | Planned |
-| AWS CloudTrail | Planned |
-| AWS WAF | Planned |
-| Backup Strategy | Planned |
-| Ansible Automation | Planned |
-| GitHub Actions (CI/CD) | Planned |
-| Kubernetes Deployment | Planned |
-| Prometheus Monitoring | Planned |
-| Grafana Dashboards | Planned |
-| Loki Centralized Logging | Planned |
-| Production Deployment | Planned |
-
----
-
-# Overall Progress
-
-| Area | Status |
-|--------|--------|
-| Project Foundation | Completed |
-| Backend Development | Completed |
-| Database | Completed |
-| Authentication | Completed |
-| Role-Based Access Control | Completed |
-| Ticket Management | Completed |
-| Docker | Completed |
-| Docker Compose | Completed |
-| PostgreSQL | Completed |
-| Redis | Completed |
-| Celery | Completed |
-| Artificial Intelligence | Completed |
-| Infrastructure as Code Foundation | Completed |
-| Nginx | Completed |
-| Health Monitoring | Completed |
-| Structured Logging | Completed |
-| Environment Configuration | Completed |
-| Documentation | In Progress |
-| AWS Infrastructure Provisioning | In Progress |
-| Configuration Management | Planned |
-| Monitoring | Planned |
-| Kubernetes | Planned |
-| Production Deployment | Planned |
-
----
-
-# Technology Progress
-
-| Terraform | Completed |
-| AWS CLI | Completed |
-| AWS IAM | Completed |
-| Infrastructure as Code | Completed |
-| Amazon VPC | Completed |
-| Public Subnets | Completed |
-| Private Subnets | Completed |
-| Internet Gateway | Completed |
-| NAT Gateway | Completed |
-| Public Route Tables | Completed |
-| Private Route Tables | Completed |
-| Security Groups | Completed |
-| Amazon EC2 | Completed |
-| Apache Web Server | Completed |
-| Application Load Balancer | In Progress |
-| Amazon S3 | Planned |
-| Amazon RDS PostgreSQL | Planned |
-| Route 53 | Planned |
-| AWS Certificate Manager (ACM) | Planned |
-| CloudWatch | Planned |
-| Ansible | Planned |
-| GitHub Actions | Planned |
-| Kubernetes | Planned |
-| Prometheus | Planned |
-| Grafana | Planned |
-| Loki | Planned |
-
----
-
-# Next Development Objective
-
-The next development phase focuses on completing the AWS infrastructure by implementing the Application Load Balancer (ALB).
-
-This milestone will introduce enterprise traffic distribution, health checks and load balancing before progressing to Auto Scaling, Amazon RDS PostgreSQL, Amazon S3, Route 53 and additional production cloud services.
-
----
-
-# Related Documentation
-
-- 13-Infrastructure.md
-- 16-AI-Integration.md
-- 18-Roadmap.md
-- 19-Getting-Started.md
-- 21-Screenshots.md
-
----
-
-# Revision History
+## Revision History
 
 | Version | Description |
-|----------|-------------|
-| 1.0 | Initial project status documentation created. |
-| 1.1 | Backend foundation completed. |
-| 1.2 | Authentication, RBAC and Ticket Management completed. |
-| 1.3 | Docker, Docker Compose, PostgreSQL, Redis and Nginx infrastructure completed. |
-| 1.4 | Enterprise Health API implemented and Health Monitoring added. |
-| 1.5 | AI Integration documentation introduced and project documentation updated. |
-| 1.6 | Added Structured Logging, Environment Configuration, Redis Integration and Celery Background Processing. |
-| 1.7 | Completed the Artificial Intelligence Service Layer and updated the project status to reflect AI implementation and Terraform as the next development milestone. |
-| 1.8 | Completed the Infrastructure as Code foundation, including Terraform installation, AWS CLI configuration, IAM authentication, Terraform initialization, validation, formatting and execution planning. Updated the project status to begin AWS Infrastructure Provisioning.
-| 1.9 | Updated the project status to reflect completed AWS infrastructure components, including Terraform project structure, provider configuration, reusable variables, local values, Virtual Private Cloud (VPC), public and private subnets, Internet Gateway, NAT Gateway, route tables, Security Groups, IAM Roles, Amazon EC2 deployment and Apache web server provisioning. Updated the next development milestone to the Application Load Balancer. |
+|
+| 2.0 | Reconciled all 14 development phases through secure dual-registry delivery, updated AWS and Ansible achievements, clarified implementation and acceptance status, and added documentation automation and outstanding production readiness requirements. |
 
----
+## Document Status
 
-# Document Status
-
-Active Development
+Active Development — maintained against verified implementation milestones.

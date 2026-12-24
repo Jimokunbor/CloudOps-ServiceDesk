@@ -1,299 +1,197 @@
 # Deployment
 
-## Introduction
+## 1. Introduction
 
-CloudOps ServiceDesk follows a modern deployment strategy that combines Infrastructure as Code (IaC), containerization, cloud infrastructure provisioning and automation to produce consistent, reliable and repeatable deployments.
+I am developing CloudOps ServiceDesk using a repeatable deployment strategy that combines application configuration, containerization, Infrastructure as Code, configuration management and automated software delivery. The deployment journey progresses from local development to validated cloud infrastructure and container registry delivery, with production application hosting remaining a separate milestone.
 
-The deployment process has been designed to minimise manual configuration by managing both application components and cloud infrastructure through version-controlled code. As the project evolves, additional automation will be introduced through Continuous Integration (CI), Continuous Deployment (CD), configuration management and container orchestration.
+## 2. Deployment Objectives
 
----
+- Reduce manual configuration and deployment errors.
+- Maintain reproducible application and infrastructure environments.
+- Automate testing, image building and artifact delivery.
+- Protect credentials and validate deployment artifacts.
+- Control infrastructure costs while retaining reproducible configurations.
+- Preserve implementation evidence and prepare for production operations.
 
-# Deployment Objectives
+## 3. Local Application Deployment
 
-The deployment strategy has been designed to:
+The FastAPI application runs in a Python virtual environment with dependencies managed through requirements files. Environment-specific settings configure application execution, database connectivity and authentication. PostgreSQL provides persistent application storage through SQLAlchemy, while Alembic manages schema revisions and upgrades.
 
-- Automate software delivery.
-- Reduce manual deployment activities.
-- Improve deployment consistency.
-- Support repeatable infrastructure provisioning.
-- Minimise deployment errors.
-- Enable scalable production deployments.
-- Demonstrate enterprise deployment practices.
-- Apply Infrastructure as Code (IaC) throughout the deployment lifecycle.
+Local validation has included Swagger UI, authentication, ticket operations and health endpoint checks. The application also includes structured logging and a background processing foundation. Detailed setup instructions belong in [Getting Started](17-Getting-Started.md).
 
----
+## 4. Docker Compose Deployment
 
-# Current Deployment Status
+I implemented a multi-container development environment using Docker Compose.
 
-The current implementation includes:
+| Service | Deployment responsibility |
+| --- | --- |
+| FastAPI | Application API on port 8000 |
+| PostgreSQL 17 | Relational database on port 5432 |
+| Redis 7 | Background task broker and persistence on port 6379 |
+| Celery | Asynchronous task execution |
+| Nginx | HTTP reverse proxy on port 80 |
 
-- Local application execution.
-- Docker containerization.
-- Docker Compose multi-container deployment.
-- PostgreSQL integration.
-- Redis integration.
-- Celery background processing.
-- NGINX reverse proxy.
-- Database migrations using Alembic.
-- REST API validation through Swagger UI.
-- Health API verification.
-- Structured logging.
-- Terraform Infrastructure as Code.
-- AWS CLI authentication.
-- Amazon VPC deployment.
-- Public and private networking.
-- Internet Gateway.
-- NAT Gateway.
-- Route Tables.
-- Security Groups.
-- IAM Roles.
-- IAM Instance Profiles.
-- Amazon EC2 deployment.
-- EC2 User Data automation.
-- Version control using Git and GitHub.
+The API and Celery worker use the application Dockerfile. The development Compose configuration mounts the source directory into both containers and uses local environment files. PostgreSQL and Redis use named volumes to retain data across container recreation. These volumes are not independent backups.
 
-These components provide a production-style deployment foundation before introducing load balancing, managed database services and continuous deployment pipelines.
+Nginx forwards requests to `http://app:8000` and preserves host, client IP and forwarded protocol headers. Redis enables append-only persistence and a snapshot rule of 1,000 changes within 60 seconds.
 
----
+The API container health check requests `/health/`. This endpoint provides an application response and dispatches a background task; it is not a comprehensive dependency readiness probe. Compose startup dependencies establish startup order rather than guaranteed service readiness. A separate production configuration remains necessary.
 
-# Current Deployment Workflow
+## 5. Database Deployment and Validation
 
-The current deployment process follows the workflow below.
+Alembic maintains the database migration history for users, tickets, ticket status, technician assignment and user roles. I previously validated migration execution against a fresh PostgreSQL container and checked the schema against the ORM metadata.
+
+Database migrations must be reviewed and executed against the intended environment before application rollout. Production migration orchestration, backup verification and rollback procedures remain future operational requirements.
+
+## 6. Terraform Infrastructure Deployment
+
+Terraform manages the AWS infrastructure using version-controlled configuration in the `terraform/` directory. The configured region is Europe (Ireland), with public and private subnets across two Availability Zones.
+
+The infrastructure development process includes AWS CLI authentication, Terraform initialization, formatting, validation, execution planning, provisioning and resource verification. Previously validated infrastructure includes:
+
+- VPC, subnets, Internet Gateway, NAT Gateway and route tables.
+- Security groups, IAM roles and EC2 instance profiles.
+- EC2 instances and automated Apache User Data provisioning.
+- Application Load Balancer, target groups, launch template and Auto Scaling Group.
+- S3 storage with versioning, encryption and lifecycle management.
+- RDS PostgreSQL, Secrets Manager and Systems Manager.
+- S3 gateway endpoint and VPC peering.
+- Route 53 DNS, ACM certificate validation, HTTPS and HTTP redirection.
+
+These are historical infrastructure achievements, not a declaration that all resources are currently running. The Terraform User Data script deploys an Apache demonstration homepage rather than the complete FastAPI application.
+
+## 7. Ansible Configuration Management
+
+I implemented Ansible to automate configuration of a local managed Linux environment. The inventory uses a local connection and a configured Python interpreter. The system verification playbook gathers facts, reports operating system and Python information and checks connectivity.
+
+The Apache provisioning playbook installs Apache, enables and starts the service, creates website asset directories and deploys a Jinja2 homepage, CSS, images and JavaScript with controlled ownership and permissions. Previous validation included HTTP response verification and idempotency checks.
+
+This configuration management milestone demonstrates repeatable website provisioning. Remote production application configuration remains a future integration.
+
+## 8. Cloud Deployment Validation
+
+Previous AWS validation covered EC2 connectivity, Apache responses, load balancer target health, Auto Scaling, RDS connectivity, private networking, DNS resolution and HTTPS. Systems Manager provided managed instance access during the infrastructure exercises.
+
+The project also retained an encrypted RDS recovery snapshot before decommissioning temporary database infrastructure. These exercises demonstrate infrastructure provisioning and recovery activities; they do not establish a complete production disaster recovery process.
+
+## 9. Container Image Hardening
+
+The application image uses a Python slim base, operating system package updates, controlled dependency installation and dependency consistency checks. The runtime executes as a dedicated non-root user. Docker build exclusions prevent development files, local environment files, infrastructure state and other unnecessary content from entering the image build context.
+
+The previously validated hardening milestone included fresh database migrations, automated regression tests, authentication checks and Celery task execution. Container vulnerability scanning is integrated into the delivery workflow. Security hardening remains an ongoing engineering responsibility rather than a guarantee that every vulnerability has been eliminated.
+
+## 10. Continuous Integration
+
+GitHub Actions runs application validation for pushes and pull requests targeting the main branch and supports manual execution. The CI job installs development dependencies, checks dependency consistency, compiles Python source and executes Pytest.
+
+The existing regression suite contains nine authentication tests and three health endpoint tests. These tests provide a baseline for delivery validation; comprehensive integration, authorization, load and production acceptance testing remain separate requirements.
+
+## 11. Continuous Delivery
+
+The delivery job runs after successful application validation on eligible main-branch pushes or manual runs. It builds one Linux AMD64 application image, applies source revision metadata and scans the image using Trivy.
+
+The vulnerability report includes high and critical findings. A separate gate blocks delivery when fixable high or critical vulnerabilities are detected. Unfixed findings remain subject to review.
+
+The image is published to GitHub Container Registry (GHCR) using the workflow token and to Amazon Elastic Container Registry (ECR) using temporary AWS credentials obtained through GitHub OIDC. The AWS role restricts repository access and avoids storing long-lived AWS access keys in the delivery workflow.
+
+GHCR uses latest and commit-based tags. ECR uses a unique commit, run and attempt tag with immutable tag configuration. The private ECR repository enables encryption, scan-on-push and a lifecycle policy retaining the two most recent images.
+
+The workflow retrieves registry digests, pulls the published artifacts by digest and verifies their image identities and source revision metadata against the locally built image. Both registries are independently verified; the final workflow step does not directly compare their manifest digests for equality.
+
+The latest recovered successful delivery checkpoint is GitHub Actions run 14, associated with commit `72cb8ac`. Final ECR vulnerability assessment and phase acceptance remain pending.
+
+## 12. Current Delivery Architecture
 
 ```text
-Developer
-    │
-    ▼
-Source Code
-    │
-    ▼
-Git Commit
-    │
-    ▼
-GitHub Repository
-    │
-    ▼
-Terraform Plan
-    │
-    ▼
-Terraform Apply
-    │
-    ▼
-AWS Infrastructure Provisioning
-    │
-    ▼
-EC2 User Data Configuration
-    │
-    ▼
-Infrastructure Validation
-    │
-    ▼
-Application Verification
+Developer -> Git -> GitHub
+                     |
+                     v
+             Application validation
+                     |
+                     v
+              Docker image build
+                     |
+                     v
+              Trivy security gate
+                     |
+             +-------+-------+
+             |               |
+             v               v
+            GHCR       AWS OIDC / IAM
+                             |
+                             v
+                            ECR
+             |               |
+             +-------+-------+
+                     |
+                     v
+             Artifact verification
 ```
 
-Each deployment stage is verified before development proceeds to the next milestone.
+The current pipeline delivers verified container artifacts. It does not automatically deploy the FastAPI application into a production AWS runtime or Kubernetes cluster. Terraform provisioning and Ansible configuration management have been validated as separate workflows.
 
----
+## 13. Operational Automation
 
-# Target Enterprise Deployment Workflow
+The Terraform Apache provisioning script and Ansible playbooks contain implemented automation. The following operational scripts are currently reserved for future implementation:
 
-The long-term deployment workflow will follow the process below.
+- `scripts/deploy_application.sh`
+- `scripts/health_check.sh`
+- `scripts/backup_database.sh`
+- `scripts/restore_database.sh`
+- `scripts/cleanup.sh`
+- `scripts/configure_ssm.sh`
+- `scripts/install_cloudwatch_agent.sh`
 
-```text
-Developer
-    │
-    ▼
-Git Commit
-    │
-    ▼
-GitHub Repository
-    │
-    ▼
-GitHub Actions
-    │
-    ▼
-Automated Testing
-    │
-    ▼
-Docker Image Build
-    │
-    ▼
-Terraform Infrastructure Provisioning
-    │
-    ▼
-Ansible Configuration
-    │
-    ▼
-Kubernetes Deployment
-    │
-    ▼
-Amazon Web Services (AWS)
-```
+Their presence in the repository does not establish operational functionality. Existing health checks, historical recovery activities and infrastructure cleanup remain separate verified achievements.
 
-This workflow represents the project's production deployment objective.
+## 14. FinOps and Infrastructure Lifecycle
 
----
+I use conditional Terraform deployment switches to control selected chargeable resources, including NAT Gateway, standalone EC2, ALB and RDS. The Auto Scaling Group configuration currently has zero minimum and desired capacity. AWS Budgets provides forecasted and actual expenditure alerts.
 
-# Deployment Components
+Temporary infrastructure has been decommissioned after validation to reduce unnecessary costs while retaining reproducible Terraform configurations and implementation evidence. Registry retention also limits image accumulation. These controls do not guarantee zero charges or establish current live resource availability.
 
-## Source Control
+## 15. Production Deployment Roadmap
 
-Current implementation includes:
+The remaining deployment milestones include:
 
-- Git.
-- GitHub.
-- Branch-based development.
-- Incremental commits.
-- Documentation versioning.
+- Final ECR acceptance and outstanding security remediation.
+- Automated Documentation Synchronisation before the next major deployment phase.
+- Kubernetes manifests, workload deployment and service discovery.
+- Helm packaging and Argo CD GitOps integration.
+- Production AWS hosting and managed service integration.
+- Environment-specific configuration, secrets and migration orchestration.
+- Readiness checks, monitoring, centralized logging and alerting.
+- Deployment rollback, backup restoration and disaster recovery validation.
+- Load testing, availability validation and operational acceptance.
 
----
+Amazon EKS remains a potential AWS orchestration platform; its implementation has not been verified. Production deployment will be recorded only after the selected runtime and application have been successfully validated.
 
-## Containerization
+## 16. Deployment Principles
 
-Current implementation includes:
+The deployment strategy emphasizes automation, repeatability, security, version control, Infrastructure as Code, configuration management, incremental delivery, operational visibility and cost awareness. Documentation and evidence are maintained alongside verified engineering milestones.
 
-- Docker.
-- Docker Compose.
-- Multi-container deployment.
-- PostgreSQL container.
-- Redis container.
-- Celery worker.
-- NGINX reverse proxy.
+## 17. Related Documentation
 
----
+- [System Architecture](03-System-Architecture.md)
+- [Database Design](08-Database-Design.md)
+- [Security](09-Security.md)
+- [DevOps](10-DevOps.md)
+- [Infrastructure](11-Infrastructure.md)
+- [Enterprise Technologies](13-Enterprise-Technologies.md)
+- [Project Status](15-Project-Status.md)
+- [Roadmap](16-Roadmap.md)
+- [Getting Started](17-Getting-Started.md)
+- [Screenshot Evidence](19-Screenshots.md)
+- [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
-## Infrastructure Provisioning
-
-Current implementation includes:
-
-- Terraform.
-- AWS Provider.
-- Amazon VPC.
-- Public Subnets.
-- Private Subnets.
-- Internet Gateway.
-- NAT Gateway.
-- Route Tables.
-- Security Groups.
-- IAM Roles.
-- IAM Instance Profiles.
-- Amazon EC2.
-- EC2 User Data automation.
-
----
-
-## Continuous Integration
-
-Future implementation will include GitHub Actions to automate:
-
-- Code validation.
-- Dependency installation.
-- Unit testing.
-- Terraform validation.
-- Build verification.
-
----
-
-## Configuration Management
-
-Future implementation will include Ansible for:
-
-- Server provisioning.
-- Software installation.
-- Configuration management.
-- Deployment preparation.
-
----
-
-## Container Orchestration
-
-Future implementation will include Kubernetes for:
-
-- Container orchestration.
-- High availability.
-- Service discovery.
-- Horizontal scaling.
-- Self-healing workloads.
-
----
-
-## Production Hosting
-
-Amazon Web Services (AWS) will provide the production cloud platform.
-
-Future production services include:
-
-- Application Load Balancer.
-- Amazon RDS PostgreSQL.
-- Amazon S3.
-- Auto Scaling Groups.
-- Route 53.
-- AWS Certificate Manager.
-- CloudWatch.
-- AWS WAF.
-
----
-
-# Deployment Verification
-
-Current deployment verification includes:
-
-- Terraform validation.
-- Terraform execution plan.
-- Successful infrastructure provisioning.
-- Amazon EC2 deployment.
-- EC2 User Data execution.
-- Apache web server deployment.
-- Infrastructure connectivity.
-- REST API availability.
-- Database connectivity.
-- Docker container health.
-- Health API verification.
-
-Future deployment verification will additionally include:
-
-- Load balancer health checks.
-- Auto Scaling validation.
-- CloudWatch monitoring.
-- Kubernetes deployment verification.
-- CI/CD pipeline validation.
-
----
-
-# Deployment Principles
-
-CloudOps ServiceDesk follows the following deployment principles:
-
-- Automation.
-- Infrastructure as Code (IaC).
-- Repeatability.
-- Reliability.
-- Scalability.
-- Security.
-- Documentation-Driven Development.
-- Operational Visibility.
-- Incremental Delivery.
-
----
-
-# Related Documentation
-
-- 12-DevOps.md
-- 13-Infrastructure.md
-- 15-Enterprise-Technologies.md
-- 19-Getting-Started.md
-
----
-
-# Revision History
+## 18. Revision History
 
 | Version | Description |
-|----------|-------------|
+| --- | --- |
 | 1.0 | Initial deployment documentation created. |
 | 1.1 | Added Docker deployment, Docker Compose, Infrastructure as Code (Terraform), AWS infrastructure provisioning, Amazon VPC networking, EC2 deployment, deployment workflow and updated enterprise deployment roadmap. |
+| 1.2 | Reconstructed deployment documentation through Ansible, container hardening, automated testing, GitHub Actions, GHCR, OIDC and ECR; distinguished verified delivery, historical infrastructure and planned production deployment. |
 
----
+## 19. Document Status
 
-# Document Status
-
-Actively Maintained
+Actively maintained. Production application deployment and final ECR acceptance remain pending.
