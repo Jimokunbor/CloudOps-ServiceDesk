@@ -146,3 +146,39 @@ As additional AWS services are implemented, this directory may include automatio
 ## Status
 
 Actively Maintained
+
+## Documentation Synchronisation
+
+I maintain automated documentation tooling and regression tests in [scripts/documentation/](documentation/README.md).
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Automation script inventory
+
+| Automation source file |
+| --- |
+| scripts/backup_database.sh |
+| scripts/cleanup.sh |
+| scripts/configure_ssm.sh |
+| scripts/deploy_application.sh |
+| scripts/documentation/delivery_scope.py |
+| scripts/documentation/generators.py |
+| scripts/documentation/install_hook.py |
+| scripts/documentation/inventory.py |
+| scripts/documentation/metadata.py |
+| scripts/documentation/pre_commit.py |
+| scripts/documentation/reconciliation.py |
+| scripts/documentation/sync_docs.py |
+| scripts/documentation/validators.py |
+| scripts/health_check.sh |
+| scripts/install_cloudwatch_agent.sh |
+| scripts/restore_database.sh |
+| scripts/web_server.sh |
+
+Script presence does not establish successful operational execution.
+
+<!-- END GENERATED: documentation-sync -->

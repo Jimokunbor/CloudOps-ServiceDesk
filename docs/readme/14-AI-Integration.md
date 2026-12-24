@@ -208,6 +208,24 @@ These are planned extensions, not completed features.
 - [Roadmap](16-Roadmap.md)
 - [Screenshots](19-Screenshots.md)
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### AI implementation inventory
+
+| Method | Declared path | Handler | Source |
+| --- | --- | --- | --- |
+| POST | /ai/classify | classify_ticket | app/api/ai.py |
+| POST | /ai/summarize | summarize_ticket | app/api/ai.py |
+| POST | /ai/priority | recommend_priority | app/api/ai.py |
+
+AI interface declarations do not establish live external provider inference.
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 19. Revision History
 
 | Version | Description |

@@ -590,3 +590,21 @@ CloudOps ServiceDesk will be considered production-ready when:
 # 8. Document Maintenance
 
 This Software Requirements Specification shall be reviewed and updated after each completed project milestone to ensure that implementation remains aligned with the project's objectives, architecture, enterprise roadmap, and production readiness goals.
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Documentation automation requirements
+
+| Identifier | Requirement | Validation status | Verification |
+| --- | --- | --- | --- |
+| DOC-001 | Deterministic documentation synchronisation | validated | Repeated execution and full 24-target consistency validation passed. |
+| DOC-002 | Preservation of manually authored content | validated | Controlled reconciliation, historical preservation, revision protection and rollback tests passed. |
+| DOC-003 | Screenshot reference validation | validated | Evidence registry, sequential numbering and screenshot reference validation passed. |
+| DOC-004 | Sensitive information exclusion | in progress | Sensitive source path exclusion tests passed. Targeted credential-related evidence review completed. Ongoing historical evidence confidentiality review remains required. |
+| DOC-005 | Automated documentation consistency checks | in progress | 47 regression tests passed. Automatic pre-commit synchronisation and commit readiness validated locally. Remote GitHub Actions validation remains outstanding. |
+
+<!-- END GENERATED: documentation-sync -->

@@ -144,6 +144,23 @@ OWASP guidance, GDPR security principles and the AWS Well-Architected security p
 - [Screenshots](19-Screenshots.md)
 - [AWS Enterprise](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Security development status
+
+| Security milestone | Status | Outstanding |
+| --- | --- | --- |
+| Amazon Elastic Container Registry | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
+| Application Security Remediation | planned | Not specified |
+
+Development-stage acceptance does not establish production security acceptance.
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 16. Revision history
 
 | Version | Description |

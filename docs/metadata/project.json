@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "CloudOps ServiceDesk",
+    "identifier": "cloudops-servicedesk",
+    "version": "1.0.0",
+    "license": "MIT",
+    "repository": "https://github.com/Jimokunbor/CloudOps-ServiceDesk"
+  },
+  "roadmap": {
+    "source": "docs/readme/16-Roadmap.md",
+    "total_phases": 14
+  },
+  "checkpoint": {
+    "engineering_phase": 7,
+    "documentation_phase": 11,
+    "current_milestone": "documentation-synchronisation",
+    "last_reviewed": "2026-12-24",
+    "latest_delivery": {
+      "source_commit": "3d78bb5",
+      "workflow_run_id": "51598222090",
+      "registry": "cloudops-servicedesk",
+      "region": "eu-west-1"
+    }
+  },
+  "milestones": [
+    {
+      "id": "amazon-ecr",
+      "name": "Amazon Elastic Container Registry",
+      "phases": [
+        7
+      ],
+      "status": "accepted_with_residual_risk",
+      "acceptance_scope": "development",
+      "summary": "Private container registry, OIDC authentication, immutable image tags, image encryption, lifecycle policies, vulnerability scanning and dual-registry delivery.",
+      "source_paths": [
+        "terraform/ecr.tf",
+        "terraform/github_oidc.tf",
+        "terraform/github_iam.tf",
+        ".github/workflows/ci.yml"
+      ],
+      "evidence": [
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178
+      ],
+      "outstanding": [
+        "Continued vulnerability monitoring and remediation",
+        "Production security acceptance"
+      ]
+    },
+    {
+      "id": "documentation-reconstruction",
+      "name": "Enterprise Documentation Reconstruction",
+      "phases": [
+        11
+      ],
+      "status": "in_progress",
+      "summary": "Documents 01-20 reconciled, all 24 registered documentation targets synchronised and cross-document status references reviewed. Targeted confidentiality review of Figures 13 and 86-89 completed.",
+      "outstanding": [
+        "Ongoing confidentiality review of remaining historical evidence"
+      ]
+    },
+    {
+      "id": "documentation-synchronisation",
+      "name": "Automated Documentation Synchronisation",
+      "phases": [
+        7,
+        11
+      ],
+      "status": "in_progress",
+      "summary": "Centralized metadata, repository source inspection, controlled Markdown generation, documentation reconciliation, requirements traceability, automated regression testing, delivery scope detection, dedicated documentation CI and pre-commit automation.",
+      "outstanding": [
+        "Remote GitHub Actions documentation workflow validation",
+        "Remote documentation-only delivery exclusion validation",
+        "Final remote validation evidence registration"
+      ],
+      "source_paths": [
+        "docs/metadata/project.json",
+        "docs/metadata/evidence.json",
+        "docs/metadata/targets.json",
+        "scripts/documentation/metadata.py",
+        "scripts/documentation/inventory.py",
+        "scripts/documentation/validators.py",
+        "scripts/documentation/generators.py",
+        "scripts/documentation/reconciliation.py",
+        "scripts/documentation/sync_docs.py",
+        ".github/workflows/documentation.yml",
+        ".github/workflows/ci.yml",
+        ".dockerignore",
+        "scripts/documentation/README.md",
+        "scripts/documentation/delivery_scope.py",
+        "scripts/documentation/pre_commit.py",
+        "scripts/documentation/install_hook.py",
+        "scripts/documentation/hooks/pre-commit",
+        "scripts/documentation/tests/test_documentation_sync.py",
+        "scripts/documentation/tests/test_requirements_traceability.py",
+        "scripts/documentation/tests/test_delivery_scope.py",
+        "scripts/documentation/tests/test_pre_commit.py"
+      ],
+      "evidence": [
+        179
+      ]
+    },
+    {
+      "id": "application-security-remediation",
+      "name": "Application Security Remediation",
+      "phases": [
+        2,
+        10
+      ],
+      "status": "planned",
+      "summary": "Address outstanding authentication, authorization and secure logging requirements."
+    },
+    {
+      "id": "database-consistency-remediation",
+      "name": "Database Consistency Remediation",
+      "phases": [
+        3,
+        10
+      ],
+      "status": "planned",
+      "summary": "Reconcile application models, migration history and database schema consistency."
+    },
+    {
+      "id": "container-orchestration",
+      "name": "Kubernetes, Helm and Argo CD",
+      "phases": [
+        7
+      ],
+      "status": "planned",
+      "summary": "Container orchestration, deployment automation and GitOps integration."
+    },
+    {
+      "id": "aws-finops",
+      "name": "AWS Cost Management and FinOps",
+      "phases": [
+        10
+      ],
+      "status": "validated",
+      "summary": "Terraform-managed AWS Budgets, budget threshold and forecasted cost alerts, AWS Cost Explorer service cost analysis, RDS recovery snapshots, controlled resource decommissioning and post-optimization infrastructure verification.",
+      "source_paths": [
+        "terraform/budgets.tf",
+        "terraform/rds.tf",
+        "terraform/alb.tf"
+      ],
+      "evidence": [
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        119,
+        125,
+        126
+      ],
+      "outstanding": [
+        "Ongoing cloud cost review",
+        "Production cost forecasting and validation"
+      ]
+    }
+  ],
+  "documentation_requirements": [
+    {
+      "id": "DOC-001",
+      "requirement": "Deterministic documentation synchronisation",
+      "status": "validated",
+      "verification": "Repeated execution and full 24-target consistency validation passed."
+    },
+    {
+      "id": "DOC-002",
+      "requirement": "Preservation of manually authored content",
+      "status": "validated",
+      "verification": "Controlled reconciliation, historical preservation, revision protection and rollback tests passed."
+    },
+    {
+      "id": "DOC-003",
+      "requirement": "Screenshot reference validation",
+      "status": "validated",
+      "verification": "Evidence registry, sequential numbering and screenshot reference validation passed."
+    },
+    {
+      "id": "DOC-004",
+      "requirement": "Sensitive information exclusion",
+      "status": "in_progress",
+      "verification": "Sensitive source path exclusion tests passed. Targeted credential-related evidence review completed. Ongoing historical evidence confidentiality review remains required."
+    },
+    {
+      "id": "DOC-005",
+      "requirement": "Automated documentation consistency checks",
+      "status": "in_progress",
+      "verification": "47 regression tests passed. Automatic pre-commit synchronisation and commit readiness validated locally. Remote GitHub Actions validation remains outstanding."
+    }
+  ],
+  "evidence_confidentiality_review": {
+    "reviewed_on": "2026-12-24",
+    "scope": "Targeted credential-related historical evidence",
+    "reviewed_figures": [
+      13,
+      86,
+      87,
+      88,
+      89
+    ],
+    "no_visible_credentials_reported": [
+      13,
+      86,
+      87,
+      88
+    ],
+    "historical_credential_figure": 89,
+    "historical_credential_replacement": "Reported by project owner",
+    "rds_instances_returned": 0,
+    "aws_region": "eu-west-1",
+    "secret_resource_exists": true,
+    "secret_values_retrieved": false,
+    "limitations": [
+      "Credential reuse elsewhere was not independently verified.",
+      "Historical evidence was not exhaustively audited.",
+      "Ongoing confidentiality review remains required."
+    ]
+  }
+}

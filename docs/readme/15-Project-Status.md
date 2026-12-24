@@ -127,7 +127,7 @@ The regression suite is not comprehensive application or production security tes
 - Private ECR repository in eu-west-1 with immutable tags, encryption, scan-on-push and two-image retention policy.
 - Delivery of the same locally built image to both registries, with independent digest-based pull, image identity and source revision verification.
 
-Latest reviewed successful workflow: run 14, ID 50705667650, commit `72cb8ac`. Both application validation and image delivery succeeded. Final ECR vulnerability assessment and milestone acceptance remain outstanding. Registry delivery is not a production workload deployment.
+I previously verified successful workflow run 14, ID 50705667650, commit `72cb8ac`. Application validation and image delivery succeeded. Subsequent development-stage ECR assessment and delivery checkpoints are recorded in the central project metadata. Registry delivery is not a production workload deployment.
 
 ### Remaining Platform Engineering
 
@@ -212,7 +212,7 @@ Status: In progress.
 
 ## Evidence and FinOps
 
-The official screenshot sequence currently ends at Figure 169, AWS GitHub Actions IAM Trust Relationship. Figure 170 is reserved for the next meaningful verified milestone. Screenshot evidence and final acceptance are tracked separately from source configuration.
+I maintain sequential implementation evidence through the [Screenshot Register](19-Screenshots.md) and central evidence metadata. Technical evidence and formal production acceptance are tracked separately from source configuration.
 
 Documentation changes do not require new AWS infrastructure. Future provisioning must be reviewed for cost, security and cleanup requirements. Existing cloud resources may still incur charges; current billing and resource state require separate verification.
 
@@ -229,6 +229,35 @@ Documentation changes do not require new AWS infrastructure. Future provisioning
 - [Getting Started](17-Getting-Started.md)
 - [Screenshots](19-Screenshots.md)
 - [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Registered milestone status
+
+| Milestone | Roadmap phases | Status | Outstanding |
+| --- | --- | --- | --- |
+| Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
+| Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
+| Automated Documentation Synchronisation | 7, 11 | in progress | Remote GitHub Actions documentation workflow validation; Remote documentation-only delivery exclusion validation; Final remote validation evidence registration |
+| Application Security Remediation | 2, 10 | planned | Not specified |
+| Database Consistency Remediation | 3, 10 | planned | Not specified |
+| Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
+| AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
+
+### Development checkpoint
+
+| Checkpoint property | Recorded value |
+| --- | --- |
+| Engineering phase | 7 |
+| Documentation phase | 11 |
+| Current milestone | documentation-synchronisation |
+| Last reviewed | 2026-12-24 |
+
+<!-- END GENERATED: documentation-sync -->
 
 ## Revision History
 

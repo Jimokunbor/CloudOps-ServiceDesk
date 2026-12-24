@@ -1,9 +1,6 @@
-
 # CloudOps ServiceDesk AWS Enterprise
 
 Enterprise Cloud Infrastructure Documentation
-
-Version: 1.0.0
 
 Project: CloudOps ServiceDesk
 
@@ -19,35 +16,35 @@ Architecture Type: Production-Oriented Enterprise Infrastructure
 
 ### Purpose
 
-This document provides a consolidated overview of the Amazon Web Services (AWS) infrastructure developed for the CloudOps ServiceDesk platform. It documents the cloud architecture, Infrastructure as Code (IaC) implementation, enterprise networking, security, compute, storage and deployment strategy implemented throughout the project.
+I developed the AWS infrastructure for CloudOps ServiceDesk to demonstrate enterprise cloud engineering, infrastructure automation, network segmentation, secure access, scalable computing and automated software delivery.
 
-The infrastructure has been designed using AWS best practices and Terraform to demonstrate enterprise cloud engineering skills, including highly available networking, automated deployments, scalable compute resources and secure cloud infrastructure management.
+I use Terraform to define and maintain infrastructure through version-controlled configuration rather than relying exclusively on manual cloud provisioning.
+
+I distinguish between infrastructure previously deployed and validated, infrastructure declared in Terraform and infrastructure currently operating in AWS.
+
+The existence of a Terraform configuration does not independently confirm that the corresponding AWS resource is currently deployed.
 
 ---
 
 ## 2. AWS Enterprise Architecture
 
-The CloudOps ServiceDesk infrastructure is deployed using a multi-tier AWS architecture consisting of networking, security, compute, load balancing and storage services.
+I developed a multi-tier AWS architecture covering networking, identity management, security, compute, load balancing, database services, object storage and automated container delivery.
 
-The deployment currently includes:
+My architecture includes the following previously implemented capabilities:
 
-- Virtual Private Cloud (VPC)
-- Public Subnets
-- Private Subnets
-- Internet Gateway
-- NAT Gateway
-- Public Route Tables
-- Private Route Tables
-- Security Groups
-- IAM Roles
-- IAM Instance Profiles
-- EC2 Web Server
-- Application Load Balancer
-- Launch Template
-- Auto Scaling Group
-- Amazon S3 Storage
+- Public and private network segmentation.
+- Multi-Availability Zone network design.
+- Controlled internet connectivity.
+- IAM-based resource access.
+- Load-balanced computing infrastructure.
+- Automatic horizontal scaling.
+- Secure database connectivity.
+- Encrypted object storage.
+- DNS management and HTTPS connectivity.
+- Private container image storage.
+- Federated authentication for automated software delivery.
 
-The infrastructure has been fully provisioned using Terraform, enabling repeatable, version-controlled and automated deployments.
+I retain the detailed architecture and implementation explanations in the system architecture and infrastructure documentation.
 
 ---
 
@@ -55,164 +52,296 @@ The infrastructure has been fully provisioned using Terraform, enabling repeatab
 
 ### Networking
 
-- Amazon Virtual Private Cloud (VPC)
-- Public Subnets
-- Private Subnets
-- Internet Gateway
-- NAT Gateway
-- Public Route Tables
-- Private Route Tables
+I implemented and validated:
 
----
+- Amazon Virtual Private Cloud (VPC).
+- Public and private subnets.
+- Internet Gateways.
+- NAT Gateway.
+- Public and private route tables.
+- Security groups.
+- Amazon S3 Gateway VPC Endpoint.
+- VPC peering and associated routing.
 
 ### Identity and Security
 
-- IAM Role
-- IAM Instance Profile
-- Security Groups
-- Resource Tagging
+I implemented and validated:
 
----
+- AWS Identity and Access Management (IAM).
+- IAM roles and instance profiles.
+- AWS Secrets Manager.
+- AWS Systems Manager (SSM).
+- AWS GitHub OpenID Connect (OIDC) integration.
+- GitHub Actions IAM trust relationships.
+- Least-privilege Amazon ECR access policies.
 
-### Compute
+I use IAM policies and federated authentication to establish controlled access between infrastructure resources and software delivery workflows.
 
-- Amazon EC2
-- Launch Template
-- Auto Scaling Group
+### Compute and Load Balancing
 
----
+I previously deployed and validated:
 
-### Load Balancing
+- Amazon EC2.
+- EC2 launch templates.
+- Auto Scaling Groups.
+- Application Load Balancer (ALB).
+- Target groups and target health verification.
+- HTTP and HTTPS listener configurations.
 
-- Application Load Balancer (ALB)
-- Target Group
-- HTTP Listener
+### Object Storage
 
----
+I implemented Amazon S3 with:
 
-### Storage
+- Bucket versioning.
+- Server-side encryption.
+- Lifecycle configuration.
+- Public access restrictions.
+- Bucket ownership controls.
 
-- Amazon S3
-- Bucket Versioning
-- Server-Side Encryption (SSE-S3)
-- Lifecycle Configuration
+### Database Infrastructure
+
+I previously deployed and validated Amazon RDS PostgreSQL, including database connectivity, configuration and security controls.
+
+I also recorded database recovery snapshot creation and the subsequent controlled decommissioning of the RDS instance.
+
+This historical implementation does not establish an active production database deployment.
+
+### DNS and Transport Security
+
+I implemented and validated:
+
+- Amazon Route 53 hosted zones and DNS records.
+- AWS Certificate Manager certificate validation.
+- HTTPS application access.
+- HTTP-to-HTTPS redirection.
+- Application Load Balancer certificate attachment.
+
+I subsequently recorded the controlled shutdown of temporary HTTPS testing infrastructure.
+
+### AWS Cost Management and FinOps
+
+I implemented and validated practical AWS Financial Operations (FinOps) activities to monitor cloud expenditure, manage resource lifecycle requirements and reduce unnecessary infrastructure costs.
+
+My recorded implementation includes:
+
+- Terraform-managed AWS Budgets.
+- Budget threshold alerts and billing notifications.
+- Forecasted cost alert verification.
+- AWS Cost Explorer service cost analysis.
+- Encrypted Amazon RDS recovery snapshots.
+- Controlled RDS infrastructure decommissioning.
+- Post-optimization cost analysis.
+- Temporary HTTPS infrastructure shutdown.
+- Post-shutdown Terraform state consistency verification.
+
+I preserve the original evidence in Figures 109-117, 119, 125 and 126.
+
+I distinguish budget monitoring and cost alerts from hard spending limits. Ongoing cost review and production cost forecasting remain required.
+
+### Container Registry and Software Delivery
+
+I introduced Amazon Elastic Container Registry (ECR) as the AWS container registry for CloudOps ServiceDesk.
+
+I implemented private repository configuration, immutable image tags, encryption, vulnerability scanning and image lifecycle management.
+
+I integrated GitHub Actions with AWS through OIDC authentication and established automated image delivery to GitHub Container Registry and Amazon ECR.
+
+I recorded the container runtime hardening, successful registry publication and development-stage vulnerability assessment in the implementation evidence register.
 
 ---
 
 ## 4. AWS Infrastructure Build Progress
 
-### Completed
+I developed the infrastructure incrementally, validating individual services before introducing additional dependencies.
 
-- Configure AWS Provider
-- Define Project Variables
-- Create Reusable Local Values
-- Create Virtual Private Cloud (VPC)
-- Create Public Subnets
-- Create Private Subnets
-- Deploy Internet Gateway
-- Deploy NAT Gateway
-- Configure Public Route Tables
-- Configure Private Route Tables
-- Configure Security Groups
-- Deploy IAM Roles and Instance Profiles
-- Deploy Amazon EC2 Web Server
-- Deploy Application Load Balancer
-- Deploy Launch Template
-- Deploy Auto Scaling Group
-- Deploy Amazon S3 Storage
+The historical implementation sequence includes:
 
----
+1. Terraform configuration and AWS provider setup.
+2. Enterprise networking and security groups.
+3. IAM roles and instance profiles.
+4. EC2 computing infrastructure.
+5. Application Load Balancer.
+6. Launch templates and automatic scaling.
+7. Amazon S3 object storage.
+8. Amazon RDS PostgreSQL.
+9. AWS Secrets Manager.
+10. AWS Systems Manager.
+11. VPC Endpoint and VPC Peering.
+12. Amazon Route 53.
+13. AWS Certificate Manager.
+14. AWS Budgets, Cost Explorer and infrastructure cost optimization.
+15. HTTPS infrastructure validation and controlled post-testing shutdown.
+16. Configuration management and automation.
+17. Amazon ECR and secure OIDC delivery integration.
+18. Container security hardening and vulnerability assessment.
 
-### Current Phase
+I retain the original dated implementation evidence in the screenshot documentation.
 
-- Amazon RDS PostgreSQL
-
----
-
-### Planned Enterprise Services
-
-- AWS Secrets Manager
-- AWS Systems Manager (SSM)
-- VPC Endpoints
-- VPC Peering
-- Amazon Route 53
-- AWS Certificate Manager (ACM)
-- Amazon CloudWatch
-- AWS CloudTrail
-- AWS Web Application Firewall (AWS WAF)
-- AWS Backup Strategy
+This sequence describes historical engineering activities rather than an inventory of currently running AWS resources.
 
 ---
 
 ## 5. Enterprise Infrastructure Summary
 
-| Category | Implementation Status |
+| Engineering Area | Historical Implementation |
 | --- | --- |
-| Infrastructure as Code | Completed |
-| Enterprise Networking | Completed |
-| Security Configuration | Completed |
-| IAM Configuration | Completed |
-| Compute Platform | Completed |
-| Load Balancing | Completed |
-| Auto Scaling | Completed |
-| Object Storage | Completed |
-| Database Platform | In Progress |
-| Monitoring | Planned |
-| Security Hardening | Planned |
-| Backup Strategy | Planned |
+| Infrastructure as Code | Terraform configuration and validated provisioning |
+| Networking | Multi-tier VPC architecture and routing |
+| Identity and Access | IAM, instance profiles, SSM and GitHub OIDC |
+| Compute | EC2, launch templates and automatic scaling |
+| Load Balancing | ALB and HTTP/HTTPS validation |
+| Object Storage | Versioned and encrypted Amazon S3 |
+| Database Infrastructure | Previously validated RDS PostgreSQL deployment and recovery evidence |
+| DNS and Certificates | Route 53 and ACM |
+| AWS Cost Management and FinOps | AWS Budgets, Cost Explorer, recovery snapshots and controlled resource decommissioning |
+| Container Delivery | GHCR and private Amazon ECR integration |
+| Container Security | Runtime hardening and vulnerability assessment |
+
+I maintain changing implementation and acceptance information through my central project metadata and source inventory.
 
 ---
 
 ## 6. Enterprise Features
 
-The AWS infrastructure currently provides:
+Through this infrastructure implementation, I have demonstrated:
 
-- Infrastructure as Code using Terraform
-- Highly Available Network Architecture
-- Multi-Availability Zone Deployment
-- Automated Resource Provisioning
-- Enterprise Security Groups
-- IAM-Based Access Control
-- Public and Private Network Segmentation
-- Automatic Horizontal Scaling
-- Load Balanced Web Infrastructure
-- Secure Object Storage
-- Resource Tagging Strategy
-- Production-Oriented Infrastructure Design
+- Infrastructure as Code.
+- Repeatable resource provisioning.
+- Infrastructure lifecycle management.
+- AWS Cost Management and FinOps.
+- Network isolation and controlled connectivity.
+- IAM-based access management.
+- Federated CI/CD authentication.
+- Scalable compute architecture.
+- Secure object storage.
+- DNS and certificate management.
+- Automated container image delivery.
+- Container vulnerability assessment.
+- Version-controlled technical evidence.
+
+I distinguish development-stage infrastructure validation from production operational readiness and security acceptance.
 
 ---
 
 ## 7. AWS Roadmap
 
-The remaining enterprise infrastructure will be implemented in the following order:
+I maintain the authoritative implementation roadmap in:
 
-1. Amazon RDS PostgreSQL
-2. AWS Secrets Manager
-3. AWS Systems Manager (SSM)
-4. VPC Endpoints
-5. VPC Peering
-6. Amazon Route 53
-7. AWS Certificate Manager (ACM)
-8. Amazon CloudWatch
-9. AWS CloudTrail
-10. AWS Web Application Firewall (WAF)
-11. AWS Backup Strategy
+[CloudOps ServiceDesk Roadmap](16-Roadmap.md)
+
+My future AWS implementation activities remain governed by the established roadmap, including the remaining production integration, monitoring, infrastructure auditing, application protection and enterprise backup requirements.
+
+These include planned capabilities involving Amazon CloudWatch, AWS CloudTrail, AWS WAF and a broader AWS backup strategy.
+
+I do not classify a planned service as implemented solely because a reserved directory or configuration file exists.
 
 ---
 
 ## 8. Repository References
 
-The detailed implementation of this infrastructure is documented throughout the project repository.
-
-- `11-Infrastructure.md`
-- `19-Screenshots.md`
-- `terraform/`
-- `scripts/`
+- [System Architecture](03-System-Architecture.md)
+- [Infrastructure](11-Infrastructure.md)
+- [DevOps](10-DevOps.md)
+- [Deployment](12-Deployment.md)
+- [Project Status](15-Project-Status.md)
+- [Roadmap](16-Roadmap.md)
+- [Implementation Evidence](19-Screenshots.md)
+- [Terraform Configuration](../../terraform/)
+- [Operational Scripts](../../scripts/)
+- [Project Metadata](../metadata/project.json)
 
 ---
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Terraform resource declarations
+
+| Terraform resource type | Declaration count |
+| --- | --- |
+| aws_acm_certificate | 1 |
+| aws_acm_certificate_validation | 1 |
+| aws_autoscaling_group | 1 |
+| aws_budgets_budget | 1 |
+| aws_db_instance | 1 |
+| aws_db_subnet_group | 1 |
+| aws_ecr_lifecycle_policy | 1 |
+| aws_ecr_repository | 1 |
+| aws_eip | 1 |
+| aws_iam_instance_profile | 1 |
+| aws_iam_openid_connect_provider | 1 |
+| aws_iam_policy | 1 |
+| aws_iam_role | 2 |
+| aws_iam_role_policy_attachment | 2 |
+| aws_instance | 1 |
+| aws_internet_gateway | 2 |
+| aws_launch_template | 1 |
+| aws_lb | 1 |
+| aws_lb_listener | 2 |
+| aws_lb_target_group | 1 |
+| aws_nat_gateway | 1 |
+| aws_route | 3 |
+| aws_route53_record | 2 |
+| aws_route53_zone | 1 |
+| aws_route_table | 3 |
+| aws_route_table_association | 5 |
+| aws_s3_bucket | 1 |
+| aws_s3_bucket_lifecycle_configuration | 1 |
+| aws_s3_bucket_ownership_controls | 1 |
+| aws_s3_bucket_public_access_block | 1 |
+| aws_s3_bucket_server_side_encryption_configuration | 1 |
+| aws_s3_bucket_versioning | 1 |
+| aws_secretsmanager_secret | 1 |
+| aws_secretsmanager_secret_version | 1 |
+| aws_security_group | 3 |
+| aws_subnet | 5 |
+| aws_vpc | 2 |
+| aws_vpc_endpoint | 1 |
+| aws_vpc_peering_connection | 1 |
+| random_id | 1 |
+
+These counts represent Terraform source declarations, not currently deployed resources.
+
+### AWS container delivery status
+
+| Delivery property | Recorded value |
+| --- | --- |
+| ECR repository | cloudops-servicedesk |
+| AWS region | eu-west-1 |
+| Source commit | 3d78bb5 |
+| Workflow run ID | 51598222090 |
+| Milestone status | accepted with residual risk |
+
+Registry publication does not establish production application deployment.
+
+### Development checkpoint
+
+| Checkpoint property | Recorded value |
+| --- | --- |
+| Engineering phase | 7 |
+| Documentation phase | 11 |
+| Current milestone | documentation-synchronisation |
+| Last reviewed | 2026-12-24 |
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 9. Document Status
 
-**Status:** Actively Maintained
+Actively maintained.
 
-This document is updated as new AWS enterprise services are implemented within the CloudOps ServiceDesk platform.
+I preserve historical infrastructure implementation details while maintaining changing technical information through the documentation synchronisation engine.
+
+I record production acceptance only after the relevant implementation and validation requirements have been satisfied.
+
+---
+
+## 10. Revision History
+
+| Version | Description |
+| --- | --- |
+| 1.0 | Initial AWS enterprise infrastructure documentation established. |
+| 1.1 | Reconciled the AWS enterprise documentation with historical infrastructure validation, RDS recovery and decommissioning evidence, secure OIDC integration, Amazon ECR delivery and development-stage security assessment. Introduced automated technical inventory and controlled revision maintenance. |
+| 1.2 | Explicitly documented verified AWS Cost Management and FinOps practices, including AWS Budgets, Cost Explorer, recovery snapshots, controlled resource decommissioning and cost optimization evidence. |

@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "defaults": {
+    "strategy": "managed_block",
+    "placement": "before_revision_history",
+    "preserve_authored_content": true,
+    "preserve_revision_history": true
+  },
+  "targets": [
+    {
+      "file": "README.md",
+      "sections": [
+        "project_summary",
+        "milestone_status",
+        "technology_stack"
+      ],
+      "placement": "end_of_document"
+    },
+    {
+      "file": "docs/PROJECT_OVERVIEW.md",
+      "sections": [
+        "project_summary",
+        "milestone_status"
+      ],
+      "placement": "end_of_document"
+    },
+    {
+      "file": "docs/REQUIREMENTS.md",
+      "sections": [
+        "requirements_traceability"
+      ],
+      "placement": "end_of_document"
+    },
+    {
+      "file": "docs/readme/01-Project-Overview.md",
+      "sections": [
+        "project_summary",
+        "milestone_status"
+      ],
+      "placement": {
+        "before_heading": "## 13. Related Documentation"
+      }
+    },
+    {
+      "file": "docs/readme/02-README-Master-Draft.md",
+      "sections": [
+        "project_summary",
+        "technology_stack",
+        "milestone_status"
+      ],
+      "placement": {
+        "before_heading": "## License"
+      }
+    },
+    {
+      "file": "docs/readme/03-System-Architecture.md",
+      "sections": [
+        "architecture_inventory"
+      ],
+      "placement": {
+        "before_heading": "## 15. Document Status"
+      }
+    },
+    {
+      "file": "docs/readme/04-Project-Structure.md",
+      "sections": [
+        "repository_structure"
+      ],
+      "placement": {
+        "before_heading": "## 16. Document Status"
+      }
+    },
+    {
+      "file": "docs/readme/05-API-Reference.md",
+      "sections": [
+        "api_inventory"
+      ]
+    },
+    {
+      "file": "docs/readme/06-Authentication.md",
+      "sections": [
+        "authentication_inventory"
+      ]
+    },
+    {
+      "file": "docs/readme/07-Ticket-Lifecycle.md",
+      "sections": [
+        "ticket_workflow"
+      ]
+    },
+    {
+      "file": "docs/readme/08-Database-Design.md",
+      "sections": [
+        "database_inventory",
+        "migration_inventory"
+      ]
+    },
+    {
+      "file": "docs/readme/09-Security.md",
+      "sections": [
+        "security_status"
+      ]
+    },
+    {
+      "file": "docs/readme/10-DevOps.md",
+      "sections": [
+        "devops_inventory"
+      ]
+    },
+    {
+      "file": "docs/readme/11-Infrastructure.md",
+      "sections": [
+        "infrastructure_inventory"
+      ]
+    },
+    {
+      "file": "docs/readme/12-Deployment.md",
+      "sections": [
+        "deployment_inventory"
+      ]
+    },
+    {
+      "file": "docs/readme/13-Enterprise-Technologies.md",
+      "sections": [
+        "technology_stack"
+      ]
+    },
+    {
+      "file": "docs/readme/14-AI-Integration.md",
+      "sections": [
+        "ai_inventory"
+      ]
+    },
+    {
+      "file": "docs/readme/15-Project-Status.md",
+      "sections": [
+        "milestone_status",
+        "development_checkpoint"
+      ]
+    },
+    {
+      "file": "docs/readme/16-Roadmap.md",
+      "sections": [
+        "roadmap_status",
+        "development_checkpoint"
+      ]
+    },
+    {
+      "file": "docs/readme/17-Getting-Started.md",
+      "sections": [
+        "runtime_requirements",
+        "environment_inventory"
+      ]
+    },
+    {
+      "file": "docs/readme/18-License.md",
+      "sections": [
+        "license_inventory"
+      ]
+    },
+    {
+      "file": "docs/readme/19-Screenshots.md",
+      "sections": [
+        "evidence_register"
+      ],
+      "strategy": "append_evidence",
+      "placement": {
+        "before_heading": "## 13. Planned Work and Pending Validation"
+      },
+      "first_managed_figure": 177,
+      "reconciliation": {
+        "status": {
+          "heading": "## 13. Planned Work and Pending Validation",
+          "legacy_content": "AWS ECR, OIDC, container security hardening and dual-registry delivery evidence is recorded through Figure 176, subject to final visual evidence review. Final ECR vulnerability assessment and formal AWS delivery phase acceptance remain pending. Kubernetes orchestration, production infrastructure integration, Prometheus, Grafana, Loki and production application deployment remain planned milestones.",
+          "milestone_ids": [
+            "amazon-ecr",
+            "documentation-reconstruction",
+            "container-orchestration",
+            "aws-finops",
+            "documentation-synchronisation"
+          ]
+        },
+        "revision_history": {
+          "heading": "## 16. Revision History",
+          "entries": [
+            {
+              "version": "2.17",
+              "description": "Added Figures 177-178 covering the Amazon ECR vulnerability assessment, development-stage security review and residual security risks. Production security acceptance remains outstanding."
+            },
+            {
+              "version": "2.18",
+              "description": "Added Figure 179 documenting automatic pre-commit documentation synchronisation, successful execution of 47 regression tests and local Git commit readiness."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "docs/readme/20-CloudOps-ServiceDesk-AWS-Enterprise.md",
+      "sections": [
+        "infrastructure_inventory",
+        "aws_delivery_status",
+        "development_checkpoint"
+      ],
+      "placement": {
+        "before_heading": "## 9. Document Status"
+      },
+      "reconciliation": {
+        "revision_history": {
+          "heading": "## 10. Revision History",
+          "entries": [
+            {
+              "version": "1.1",
+              "description": "Reconciled the AWS enterprise documentation with historical infrastructure validation, RDS recovery and decommissioning evidence, secure OIDC integration, Amazon ECR delivery and development-stage security assessment. Introduced automated technical inventory and controlled revision maintenance."
+            },
+            {
+              "version": "1.2",
+              "description": "Explicitly documented verified AWS Cost Management and FinOps practices, including AWS Budgets, Cost Explorer, recovery snapshots, controlled resource decommissioning and cost optimization evidence."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "scripts/README.md",
+      "sections": [
+        "automation_inventory"
+      ],
+      "placement": "end_of_document"
+    }
+  ]
+}

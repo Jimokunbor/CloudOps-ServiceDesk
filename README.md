@@ -54,7 +54,7 @@ source code.
 | GitHub Actions Continuous Integration | Completed |
 | GitHub Container Registry | Completed |
 | GitHub Actions Continuous Delivery | Completed |
-| Amazon ECR | Next Milestone |
+| Amazon ECR and GitHub OIDC | Validated development-stage delivery |
 | Kubernetes | Planned |
 | Helm | Planned |
 | Argo CD | Planned |
@@ -67,15 +67,17 @@ source code.
 
 **Current Version:** v1.0.0
 
-**Current Phase:** Phase 7 — DevOps and Platform Engineering
+**Roadmap:** [Engineering Development Roadmap](docs/readme/16-Roadmap.md)
 
-**Latest Completed Milestone:** GitHub Actions CI/CD
+**Verified Engineering Milestone:** Secure GHCR and Amazon ECR dual-registry delivery using GitHub OIDC
 
-**Next Milestone:** Amazon Elastic Container Registry (Amazon ECR)
+**Development Checkpoint:** [Current Project Status](docs/readme/15-Project-Status.md)
 
-**Documentation Revision:** 2.15
+**Documentation as Code:** [Documentation Synchronisation Guide](scripts/documentation/README.md)
 
-**Implementation Evidence:** Figures 1–163
+**Evidence Revision History:** Maintained in the dedicated screenshot register.
+
+**Implementation Evidence:** [Technical Evidence Register](docs/readme/19-Screenshots.md)
 
 Previously validated AWS resources are not necessarily continuously
 running. Temporary infrastructure has been decommissioned where
@@ -1036,8 +1038,7 @@ and Continuous Delivery architecture and workflow.*
 The implemented pipeline delivers validated container images
 to GitHub Container Registry.
 
-Amazon ECR integration, Kubernetes orchestration, GitOps
-and final production deployment remain subsequent milestones.
+I subsequently implemented Amazon ECR integration and GitHub OpenID Connect (OIDC) federation using temporary AWS IAM credentials. I accepted the ECR delivery milestone at development stage with documented residual security risks. Kubernetes orchestration, GitOps and production deployment remain planned.
 
 ---
 
@@ -1160,7 +1161,7 @@ and automated application delivery.
 The following technologies are included in the development
 roadmap but are not classified as implemented:
 
-- Amazon Elastic Container Registry (Amazon ECR).
+
 - Kubernetes.
 - Helm.
 - Argo CD.
@@ -1628,9 +1629,7 @@ Completed:
 - Container image integrity verification.
 - CI/CD architecture and workflow documentation.
 
-Next milestone:
-
-- Amazon Elastic Container Registry (Amazon ECR).
+Development checkpoint: [Current Project Status](docs/readme/15-Project-Status.md).
 
 Planned:
 
@@ -1826,3 +1825,72 @@ Infrastructure Engineering | Software Development
 **CloudOps ServiceDesk**
 
 People | Technology | Solutions
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Project summary
+
+| Project property | Registered value |
+| --- | --- |
+| Name | CloudOps ServiceDesk |
+| Identifier | cloudops-servicedesk |
+| Version | 1.0.0 |
+| License | MIT |
+| Roadmap phases | 14 |
+
+### Registered milestone status
+
+| Milestone | Roadmap phases | Status | Outstanding |
+| --- | --- | --- | --- |
+| Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
+| Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
+| Automated Documentation Synchronisation | 7, 11 | in progress | Remote GitHub Actions documentation workflow validation; Remote documentation-only delivery exclusion validation; Final remote validation evidence registration |
+| Application Security Remediation | 2, 10 | planned | Not specified |
+| Database Consistency Remediation | 3, 10 | planned | Not specified |
+| Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
+| AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
+
+### Technology and dependency inventory
+
+| Dependency | Pinned version | Requirements file |
+| --- | --- | --- |
+| alembic | 1.18.5 | requirements.txt |
+| annotated-doc | 0.0.5 | requirements.txt |
+| annotated-types | 0.8.0 | requirements.txt |
+| anyio | 4.14.2 | requirements.txt |
+| bcrypt | 4.0.1 | requirements.txt |
+| cffi | 2.1.0 | requirements.txt |
+| click | 8.4.2 | requirements.txt |
+| colorama | 0.4.6 | requirements.txt |
+| cryptography | 50.0.0 | requirements.txt |
+| fastapi | 0.140.10 | requirements.txt |
+| greenlet | 3.5.4 | requirements.txt |
+| h11 | 0.16.0 | requirements.txt |
+| idna | 3.18 | requirements.txt |
+| Mako | 1.4.3 | requirements.txt |
+| MarkupSafe | 3.0.3 | requirements.txt |
+| passlib | 1.7.4 | requirements.txt |
+| psycopg | 3.3.4 | requirements.txt |
+| psycopg-binary | 3.3.4 | requirements.txt |
+| pycparser | 3.0 | requirements.txt |
+| pydantic | 2.13.4 | requirements.txt |
+| pydantic_core | 2.46.4 | requirements.txt |
+| PyJWT | 2.15.1 | requirements.txt |
+| python-dotenv | 1.2.2 | requirements.txt |
+| python-multipart | 0.0.32 | requirements.txt |
+| six | 1.17.0 | requirements.txt |
+| SQLAlchemy | 2.0.51 | requirements.txt |
+| starlette | 1.3.1 | requirements.txt |
+| typing-inspection | 0.4.2 | requirements.txt |
+| typing_extensions | 4.16.0 | requirements.txt |
+| tzdata | 2026.3 | requirements.txt |
+| uvicorn | 0.51.0 | requirements.txt |
+| redis | 6.4.0 | requirements.txt |
+| celery | 5.5.3 | requirements.txt |
+| pytest | 9.2.0 | requirements-dev.txt |
+
+<!-- END GENERATED: documentation-sync -->

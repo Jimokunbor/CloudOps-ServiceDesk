@@ -283,6 +283,39 @@ Planned extensions include user administration, reporting, notifications, attach
 - [Project Status](15-Project-Status.md)
 - [Implementation Evidence](19-Screenshots.md)
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### API declarations
+
+| Method | Declared path | Handler | Source |
+| --- | --- | --- | --- |
+| POST | /ai/classify | classify_ticket | app/api/ai.py |
+| POST | /ai/summarize | summarize_ticket | app/api/ai.py |
+| POST | /ai/priority | recommend_priority | app/api/ai.py |
+| POST | /auth/register | register | app/api/auth.py |
+| POST | /auth/login | login | app/api/auth.py |
+| GET | /auth/me | get_me | app/api/auth.py |
+| GET | /auth/admin | admin_only | app/api/auth.py |
+| GET | /health/ | health_check | app/api/health.py |
+| POST | /tickets/ | create_new_ticket | app/api/ticket.py |
+| GET | /tickets/ | read_all_tickets | app/api/ticket.py |
+| GET | /tickets/my | read_my_tickets | app/api/ticket.py |
+| GET | /tickets/my/dashboard | read_dashboard_summary | app/api/ticket.py |
+| GET | /tickets/{ticket_id} | read_ticket | app/api/ticket.py |
+| PUT | /tickets/{ticket_id} | edit_ticket | app/api/ticket.py |
+| POST | /tickets/{ticket_id}/assign | assign_ticket_to_technician | app/api/ticket.py |
+| PATCH | /tickets/{ticket_id}/status | change_ticket_status | app/api/ticket.py |
+| DELETE | /tickets/{ticket_id} | remove_ticket | app/api/ticket.py |
+| GET | / | home | app/main.py |
+
+This inventory represents static route declarations. Runtime OpenAPI validation remains a separate activity.
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 14. Revision history
 
 | Version | Description |
@@ -299,4 +332,4 @@ Historical entries describe the documentation milestones at the time. The curren
 
 ## 15. Document status
 
-Actively maintained. Source-reviewed through the current AWS OIDC and dual-registry delivery milestone. Application security remediation, final ECR vulnerability assessment and production deployment remain outstanding.
+Actively maintained. I preserve the verified API implementation and distinguish it from outstanding application security remediation and production deployment requirements.

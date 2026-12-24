@@ -155,7 +155,7 @@ I defined the private ECR repository in Terraform in the Europe (Ireland) region
 
 The repository configuration includes immutable image tags, AES-256 encryption, vulnerability scanning on push, resource tagging and a lifecycle policy configured to retain the two most recently pushed images.
 
-The latest delivery workflow successfully completed application validation, container security validation, AWS authentication and dual-registry publication. Final review of the ECR vulnerability assessment and delivery evidence remains pending.
+I verified application validation, container security checks, AWS OIDC authentication and dual-registry publication. I subsequently completed the development-stage ECR vulnerability assessment and recorded the remaining security risks. Production security acceptance remains outstanding.
 
 ## 9. Current Development Status
 
@@ -197,6 +197,36 @@ This process keeps implementation, verification and documentation aligned throug
 CloudOps ServiceDesk is an engineering portfolio project intended for technical recruiters, hiring managers, software engineers, cloud engineers, DevOps engineers and other infrastructure and platform engineering professionals.
 
 It also provides a practical reference for developers studying the relationship between application engineering, cloud infrastructure and software delivery.
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Project summary
+
+| Project property | Registered value |
+| --- | --- |
+| Name | CloudOps ServiceDesk |
+| Identifier | cloudops-servicedesk |
+| Version | 1.0.0 |
+| License | MIT |
+| Roadmap phases | 14 |
+
+### Registered milestone status
+
+| Milestone | Roadmap phases | Status | Outstanding |
+| --- | --- | --- | --- |
+| Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
+| Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
+| Automated Documentation Synchronisation | 7, 11 | in progress | Remote GitHub Actions documentation workflow validation; Remote documentation-only delivery exclusion validation; Final remote validation evidence registration |
+| Application Security Remediation | 2, 10 | planned | Not specified |
+| Database Consistency Remediation | 3, 10 | planned | Not specified |
+| Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
+| AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
+
+<!-- END GENERATED: documentation-sync -->
 
 ## 13. Related Documentation
 

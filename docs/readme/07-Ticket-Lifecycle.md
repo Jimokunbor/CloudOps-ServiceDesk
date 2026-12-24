@@ -242,6 +242,38 @@ Planned improvements include:
 - [AI Integration](14-AI-Integration.md)
 - [Screenshots](19-Screenshots.md)
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Ticket workflow declarations
+
+| Enum | Member | Declared value |
+| --- | --- | --- |
+| TicketStatus | NEW | New |
+| TicketStatus | ASSIGNED | Assigned |
+| TicketStatus | IN_PROGRESS | In Progress |
+| TicketStatus | RESOLVED | Resolved |
+| TicketStatus | CLOSED | Closed |
+
+| Method | Declared path | Handler | Source |
+| --- | --- | --- | --- |
+| POST | /tickets/ | create_new_ticket | app/api/ticket.py |
+| GET | /tickets/ | read_all_tickets | app/api/ticket.py |
+| GET | /tickets/my | read_my_tickets | app/api/ticket.py |
+| GET | /tickets/my/dashboard | read_dashboard_summary | app/api/ticket.py |
+| GET | /tickets/{ticket_id} | read_ticket | app/api/ticket.py |
+| PUT | /tickets/{ticket_id} | edit_ticket | app/api/ticket.py |
+| POST | /tickets/{ticket_id}/assign | assign_ticket_to_technician | app/api/ticket.py |
+| PATCH | /tickets/{ticket_id}/status | change_ticket_status | app/api/ticket.py |
+| DELETE | /tickets/{ticket_id} | remove_ticket | app/api/ticket.py |
+
+Declared statuses are not proof that every workflow transition has been validated.
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 17. Revision History
 
 | Version | Description |

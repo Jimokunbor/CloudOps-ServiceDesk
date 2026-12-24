@@ -285,6 +285,20 @@ This documentation provides an explanation of the project's licensing approach a
 
 ---
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Project licensing information
+
+Registered project license: **MIT**.
+
+The original repository LICENSE file remains the authoritative legal document.
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 10. Revision History
 
 | Version | Description |

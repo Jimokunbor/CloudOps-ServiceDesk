@@ -1,0 +1,30 @@
+#!/bin/sh
+
+set -eu
+
+ROOT=$(git rev-parse --show-toplevel)
+
+cd "$ROOT"
+
+if [ -x ".venv/Scripts/python.exe" ]; then
+
+    exec ".venv/Scripts/python.exe" scripts/documentation/pre_commit.py
+
+elif [ -x ".venv/bin/python" ]; then
+
+    exec ".venv/bin/python" scripts/documentation/pre_commit.py
+
+elif command -v python3 >/dev/null 2>&1; then
+
+    exec python3 scripts/documentation/pre_commit.py
+
+elif command -v python >/dev/null 2>&1; then
+
+    exec python scripts/documentation/pre_commit.py
+
+else
+
+    echo "PRE-COMMIT BLOCKED: Python is unavailable."
+    exit 1
+
+fi

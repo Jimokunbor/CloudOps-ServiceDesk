@@ -677,7 +677,7 @@ Docker Scout and Trivy have been used during previous container security validat
 
 Passing a defined vulnerability gate does not establish that an image is free from all vulnerabilities.
 
-Final Amazon ECR vulnerability assessment remains outstanding.
+I completed the development-stage Amazon ECR vulnerability assessment and documented the remaining security risks.
 
 ---
 
@@ -928,7 +928,7 @@ The AWS delivery foundation includes:
 
 The latest recorded successful dual-registry delivery is GitHub Actions run 14, associated with source commit `72cb8ac`.
 
-Final Amazon ECR vulnerability assessment and formal delivery acceptance remain outstanding.
+Amazon ECR delivery has been accepted at development stage with residual security risks. Production security acceptance remains outstanding.
 
 Publishing an application image to a container registry does not constitute production application deployment.
 
@@ -1086,6 +1086,71 @@ Review the relevant workflow execution and sanitized diagnostic information befo
 - [AWS Enterprise Documentation](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
 ---
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Pinned dependency requirements
+
+| Dependency | Pinned version | Requirements file |
+| --- | --- | --- |
+| alembic | 1.18.5 | requirements.txt |
+| annotated-doc | 0.0.5 | requirements.txt |
+| annotated-types | 0.8.0 | requirements.txt |
+| anyio | 4.14.2 | requirements.txt |
+| bcrypt | 4.0.1 | requirements.txt |
+| cffi | 2.1.0 | requirements.txt |
+| click | 8.4.2 | requirements.txt |
+| colorama | 0.4.6 | requirements.txt |
+| cryptography | 50.0.0 | requirements.txt |
+| fastapi | 0.140.10 | requirements.txt |
+| greenlet | 3.5.4 | requirements.txt |
+| h11 | 0.16.0 | requirements.txt |
+| idna | 3.18 | requirements.txt |
+| Mako | 1.4.3 | requirements.txt |
+| MarkupSafe | 3.0.3 | requirements.txt |
+| passlib | 1.7.4 | requirements.txt |
+| psycopg | 3.3.4 | requirements.txt |
+| psycopg-binary | 3.3.4 | requirements.txt |
+| pycparser | 3.0 | requirements.txt |
+| pydantic | 2.13.4 | requirements.txt |
+| pydantic_core | 2.46.4 | requirements.txt |
+| PyJWT | 2.15.1 | requirements.txt |
+| python-dotenv | 1.2.2 | requirements.txt |
+| python-multipart | 0.0.32 | requirements.txt |
+| six | 1.17.0 | requirements.txt |
+| SQLAlchemy | 2.0.51 | requirements.txt |
+| starlette | 1.3.1 | requirements.txt |
+| typing-inspection | 0.4.2 | requirements.txt |
+| typing_extensions | 4.16.0 | requirements.txt |
+| tzdata | 2026.3 | requirements.txt |
+| uvicorn | 0.51.0 | requirements.txt |
+| redis | 6.4.0 | requirements.txt |
+| celery | 5.5.3 | requirements.txt |
+| pytest | 9.2.0 | requirements-dev.txt |
+
+### Environment configuration inventory
+
+| Environment variable |
+| --- |
+| ACCESS_TOKEN_EXPIRE_MINUTES |
+| ALGORITHM |
+| APP_DESCRIPTION |
+| APP_HOST |
+| APP_NAME |
+| APP_PORT |
+| APP_VERSION |
+| DATABASE_URL |
+| DEBUG |
+| ENVIRONMENT |
+| SECRET_KEY |
+
+Only variable names are extracted. Confidential configuration values are excluded.
+
+<!-- END GENERATED: documentation-sync -->
 
 ## 15. Revision History
 

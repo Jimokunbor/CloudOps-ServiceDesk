@@ -53,6 +53,8 @@ docs/
 screenshots/
 diagrams/
 README.md
+scripts/README.md
+scripts/documentation/
 
 # Infrastructure and configuration management
 terraform/

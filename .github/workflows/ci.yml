@@ -22,6 +22,45 @@ permissions:
 
 jobs:
 
+  # Identify whether repository changes require application delivery.
+  delivery-scope:
+
+    name: Container Delivery Scope
+
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 10
+
+    outputs:
+      delivery_required: ${{ steps.scope.outputs.delivery_required }}
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.11"
+
+      - name: Determine container delivery scope
+        id: scope
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        shell: bash
+        run: |
+          python scripts/documentation/delivery_scope.py \
+            --event "$GITHUB_EVENT_NAME" \
+            --before "$PUSH_BEFORE" \
+            --after "$PUSH_AFTER"
+
   # ============================================================
   # Continuous Integration (CI)
   # ============================================================
@@ -108,12 +147,16 @@ jobs:
   docker-delivery:
     name: Docker Image Build and Delivery
 
-    # Require successful completion of the CI job.
-    needs: python-validation
+    # Require application validation and change-scope detection.
+    needs: [python-validation, delivery-scope]
 
     # Restrict image publishing to main branch pushes
     # and authorized manual workflow executions.
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch') &&
+      needs['delivery-scope'].outputs.delivery_required == 'true'
 
     runs-on: ubuntu-24.04
 

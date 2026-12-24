@@ -84,7 +84,7 @@ The private Amazon ECR repository `cloudops-servicedesk` is configured with immu
 
 GitHub Actions uses an AWS IAM OIDC provider and a dedicated role restricted to the repository identity and main branch. The workflow requests a 900-second temporary session and uses repository-scoped image delivery permissions, with the registry authorization token permission granted separately as required by ECR.
 
-The pipeline builds and scans the application image, publishes to GHCR and ECR, and verifies registry image identity and source revision. The successful delivery workflow is an established milestone; final ECR vulnerability assessment and acceptance remain pending. Registry delivery does not deploy the application to a running AWS workload.
+My pipeline builds and scans the application image, publishes to GHCR and ECR, and verifies registry image identity and source revision. I completed the development-stage ECR vulnerability assessment and documented residual security risks. Registry delivery does not deploy the application to a running AWS workload.
 
 ## 12. Infrastructure outputs
 
@@ -139,6 +139,61 @@ The approved Docs-as-Code milestone will introduce automated synchronization of 
 - [Screenshot Evidence](19-Screenshots.md)
 - [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Terraform resource declarations
+
+| Terraform resource type | Declaration count |
+| --- | --- |
+| aws_acm_certificate | 1 |
+| aws_acm_certificate_validation | 1 |
+| aws_autoscaling_group | 1 |
+| aws_budgets_budget | 1 |
+| aws_db_instance | 1 |
+| aws_db_subnet_group | 1 |
+| aws_ecr_lifecycle_policy | 1 |
+| aws_ecr_repository | 1 |
+| aws_eip | 1 |
+| aws_iam_instance_profile | 1 |
+| aws_iam_openid_connect_provider | 1 |
+| aws_iam_policy | 1 |
+| aws_iam_role | 2 |
+| aws_iam_role_policy_attachment | 2 |
+| aws_instance | 1 |
+| aws_internet_gateway | 2 |
+| aws_launch_template | 1 |
+| aws_lb | 1 |
+| aws_lb_listener | 2 |
+| aws_lb_target_group | 1 |
+| aws_nat_gateway | 1 |
+| aws_route | 3 |
+| aws_route53_record | 2 |
+| aws_route53_zone | 1 |
+| aws_route_table | 3 |
+| aws_route_table_association | 5 |
+| aws_s3_bucket | 1 |
+| aws_s3_bucket_lifecycle_configuration | 1 |
+| aws_s3_bucket_ownership_controls | 1 |
+| aws_s3_bucket_public_access_block | 1 |
+| aws_s3_bucket_server_side_encryption_configuration | 1 |
+| aws_s3_bucket_versioning | 1 |
+| aws_secretsmanager_secret | 1 |
+| aws_secretsmanager_secret_version | 1 |
+| aws_security_group | 3 |
+| aws_subnet | 5 |
+| aws_vpc | 2 |
+| aws_vpc_endpoint | 1 |
+| aws_vpc_peering_connection | 1 |
+| random_id | 1 |
+
+These counts represent Terraform source declarations, not currently deployed resources.
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 17. Revision history
 
 | Version | Description |
@@ -149,4 +204,4 @@ The approved Docs-as-Code milestone will introduce automated synchronization of 
 
 ## 18. Document status
 
-Actively maintained. Final cross-document validation, security review and ECR acceptance remain pending.
+Actively maintained. I distinguish historical infrastructure validation from current operational state and outstanding production security acceptance.

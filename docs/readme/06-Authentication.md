@@ -233,6 +233,32 @@ AWS Secrets Manager infrastructure and GitHub Actions OIDC delivery have been im
 - [Project Status](15-Project-Status.md)
 - [Implementation Evidence](19-Screenshots.md)
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Authentication inventory
+
+| Method | Declared path | Handler | Source |
+| --- | --- | --- | --- |
+| POST | /auth/register | register | app/api/auth.py |
+| POST | /auth/login | login | app/api/auth.py |
+| GET | /auth/me | get_me | app/api/auth.py |
+| GET | /auth/admin | admin_only | app/api/auth.py |
+
+| Role enum | Declared value |
+| --- | --- |
+| USER | user |
+| TECHNICIAN | technician |
+| MANAGER | manager |
+| ADMIN | admin |
+
+Route presence does not establish complete authorization enforcement.
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 16. Revision history
 
 | Version | Description |

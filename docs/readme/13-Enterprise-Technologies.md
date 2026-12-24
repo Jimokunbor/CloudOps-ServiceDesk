@@ -112,7 +112,7 @@ My AWS infrastructure work demonstrates the following engineering areas through 
 
 The EC2 and Ansible Apache website deployments demonstrated infrastructure and configuration management. They did not constitute a production deployment of the FastAPI application. Some previously validated resources were decommissioned for cost control.
 
-Status: Infrastructure capabilities previously validated; ECR final acceptance pending.
+Status: Infrastructure capabilities previously validated; ECR accepted at development stage with residual security risks.
 
 ## 13. Configuration Management
 
@@ -136,9 +136,9 @@ GitHub Actions validates dependencies, compiles Python source and executes autom
 
 GitHub OIDC provides temporary AWS credentials through a dedicated IAM role. The workflow verifies the assumed identity and checks the published images against the locally built image and source revision. ECR uses immutable delivery tags, encryption, scan-on-push configuration and a two-image retention policy.
 
-The latest recovered successful workflow is run 14. Final ECR vulnerability assessment and acceptance remain outstanding. Registry delivery is not equivalent to automated production rollout.
+I previously verified workflow run 14 and subsequently completed the development-stage ECR vulnerability assessment. Registry delivery is not equivalent to automated production rollout.
 
-Status: CI and registry delivery implemented and validated; final ECR acceptance pending.
+Status: CI and registry delivery implemented and validated; production security acceptance remains outstanding.
 
 ## 16. Security Engineering
 
@@ -200,6 +200,53 @@ Remaining work follows the original 14-phase roadmap, including advanced AWS ser
 - [Roadmap](16-Roadmap.md)
 - [Screenshots](19-Screenshots.md)
 - [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Technology and dependency inventory
+
+| Dependency | Pinned version | Requirements file |
+| --- | --- | --- |
+| alembic | 1.18.5 | requirements.txt |
+| annotated-doc | 0.0.5 | requirements.txt |
+| annotated-types | 0.8.0 | requirements.txt |
+| anyio | 4.14.2 | requirements.txt |
+| bcrypt | 4.0.1 | requirements.txt |
+| cffi | 2.1.0 | requirements.txt |
+| click | 8.4.2 | requirements.txt |
+| colorama | 0.4.6 | requirements.txt |
+| cryptography | 50.0.0 | requirements.txt |
+| fastapi | 0.140.10 | requirements.txt |
+| greenlet | 3.5.4 | requirements.txt |
+| h11 | 0.16.0 | requirements.txt |
+| idna | 3.18 | requirements.txt |
+| Mako | 1.4.3 | requirements.txt |
+| MarkupSafe | 3.0.3 | requirements.txt |
+| passlib | 1.7.4 | requirements.txt |
+| psycopg | 3.3.4 | requirements.txt |
+| psycopg-binary | 3.3.4 | requirements.txt |
+| pycparser | 3.0 | requirements.txt |
+| pydantic | 2.13.4 | requirements.txt |
+| pydantic_core | 2.46.4 | requirements.txt |
+| PyJWT | 2.15.1 | requirements.txt |
+| python-dotenv | 1.2.2 | requirements.txt |
+| python-multipart | 0.0.32 | requirements.txt |
+| six | 1.17.0 | requirements.txt |
+| SQLAlchemy | 2.0.51 | requirements.txt |
+| starlette | 1.3.1 | requirements.txt |
+| typing-inspection | 0.4.2 | requirements.txt |
+| typing_extensions | 4.16.0 | requirements.txt |
+| tzdata | 2026.3 | requirements.txt |
+| uvicorn | 0.51.0 | requirements.txt |
+| redis | 6.4.0 | requirements.txt |
+| celery | 5.5.3 | requirements.txt |
+| pytest | 9.2.0 | requirements-dev.txt |
+
+<!-- END GENERATED: documentation-sync -->
 
 ## 24. Revision History
 

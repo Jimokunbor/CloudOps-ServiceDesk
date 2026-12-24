@@ -289,7 +289,7 @@ I distinguish historical infrastructure validation from current resource availab
 
 `github_oidc.tf` and `github_iam.tf` organise GitHub OIDC and AWS IAM integration. The delivery workflow uses temporary AWS credentials rather than requiring permanent AWS access keys for registry delivery.
 
-The registry delivery workflow has been validated. Final ECR vulnerability assessment and production application deployment remain separate outstanding activities.
+I validated the registry delivery workflow and completed the development-stage ECR vulnerability assessment. Production application deployment and production security acceptance remain separate outstanding activities.
 
 ## 8. Continuous Integration and Delivery
 
@@ -419,6 +419,35 @@ The structure also provides a foundation for future orchestration, observability
 - [Roadmap](16-Roadmap.md)
 - [Getting Started](17-Getting-Started.md)
 - [Implementation Evidence](19-Screenshots.md)
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Repository inventory
+
+| Location | Discovered files |
+| --- | --- |
+| .github | 2 |
+| Repository root | 8 |
+| alembic | 7 |
+| ansible | 13 |
+| app | 45 |
+| database | 1 |
+| diagrams | 1 |
+| docker | 5 |
+| docs | 25 |
+| kubernetes | 1 |
+| monitoring | 1 |
+| nginx | 1 |
+| screenshots | 179 |
+| scripts | 24 |
+| terraform | 29 |
+| tests | 2 |
+
+<!-- END GENERATED: documentation-sync -->
 
 ## 16. Document Status
 

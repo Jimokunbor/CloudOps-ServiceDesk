@@ -63,15 +63,17 @@ source code.
 
 **Application Version:** v1.0.0 (configured version; not a production release claim)
 
-**Current Phase:** Phase 7 — DevOps and Platform Engineering
+**Roadmap:** [Engineering Development Roadmap](16-Roadmap.md)
 
-**Latest Completed Milestone:** Secure GHCR and Amazon ECR dual-registry delivery
+**Verified Engineering Milestone:** Secure GHCR and Amazon ECR dual-registry delivery using GitHub OIDC
 
-**Next Milestone:** Final ECR vulnerability assessment and delivery acceptance
+**Development Checkpoint:** [Current Project Status](15-Project-Status.md)
 
-**Evidence Revision:** 2.15 baseline; ECR/OIDC evidence added, final phase revision pending
+**Documentation as Code:** [Documentation Synchronisation Guide](../../scripts/documentation/README.md)
 
-**Implementation Evidence:** Figures 1–169 (final delivery evidence pending)
+**Evidence Revision History:** Maintained in the dedicated screenshot register.
+
+**Implementation Evidence:** [Technical Evidence Register](19-Screenshots.md)
 
 Previously validated AWS resources are not necessarily continuously
 running. Temporary infrastructure has been decommissioned where
@@ -1013,13 +1015,13 @@ I provisioned a private ECR repository in `eu-west-1` using Terraform and config
 
 The workflow verifies each registry independently against the validated local image. It does not explicitly compare the two registry manifest digests for equality.
 
-### Latest Delivery Validation
+### Historical Delivery Validation
 
 Workflow run 14, source commit `72cb8ac`, completed successfully in 2 minutes 34 seconds. Application validation, the container security gate, AWS OIDC authentication and temporary credentials were verified. The private ECR repository was observed with two images.
 
 [View workflow run 14](https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/50705667650)
 
-Figures 164–169 document Terraform ECR deployment, repository configuration, lifecycle policy, OIDC IAM deployment, identity provider and trust relationship. The final ECR scan review and phase acceptance remain outstanding. Passing the security gate does not establish that the image is vulnerability-free.
+Figures 164–178 document ECR provisioning, repository security, IAM and OIDC integration, dual-registry delivery, container hardening and vulnerability assessment. I accepted the ECR milestone at development stage with residual security risks. Passing the security gate does not establish that an image is vulnerability-free, and production security acceptance remains outstanding.
 
 Kubernetes orchestration, GitOps and automated production workload deployment remain planned.
 
@@ -1271,8 +1273,7 @@ covering application development, infrastructure deployment,
 security assessments, automated testing, configuration
 management and Continuous Delivery.
 
-The screenshot documentation is maintained through
-revision 2.15 as the historical baseline, with additional ECR and OIDC evidence through Figure 169. Final phase revision remains pending.
+I preserve revision 2.15 as a historical evidence baseline. Subsequent implementation evidence and revision history are maintained through the dedicated screenshot register and central metadata.
 
 ### Evidence Coverage
 
@@ -1305,7 +1306,7 @@ revision 2.15 as the historical baseline, with additional ECR and OIDC evidence 
 | 2.14     | Docker image construction, sensitive file exclusion, Docker Scout assessments, PyJWT remediation, regression testing, operating system updates, container and runtime hardening, isolated Linux testing, application startup, Health API validation, PostgreSQL connectivity, Docker Compose recovery, Alembic migrations and end-to-end authentication integration. |
 | 2.15     | Successful Continuous Delivery, Docker Hub authentication, Docker Buildx, Trivy vulnerability scanning, security gate enforcement, GHCR publication, image tagging, digest verification, source commit traceability and CI/CD architecture.                                                                                                                          |
 
-Additional evidence (Figures 164–169) covers ECR deployment, repository configuration, lifecycle policy, GitHub OIDC IAM deployment, identity provider and trust relationship.
+Additional evidence (Figures 164–178) covers ECR deployment, repository configuration, lifecycle management, GitHub OIDC, IAM policies, dual-registry delivery, container hardening and the development-stage vulnerability assessment.
 
 The complete evidence descriptions and individual figures
 are maintained in the dedicated screenshot documentation.
@@ -1610,9 +1611,7 @@ Completed:
 - Amazon ECR and GitHub OIDC integration.
 - Verified dual-registry container delivery.
 
-Next milestone:
-
-- Final ECR vulnerability assessment and delivery acceptance.
+Development checkpoint: [Current Project Status](15-Project-Status.md).
 
 Planned:
 
@@ -1781,6 +1780,75 @@ ghcr.io/jimokunbor/cloudops-servicedesk
 ```
 
 Amazon ECR: private repository `cloudops-servicedesk` in `eu-west-1`; authorized AWS access is required.
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Project summary
+
+| Project property | Registered value |
+| --- | --- |
+| Name | CloudOps ServiceDesk |
+| Identifier | cloudops-servicedesk |
+| Version | 1.0.0 |
+| License | MIT |
+| Roadmap phases | 14 |
+
+### Technology and dependency inventory
+
+| Dependency | Pinned version | Requirements file |
+| --- | --- | --- |
+| alembic | 1.18.5 | requirements.txt |
+| annotated-doc | 0.0.5 | requirements.txt |
+| annotated-types | 0.8.0 | requirements.txt |
+| anyio | 4.14.2 | requirements.txt |
+| bcrypt | 4.0.1 | requirements.txt |
+| cffi | 2.1.0 | requirements.txt |
+| click | 8.4.2 | requirements.txt |
+| colorama | 0.4.6 | requirements.txt |
+| cryptography | 50.0.0 | requirements.txt |
+| fastapi | 0.140.10 | requirements.txt |
+| greenlet | 3.5.4 | requirements.txt |
+| h11 | 0.16.0 | requirements.txt |
+| idna | 3.18 | requirements.txt |
+| Mako | 1.4.3 | requirements.txt |
+| MarkupSafe | 3.0.3 | requirements.txt |
+| passlib | 1.7.4 | requirements.txt |
+| psycopg | 3.3.4 | requirements.txt |
+| psycopg-binary | 3.3.4 | requirements.txt |
+| pycparser | 3.0 | requirements.txt |
+| pydantic | 2.13.4 | requirements.txt |
+| pydantic_core | 2.46.4 | requirements.txt |
+| PyJWT | 2.15.1 | requirements.txt |
+| python-dotenv | 1.2.2 | requirements.txt |
+| python-multipart | 0.0.32 | requirements.txt |
+| six | 1.17.0 | requirements.txt |
+| SQLAlchemy | 2.0.51 | requirements.txt |
+| starlette | 1.3.1 | requirements.txt |
+| typing-inspection | 0.4.2 | requirements.txt |
+| typing_extensions | 4.16.0 | requirements.txt |
+| tzdata | 2026.3 | requirements.txt |
+| uvicorn | 0.51.0 | requirements.txt |
+| redis | 6.4.0 | requirements.txt |
+| celery | 5.5.3 | requirements.txt |
+| pytest | 9.2.0 | requirements-dev.txt |
+
+### Registered milestone status
+
+| Milestone | Roadmap phases | Status | Outstanding |
+| --- | --- | --- | --- |
+| Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
+| Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
+| Automated Documentation Synchronisation | 7, 11 | in progress | Remote GitHub Actions documentation workflow validation; Remote documentation-only delivery exclusion validation; Final remote validation evidence registration |
+| Application Security Remediation | 2, 10 | planned | Not specified |
+| Database Consistency Remediation | 3, 10 | planned | Not specified |
+| Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
+| AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
+
+<!-- END GENERATED: documentation-sync -->
 
 ## License
 

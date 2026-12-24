@@ -249,6 +249,32 @@ Further infrastructure improvements include automated recovery, Multi-AZ availab
 - [Screenshots](19-Screenshots.md)
 - [AWS Enterprise Architecture](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Database implementation inventory
+
+| Model declaration | Source |
+| --- | --- |
+| Ticket | app/models/ticket.py |
+| User | app/models/user.py |
+
+Database models are source declarations. Live schema consistency requires separate validation.
+
+### Database migration inventory
+
+| Migration file |
+| --- |
+| alembic/versions/52ad5a1d265c_create_users_table.py |
+| alembic/versions/5ddd92d36775_add_ticket_status_enum.py |
+| alembic/versions/a425be7097c5_add_assigned_to_to_tickets.py |
+| alembic/versions/ddd8a716b418_convert_user_role_to_enum.py |
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 17. Revision History
 
 | Version | Description |

@@ -317,7 +317,7 @@ The original GHCR delivery milestone was validated in workflow run 8. The subseq
 - [Dual-registry delivery run](https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/50705667650)
 - [Implementation evidence](19-Screenshots.md)
 
-The final ECR vulnerability assessment remains outstanding. Image delivery is implemented; automatic deployment of the complete application to a live production environment is a separate milestone.
+I completed the development-stage ECR vulnerability assessment and retained documented residual security risks. Automatic deployment of the complete application to a live production environment remains a separate milestone.
 
 ## 11. Security Architecture
 
@@ -378,7 +378,28 @@ The following documents provide supporting implementation details:
 - [Screenshots](19-Screenshots.md)
 - [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
-Implementation evidence is recorded through Figure 169, including ECR deployment, repository configuration, lifecycle policy, OIDC identity provider and IAM trust relationship.
+I maintain architecture implementation evidence in the [Screenshot Register](19-Screenshots.md), including ECR provisioning, lifecycle configuration, OIDC federation and IAM trust relationships.
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Source-derived architecture inventory
+
+| Source-derived component | Count |
+| --- | --- |
+| API route declarations | 18 |
+| Python classes | 31 |
+| Database migrations | 4 |
+| Docker Compose services | 5 |
+| Terraform resources | 60 |
+| GitHub Actions workflows | 2 |
+
+Source declarations do not establish live deployment or operational acceptance.
+
+<!-- END GENERATED: documentation-sync -->
 
 ## 15. Document Status
 

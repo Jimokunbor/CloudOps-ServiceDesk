@@ -248,7 +248,7 @@ Implemented; final acceptance pending:
 - Repository-scoped delivery permissions and OIDC authentication.
 - Unique build tags and image retrieval verification.
 
-Final vulnerability assessment, evidence review and delivery documentation acceptance remain outstanding.
+Development-stage ECR vulnerability assessment and delivery acceptance have been recorded with residual security risks. Continued vulnerability monitoring, evidence confidentiality review and production security acceptance remain required.
 
 ### Automated Documentation Synchronisation
 
@@ -262,7 +262,7 @@ Planned, approved addition to the original roadmap:
 - Preservation of authored narratives, architecture explanations, screenshot evidence and revision history.
 - Human approval of milestone status and Git commits.
 
-Implementation follows the current documentation audit, required remediation and ECR acceptance. No external AI service or additional AWS resource is required for this planned documentation workflow.
+Documentation synchronisation is being developed following the development-stage ECR assessment. Application and database remediation remain separately tracked requirements. No external AI service or additional AWS resource is required for this documentation workflow.
 
 ### Container Orchestration and GitOps
 
@@ -439,6 +439,35 @@ Kubernetes, Helm, Argo CD and production deployment remain within Phase 7. Outst
 - [Getting Started](17-Getting-Started.md)
 - [Screenshots](19-Screenshots.md)
 - [AWS Enterprise Documentation](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Roadmap milestone status
+
+| Milestone | Roadmap phases | Status | Outstanding |
+| --- | --- | --- | --- |
+| Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
+| Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
+| Automated Documentation Synchronisation | 7, 11 | in progress | Remote GitHub Actions documentation workflow validation; Remote documentation-only delivery exclusion validation; Final remote validation evidence registration |
+| Application Security Remediation | 2, 10 | planned | Not specified |
+| Database Consistency Remediation | 3, 10 | planned | Not specified |
+| Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
+| AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
+
+### Development checkpoint
+
+| Checkpoint property | Recorded value |
+| --- | --- |
+| Engineering phase | 7 |
+| Documentation phase | 11 |
+| Current milestone | documentation-synchronisation |
+| Last reviewed | 2026-12-24 |
+
+<!-- END GENERATED: documentation-sync -->
 
 ## Revision History
 

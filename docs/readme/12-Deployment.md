@@ -98,7 +98,7 @@ GHCR uses latest and commit-based tags. ECR uses a unique commit, run and attemp
 
 The workflow retrieves registry digests, pulls the published artifacts by digest and verifies their image identities and source revision metadata against the locally built image. Both registries are independently verified; the final workflow step does not directly compare their manifest digests for equality.
 
-The latest recovered successful delivery checkpoint is GitHub Actions run 14, associated with commit `72cb8ac`. Final ECR vulnerability assessment and phase acceptance remain pending.
+I previously verified GitHub Actions run 14, associated with commit `72cb8ac`. Subsequent delivery verification and the development-stage ECR security assessment are maintained in the central project metadata and technical evidence register.
 
 ## 12. Current Delivery Architecture
 
@@ -154,7 +154,7 @@ Temporary infrastructure has been decommissioned after validation to reduce unne
 
 The remaining deployment milestones include:
 
-- Final ECR acceptance and outstanding security remediation.
+- Production security acceptance and outstanding security remediation.
 - Automated Documentation Synchronisation before the next major deployment phase.
 - Kubernetes manifests, workload deployment and service discovery.
 - Helm packaging and Argo CD GitOps integration.
@@ -184,6 +184,34 @@ The deployment strategy emphasizes automation, repeatability, security, version 
 - [Screenshot Evidence](19-Screenshots.md)
 - [AWS Enterprise Infrastructure](20-CloudOps-ServiceDesk-AWS-Enterprise.md)
 
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Deployment configuration inventory
+
+| Docker Compose service |
+| --- |
+| app |
+| celery |
+| postgres |
+| redis |
+| nginx |
+
+| Delivery property | Recorded value |
+| --- | --- |
+| ECR repository | cloudops-servicedesk |
+| AWS region | eu-west-1 |
+| Source commit | 3d78bb5 |
+| Workflow run ID | 51598222090 |
+| Milestone status | accepted with residual risk |
+
+Registry publication does not establish production application deployment.
+
+<!-- END GENERATED: documentation-sync -->
+
 ## 18. Revision History
 
 | Version | Description |
@@ -194,4 +222,4 @@ The deployment strategy emphasizes automation, repeatability, security, version 
 
 ## 19. Document Status
 
-Actively maintained. Production application deployment and final ECR acceptance remain pending.
+Actively maintained. Production application deployment and production security acceptance remain pending.

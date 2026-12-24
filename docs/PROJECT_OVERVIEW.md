@@ -228,3 +228,33 @@ The project follows enterprise software engineering practices, including:
 - Continuous Delivery
 - Scalable Cloud Architecture
 - Production-Oriented Documentation
+
+<!-- BEGIN GENERATED: documentation-sync -->
+
+## Automatically maintained technical information
+
+This section is generated from the project metadata and repository source inventory.
+
+### Project summary
+
+| Project property | Registered value |
+| --- | --- |
+| Name | CloudOps ServiceDesk |
+| Identifier | cloudops-servicedesk |
+| Version | 1.0.0 |
+| License | MIT |
+| Roadmap phases | 14 |
+
+### Registered milestone status
+
+| Milestone | Roadmap phases | Status | Outstanding |
+| --- | --- | --- | --- |
+| Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
+| Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
+| Automated Documentation Synchronisation | 7, 11 | in progress | Remote GitHub Actions documentation workflow validation; Remote documentation-only delivery exclusion validation; Final remote validation evidence registration |
+| Application Security Remediation | 2, 10 | planned | Not specified |
+| Database Consistency Remediation | 3, 10 | planned | Not specified |
+| Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
+| AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
+
+<!-- END GENERATED: documentation-sync -->

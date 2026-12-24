@@ -1,0 +1,51 @@
+# CloudOps ServiceDesk - Documentation Continuous Integration
+
+name: CloudOps ServiceDesk Documentation CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  documentation-validation:
+
+    name: Documentation Validation
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.11"
+
+      - name: Verify Python version
+        run: python --version
+
+      - name: Validate documentation automation syntax
+        run: python -m compileall -q scripts/documentation
+
+      - name: Execute documentation regression tests
+        run: python -m unittest discover -s scripts/documentation/tests -p "test_*.py" -v
+
+      - name: Validate documentation consistency
+        run: python scripts/documentation/sync_docs.py --check
