@@ -1352,7 +1352,7 @@ The next available evidence number is 181.
 - **Enterprise Documentation Reconstruction:** In progress.
 - **Kubernetes, Helm and Argo CD:** Planned.
 - **AWS Cost Management and FinOps:** Validated.
-- **Automated Documentation Synchronisation:** In progress.
+- **Automated Documentation Synchronisation:** Validated.
 
 ### Outstanding Validation and Planned Work
 
@@ -1361,8 +1361,6 @@ The next available evidence number is 181.
 - Ongoing confidentiality review of remaining historical evidence.
 - Ongoing cloud cost review.
 - Production cost forecasting and validation.
-- Remote documentation-only delivery exclusion validation.
-- Final remote validation evidence registration.
 
 I continue to follow the established project roadmap for planned implementation activities.
 
