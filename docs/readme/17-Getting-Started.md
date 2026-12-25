@@ -659,7 +659,7 @@ The testing image uses an isolated SQLite in-memory database and runtime-supplie
 
 The automated tests have previously passed through local, containerized and GitHub Actions validation.
 
-Testing against SQLite does not replace PostgreSQL integration testing or production acceptance testing. The project now includes a separate automated PostgreSQL migration validation script at `scripts/database/validate_migrations.py`. It requires a dedicated local validation database and must never be directed at `cloudops_db`. GitHub Actions is configured to run this script using an isolated PostgreSQL 17 service container. Remote validation of this new job remains pending.
+Testing against SQLite does not replace PostgreSQL integration testing or production acceptance testing. The project now includes a separate automated PostgreSQL migration validation script at `scripts/database/validate_migrations.py`. It requires a dedicated local validation database and must never be directed at `cloudops_db`. GitHub Actions is configured to run this script using an isolated PostgreSQL 17 service container. The PostgreSQL migration validation job has completed successfully through GitHub Actions CI/CD.
 
 ### 9.6 Container Security Validation
 
@@ -937,7 +937,7 @@ Publishing an application image to a container registry does not constitute prod
 The following activities remain planned or require further implementation and validation.
 
 - Production security acceptance following validated application security remediation.
-- Remote PostgreSQL migration CI/CD acceptance following successful local schema consistency and recovery validation.
+- Production PostgreSQL readiness and recovery policy acceptance following validated development database consistency remediation.
 - Final Amazon ECR vulnerability assessment.
 - Documentation reconstruction and acceptance.
 - Automated Documentation Synchronisation.

@@ -45,7 +45,7 @@ I implemented `database/validate_migrations.py` to validate the complete Postgre
 
 The script tests migration history, unsupported status rejection, transaction rollback, record preservation, schema consistency and complete database reconstruction. It requires a dedicated local database whose name begins with `cloudops_migration_validation_`. It rejects the original application database as a validation target and rolls back temporary test operations.
 
-The PostgreSQL Migration Validation job in `.github/workflows/ci.yml` provides the disposable PostgreSQL 17 service database and executes this script before eligible container delivery. Local validation has passed; remote execution remains pending.
+The PostgreSQL Migration Validation job in `.github/workflows/ci.yml` provides the disposable PostgreSQL 17 service database and executes this script before eligible container delivery. Local validation and remote GitHub Actions execution have both passed.
 
 ---
 

@@ -262,7 +262,7 @@ Planned, approved addition to the original roadmap:
 - Preservation of authored narratives, architecture explanations, screenshot evidence and revision history.
 - Human approval of milestone status and Git commits.
 
-Documentation synchronisation has passed local and remote acceptance following the development-stage ECR assessment. Application security remediation has been validated for development. Database consistency remediation and the PostgreSQL migration quality gate have passed local validation, with remote acceptance pending. No external AI service or additional AWS resource is required for these validation activities.
+Documentation synchronisation has passed local and remote acceptance following the development-stage ECR assessment. Application security remediation has been validated for development. Database consistency remediation and the PostgreSQL migration quality gate have passed local and remote development acceptance. No external AI service or additional AWS resource is required for these validation activities.
 
 ### Container Orchestration and GitOps
 
@@ -415,7 +415,7 @@ Status: In progress through repository and evidence development; final deliverab
 
 ## Next Immediate Milestone
 
-I have completed documentation automation and development acceptance of the application security remediation. Database consistency remediation is locally validated, including backup recovery, migration lifecycle testing and the PostgreSQL CI/CD quality gate. The remaining development milestone activities are remote CI/CD acceptance and temporary validation database cleanup. Production security and database acceptance remain separate requirements before production deployment.
+I have completed documentation automation and development acceptance of the application security remediation. Database consistency remediation is validated for development, including backup recovery, migration lifecycle testing, remote PostgreSQL CI/CD acceptance and temporary validation database cleanup. No development acceptance activities remain outstanding for this milestone. Production security and database acceptance remain separate requirements before production deployment.
 
 Kubernetes, Helm, Argo CD and production deployment remain within Phase 7. Outstanding Phase 6 services and production readiness requirements remain on the roadmap and will be scheduled according to dependencies, security and cost.
 
@@ -454,7 +454,7 @@ This section is generated from the project metadata and repository source invent
 | Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
 | Application Security Remediation | 2, 10 | validated | Not specified |
-| Database Consistency Remediation | 3, 10 | in progress | Remote PostgreSQL migration CI validation; Remote application and documentation CI validation; Container delivery and security gate validation; Temporary validation database cleanup after remote acceptance |
+| Database Consistency Remediation | 3, 10 | validated | Not specified |
 | Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
 
