@@ -144,7 +144,7 @@ Status: CI and registry delivery implemented and validated; production security 
 
 Security controls include password hashing, signed JWTs, selected role checks, environment-based configuration, non-root application containers, restricted image build context, Trivy vulnerability scanning and AWS identity federation. AWS infrastructure also demonstrates security groups, private database placement, encrypted storage, HTTPS and IMDSv2 on the standalone EC2 configuration.
 
-Trivy reports high and critical vulnerabilities and blocks delivery when fixable vulnerabilities of those severities are detected. This policy does not guarantee that the image contains no vulnerabilities. Application authorization and credential-handling improvements have passed local regression validation. Infrastructure security review, remote delivery validation and production readiness remain outstanding.
+Trivy reports high and critical vulnerabilities and blocks delivery when fixable vulnerabilities of those severities are detected. This policy does not guarantee that the image contains no vulnerabilities. Application authorization and credential-handling improvements have passed local regression validation. Remote delivery validation has passed. Infrastructure security review and production readiness remain outstanding.
 
 Status: Security controls implemented; remediation and final acceptance pending.
 

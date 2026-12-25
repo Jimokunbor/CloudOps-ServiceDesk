@@ -143,8 +143,7 @@ The targeted local log review detected no matching sensitive entries.
 Historical Docker logs were unavailable, so comprehensive historical
 confidentiality has not been established.
 
-Remote CI/CD validation of the current changes and production
-security acceptance remain outstanding.
+Remote application validation, documentation CI and container delivery completed successfully for commit 47bb089. Production security acceptance remains outstanding.
 
 ## 13. Production readiness priorities
 
@@ -190,7 +189,7 @@ This section is generated from the project metadata and repository source invent
 | Security milestone | Status | Outstanding |
 | --- | --- | --- |
 | Amazon Elastic Container Registry | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
-| Application Security Remediation | in progress | Remote application and documentation CI validation; Container delivery and security gate validation; Production security acceptance remains a separate activity |
+| Application Security Remediation | validated | Not specified |
 
 Development-stage acceptance does not establish production security acceptance.
 
@@ -207,4 +206,4 @@ Development-stage acceptance does not establish production security acceptance.
 
 ## 17. Document status
 
-Actively maintained. Application security remediation has passed local validation. Remote delivery and production security acceptance remain outstanding.
+Actively maintained. Application security remediation has passed local validation. Remote delivery has been validated. Production security acceptance remains outstanding.

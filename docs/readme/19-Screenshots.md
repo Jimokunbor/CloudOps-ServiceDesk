@@ -1359,7 +1359,7 @@ The next available evidence number is 182.
 - **Kubernetes, Helm and Argo CD:** Planned.
 - **AWS Cost Management and FinOps:** Validated.
 - **Automated Documentation Synchronisation:** Validated.
-- **Application Security Remediation:** In progress.
+- **Application Security Remediation:** Validated.
 
 ### Outstanding Validation and Planned Work
 
@@ -1368,9 +1368,6 @@ The next available evidence number is 182.
 - Ongoing confidentiality review of remaining historical evidence.
 - Ongoing cloud cost review.
 - Production cost forecasting and validation.
-- Remote application and documentation CI validation.
-- Container delivery and security gate validation.
-- Production security acceptance remains a separate activity.
 
 I continue to follow the established project roadmap for planned implementation activities.
 

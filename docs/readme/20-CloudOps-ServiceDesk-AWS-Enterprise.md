@@ -311,8 +311,8 @@ These counts represent Terraform source declarations, not currently deployed res
 | --- | --- |
 | ECR repository | cloudops-servicedesk |
 | AWS region | eu-west-1 |
-| Source commit | 0d07f5c |
-| Workflow run ID | 51640741749 |
+| Source commit | 47bb089 |
+| Workflow run ID | 51694533731 |
 | Milestone status | accepted with residual risk |
 
 Registry publication does not establish production application deployment.
@@ -323,8 +323,8 @@ Registry publication does not establish production application deployment.
 | --- | --- |
 | Engineering phase | 7 |
 | Documentation phase | 11 |
-| Current milestone | documentation-synchronisation |
-| Last reviewed | 2026-12-24 |
+| Current milestone | application-security-remediation |
+| Last reviewed | 2026-12-25 |
 
 <!-- END GENERATED: documentation-sync -->
 

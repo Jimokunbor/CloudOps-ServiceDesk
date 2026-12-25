@@ -32,7 +32,7 @@ Status: Completed foundation.
 
 ## Phase 2 - Authentication & Authorization
 
-Status: Implemented foundation; application security remediation locally validated, with remote acceptance pending.
+Status: Implemented foundation; application security remediation validated locally and through GitHub Actions CI/CD.
 
 - Password hashing.
 - JWT authentication.
@@ -453,7 +453,7 @@ This section is generated from the project metadata and repository source invent
 | Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
 | Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
-| Application Security Remediation | 2, 10 | in progress | Remote application and documentation CI validation; Container delivery and security gate validation; Production security acceptance remains a separate activity |
+| Application Security Remediation | 2, 10 | validated | Not specified |
 | Database Consistency Remediation | 3, 10 | planned | Not specified |
 | Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
@@ -464,8 +464,8 @@ This section is generated from the project metadata and repository source invent
 | --- | --- |
 | Engineering phase | 7 |
 | Documentation phase | 11 |
-| Current milestone | documentation-synchronisation |
-| Last reviewed | 2026-12-24 |
+| Current milestone | application-security-remediation |
+| Last reviewed | 2026-12-25 |
 
 <!-- END GENERATED: documentation-sync -->
 

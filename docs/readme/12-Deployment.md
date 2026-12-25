@@ -84,7 +84,7 @@ The previously validated hardening milestone included fresh database migrations,
 
 GitHub Actions runs application validation for pushes and pull requests targeting the main branch and supports manual execution. The CI job installs development dependencies, checks dependency consistency, compiles Python source and executes Pytest.
 
-The application regression suite now contains 299 locally validated tests, including authentication, registration, ticket authorization, HTTP integration and AI endpoint security. The 47 documentation automation tests also passed. Remote delivery validation, load testing and production acceptance remain separate requirements.
+The application regression suite now contains 299 locally validated tests, including authentication, registration, ticket authorization, HTTP integration and AI endpoint security. The 47 documentation automation tests also passed. Remote delivery validation completed successfully for commit `47bb089`. Load testing and production acceptance remain separate requirements.
 
 ## 11. Continuous Delivery
 
@@ -204,8 +204,8 @@ This section is generated from the project metadata and repository source invent
 | --- | --- |
 | ECR repository | cloudops-servicedesk |
 | AWS region | eu-west-1 |
-| Source commit | 0d07f5c |
-| Workflow run ID | 51640741749 |
+| Source commit | 47bb089 |
+| Workflow run ID | 51694533731 |
 | Milestone status | accepted with residual risk |
 
 Registry publication does not establish production application deployment.

@@ -14,20 +14,20 @@
   "checkpoint": {
     "engineering_phase": 7,
     "documentation_phase": 11,
-    "current_milestone": "documentation-synchronisation",
-    "last_reviewed": "2026-12-24",
+    "current_milestone": "application-security-remediation",
+    "last_reviewed": "2026-12-25",
     "latest_delivery": {
-      "source_commit": "0d07f5c",
-      "workflow_run_id": "51640741749",
+      "source_commit": "47bb089",
+      "workflow_run_id": "51694533731",
       "registry": "cloudops-servicedesk",
       "region": "eu-west-1"
     },
     "documentation_ci": {
-      "source_commit": "0d07f5cddda9d7e6cbc0d036e0814418f2de711b",
-      "workflow_run_id": "51640741900",
-      "run_number": 1,
+      "source_commit": "47bb0897c43f7611193daff4106e38caa83d2c4a",
+      "workflow_run_id": "51694533733",
+      "run_number": 4,
       "conclusion": "success",
-      "url": "https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/51640741900"
+      "url": "https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/51694533733"
     },
     "documentation_only_delivery_validation": {
       "source_commit": "9d74f9cff713bfc95aa8a8eaa8ee00e9c7d84706",
@@ -47,6 +47,28 @@
       },
       "validation_date": "2026-12-24",
       "validation_status": "validated"
+    },
+    "application_security_validation": {
+      "validation_date": "2026-12-25",
+      "validation_status": "validated",
+      "scope": "development",
+      "source_commit": "47bb0897c43f7611193daff4106e38caa83d2c4a",
+      "application_tests_passed": 299,
+      "documentation_tests_passed": 47,
+      "documentation_ci_run_id": "51694533733",
+      "application_ci_run_id": "51694533731",
+      "application_ci_run_number": 21,
+      "application_ci_url": "https://github.com/Jimokunbor/CloudOps-ServiceDesk/actions/runs/51694533731",
+      "job_results": {
+        "documentation_validation": "success",
+        "python_application_validation": "success",
+        "container_delivery_scope": "success",
+        "docker_image_build_and_delivery": "success"
+      },
+      "evidence": [
+        181
+      ],
+      "production_security_acceptance": "outstanding"
     }
   },
   "milestones": [
@@ -144,16 +166,12 @@
         2,
         10
       ],
-      "status": "in_progress",
-      "summary": "Implemented and locally validated secure authentication logging, active-account enforcement, centralized RBAC, ticket ownership and assignment controls, secure registration, AI endpoint authorization, request validation and API response protection. All 299 application and 47 documentation tests passed.",
+      "status": "validated",
+      "summary": "Implemented and validated secure authentication logging, active-account enforcement, centralized RBAC, resource-level ticket authorization, secure registration, AI endpoint protection, request validation and API response protection. All 299 application and 47 documentation regression tests passed locally. GitHub Actions application validation, documentation validation and container delivery also completed successfully. Acceptance applies to the development-stage remediation scope, not production security.",
       "evidence": [
         181
       ],
-      "outstanding": [
-        "Remote application and documentation CI validation",
-        "Container delivery and security gate validation",
-        "Production security acceptance remains a separate activity"
-      ]
+      "outstanding": []
     },
     {
       "id": "database-consistency-remediation",

@@ -51,7 +51,7 @@ source code.
 | Ansible Configuration Management | Completed |
 | Automated Application Testing | 299 regression tests passed locally |
 | Documentation as Code | 47 regression tests; GitHub Actions validation implemented |
-| Application Security Remediation | Local validation passed; remote acceptance pending |
+| Application Security Remediation | Validated in development and GitHub Actions CI/CD |
 | Docker Security Hardening | Completed |
 | GitHub Actions Continuous Integration | Completed |
 | GitHub Container Registry | Completed |
@@ -73,7 +73,7 @@ source code.
 
 **Verified Engineering Milestone:** Secure GHCR and Amazon ECR dual-registry delivery using GitHub OIDC
 
-**Latest Application Engineering Milestone:** I implemented centralized RBAC, resource-level ticket authorization, secure authentication and registration, active-account enforcement, protected AI APIs and validated ticket workflows. All 299 application tests and 47 documentation regression tests passed locally. Remote validation of the current changes remains pending.
+**Latest Application Engineering Milestone:** I implemented centralized RBAC, resource-level ticket authorization, secure authentication and registration, active-account enforcement, protected AI APIs and validated ticket workflows. All 299 application tests and 47 documentation regression tests passed locally. GitHub Actions application validation, documentation validation and container delivery also passed for commit `47bb089`.
 
 **Development Checkpoint:** [Current Project Status](docs/readme/15-Project-Status.md)
 
@@ -1853,7 +1853,7 @@ This section is generated from the project metadata and repository source invent
 | Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
 | Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
-| Application Security Remediation | 2, 10 | in progress | Remote application and documentation CI validation; Container delivery and security gate validation; Production security acceptance remains a separate activity |
+| Application Security Remediation | 2, 10 | validated | Not specified |
 | Database Consistency Remediation | 3, 10 | planned | Not specified |
 | Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |

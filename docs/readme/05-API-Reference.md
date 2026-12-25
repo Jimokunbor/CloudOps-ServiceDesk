@@ -304,8 +304,7 @@ fixtures, role restrictions, request validation, workflow enforcement
 and mocked AI provider execution.
 
 GitHub Actions runs application validation before eligible
-container delivery. Remote validation of the current security
-changes remains outstanding.
+container delivery. Remote validation of the current security changes completed successfully in GitHub Actions CI/CD Run 21.
 
 ## 11. Production readiness and security improvements
 
@@ -387,4 +386,4 @@ Historical entries describe the documentation milestones at the time. The curren
 
 ## 15. Document status
 
-Actively maintained. The current API security improvements have passed local regression validation. Remote delivery and production acceptance remain outstanding.
+Actively maintained. The current API security improvements have passed local regression validation. Remote delivery has been validated. Production acceptance remains outstanding.

@@ -596,7 +596,7 @@ Swagger UI provides the current interactive API testing interface.
 
 Authentication and ticket operations must be validated using approved development test accounts and appropriate permissions.
 
-Application security remediation and expanded authorization regression testing have passed locally. Remote delivery and production security acceptance remain outstanding.
+Application security remediation and expanded authorization regression testing have passed locally. Remote delivery has been validated. Production security acceptance remains outstanding.
 
 ### 9.3 Background Processing Validation
 
