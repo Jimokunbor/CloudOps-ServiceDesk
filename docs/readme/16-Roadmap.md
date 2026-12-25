@@ -229,18 +229,20 @@ Production application deployment automation remains outstanding.
 
 Implemented and validated:
 
-- Automated Python application validation and twelve regression tests.
+- Automated Python application validation with 299 passing application tests.
+- Automated PostgreSQL migration lifecycle validation.
+- Automated documentation validation with 47 regression tests.
 - Container build and security scanning.
 - Non-root application container and hardened build configuration.
 - GitHub Container Registry (GHCR) publishing.
 - GitHub OIDC federation and temporary AWS credentials.
 - Dual-registry delivery with independent image identity and source revision verification.
 
-Successful workflow run 14 (50705667650), commit `72cb8ac`, is the latest recorded delivery checkpoint. Delivery to registries is not deployment to a live application environment.
+Workflow run 14 (50705667650), commit `72cb8ac`, was an earlier verified delivery milestone. The latest validated delivery checkpoint is maintained automatically in the project metadata. Delivery to registries is not deployment to a live application environment.
 
 ### Amazon Elastic Container Registry (Amazon ECR)
 
-Implemented; final acceptance pending:
+Development delivery accepted with residual security risks:
 
 - Terraform-managed private repository in eu-west-1.
 - Immutable image tags, encryption and scan-on-push configuration.
@@ -252,7 +254,7 @@ Development-stage ECR vulnerability assessment and delivery acceptance have been
 
 ### Automated Documentation Synchronisation
 
-Planned, approved addition to the original roadmap:
+Implemented and validated addition to the original roadmap:
 
 - Central milestone metadata with verified implementation status.
 - Deterministic Python generation of designated technical documentation sections.
@@ -274,6 +276,202 @@ Planned:
 - Helm.
 - Argo CD (GitOps).
 - Production deployment.
+
+#### Platform Engineering Execution Plan
+
+I extended the original container orchestration roadmap using the engineering responsibilities identified in Kubernetes, DevOps, platform engineering and SRE roles. The plan preserves the original fourteen phases and records related observability, security, reliability and enterprise operations activities under their appropriate phases.
+
+The detailed execution checklist, current stage and stage validation status are maintained in [project metadata](../metadata/project.json).
+
+##### Stage 1 - Kubernetes Foundations
+
+Original roadmap phase alignment: 7.
+
+Implementation activities:
+
+- Assess Windows, Docker, WSL and available system resources.
+- Select a suitable local Kubernetes platform.
+- Understand control plane and worker node architecture.
+- Provision and administer a local Kubernetes cluster.
+- Validate namespaces, Pods, ReplicaSets and Deployments.
+- Validate Kubernetes Services, DNS and declarative manifests.
+
+Acceptance criteria:
+
+- Local cluster topology documented.
+- Required Kubernetes tools operational.
+- Cluster nodes healthy.
+- Basic workload and internal DNS validated.
+
+##### Stage 2 - CloudOps ServiceDesk Kubernetes Deployment
+
+Original roadmap phase alignment: 7.
+
+Implementation activities:
+
+- Deploy FastAPI and integrate GHCR container images.
+- Deploy PostgreSQL with persistent storage.
+- Deploy Redis and Celery workers.
+- Configure Kubernetes Services and ingress.
+- Manage application ConfigMaps and Secrets.
+- Implement controlled database migration Jobs.
+- Validate service discovery and application connectivity.
+
+Acceptance criteria:
+
+- Application workloads healthy.
+- Application and database connectivity verified.
+- Database persistence and migration execution verified.
+- Sensitive configuration excluded from version control.
+
+##### Stage 3 - Kubernetes Reliability and Scalability
+
+Original roadmap phase alignment: 7, 10.
+
+Implementation activities:
+
+- Configure startup, readiness and liveness probes.
+- Configure resource requests and limits.
+- Implement Horizontal Pod Autoscaling.
+- Evaluate scheduling and Pod disruption budgets.
+- Validate rolling updates and deployment rollback.
+- Test self-healing, workload failure and recovery.
+- Perform controlled load and availability testing.
+
+Acceptance criteria:
+
+- Unhealthy workloads detected.
+- Scaling behaviour demonstrated.
+- Failed workload recovery verified.
+- Rolling update and rollback tested.
+- Reliability findings recorded without production SLA claims.
+
+##### Stage 4 - Kubernetes Security and Policy Controls
+
+Original roadmap phase alignment: 7, 10.
+
+Implementation activities:
+
+- Implement Kubernetes RBAC and least-privilege service accounts.
+- Configure network policies and workload isolation.
+- Apply non-root security contexts and Pod Security Standards.
+- Protect application secrets and credentials.
+- Integrate image scanning and admission controls.
+- Evaluate policy-as-code and software supply chain controls.
+
+Acceptance criteria:
+
+- Unauthorized access denied.
+- Network isolation validated.
+- Workload security configuration verified.
+- Secret confidentiality verified.
+- Security limitations and residual risks documented.
+
+##### Stage 5 - Helm Packaging and Release Management
+
+Original roadmap phase alignment: 7.
+
+Implementation activities:
+
+- Package Kubernetes resources as Helm charts.
+- Implement templates and configurable values.
+- Separate environment-specific configuration.
+- Validate charts and rendered manifests.
+- Test Helm installation, upgrade and rollback.
+
+Acceptance criteria:
+
+- Chart validation passed.
+- Repeatable application installation verified.
+- Release upgrade and rollback verified.
+
+##### Stage 6 - Argo CD and GitOps
+
+Original roadmap phase alignment: 7.
+
+Implementation activities:
+
+- Install and configure Argo CD.
+- Define Git-managed application deployment configuration.
+- Implement controlled synchronization and drift detection.
+- Validate environment promotion and Git-based rollback.
+- Integrate deployment validation with GitHub Actions.
+- Preserve application, PostgreSQL and security quality gates.
+
+Acceptance criteria:
+
+- Git-managed application deployment verified.
+- Configuration drift detected.
+- Git-based recovery and rollback demonstrated.
+- CI/CD integration validated.
+
+##### Stage 7 - Observability and Monitoring
+
+Original roadmap phase alignment: 8.
+
+Implementation activities:
+
+- Integrate Prometheus and Alertmanager.
+- Create Grafana infrastructure and application dashboards.
+- Implement centralized logging with Loki.
+- Integrate OpenTelemetry instrumentation.
+- Implement distributed tracing.
+- Validate metrics, logs, traces and alert delivery.
+
+Acceptance criteria:
+
+- Application and infrastructure metrics collected.
+- Operational dashboards available.
+- Centralized logs and trace correlation verified.
+- Controlled alerts successfully triggered.
+
+##### Stage 8 - Site Reliability Engineering
+
+Original roadmap phase alignment: 10, 13.
+
+Implementation activities:
+
+- Define meaningful Service Level Indicators and Objectives.
+- Track error budgets and measured availability.
+- Implement incident detection and operational runbooks.
+- Conduct controlled failure and recovery exercises.
+- Practice blameless root cause analysis.
+- Measure recovery time and evaluate reliability improvements.
+
+Acceptance criteria:
+
+- SLIs and development SLO targets documented.
+- Failure response and recovery verified.
+- Incident runbooks tested.
+- Reliability measurements supported by evidence.
+
+##### Stage 9 - Advanced Platform Engineering
+
+Original roadmap phase alignment: 7, 9, 10, 13.
+
+Implementation activities:
+
+- Design purposeful Custom Resource Definitions.
+- Implement a scoped Kubernetes controller or operator.
+- Evaluate multi-cluster and hybrid deployment architecture.
+- Evaluate Kafka and event-driven integration where justified.
+- Study Raft consensus and distributed system failure behaviour.
+- Evaluate controlled AI-assisted incident analysis and remediation.
+- Evaluate offline deployment and compliance-oriented controls.
+
+Acceptance criteria:
+
+- Custom resource and reconciliation behaviour demonstrated.
+- Distributed systems design decisions documented.
+- Relevant advanced integrations validated.
+- Cost, security and operational limitations recorded.
+- Production or compliance claims supported by separate evidence.
+
+##### Implementation boundaries
+
+I will prioritize repeatable local development and controlled validation before introducing paid cloud infrastructure. Amazon EKS and actual multi-region deployment require separate architecture and cost approval.
+
+Local demonstrations do not establish production availability guarantees, real-world multi-region resilience, formal compliance certification or professional production operating experience. Advanced technologies will be introduced only where justified by the application.
 
 ## Phase 8 - Observability & Monitoring
 
@@ -415,7 +613,7 @@ Status: In progress through repository and evidence development; final deliverab
 
 ## Next Immediate Milestone
 
-I have completed documentation automation and development acceptance of the application security remediation. Database consistency remediation is validated for development, including backup recovery, migration lifecycle testing, remote PostgreSQL CI/CD acceptance and temporary validation database cleanup. No development acceptance activities remain outstanding for this milestone. Production security and database acceptance remain separate requirements before production deployment.
+I have completed documentation automation and development acceptance of application security and database consistency remediation. My next immediate milestone is Phase 7 container orchestration and GitOps, beginning with local Kubernetes environment readiness assessment. The expanded platform engineering execution plan tracks implementation and acceptance criteria across the relevant original roadmap phases. Production security, database and infrastructure acceptance remain separate requirements.
 
 Kubernetes, Helm, Argo CD and production deployment remain within Phase 7. Outstanding Phase 6 services and production readiness requirements remain on the roadmap and will be scheduled according to dependencies, security and cost.
 
@@ -455,7 +653,7 @@ This section is generated from the project metadata and repository source invent
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
 | Application Security Remediation | 2, 10 | validated | Not specified |
 | Database Consistency Remediation | 3, 10 | validated | Not specified |
-| Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
+| Kubernetes, Helm and Argo CD | 7 | in progress | Kubernetes environment and cluster validation; CloudOps ServiceDesk Kubernetes deployment; Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
 
 ### Development checkpoint
@@ -464,7 +662,7 @@ This section is generated from the project metadata and repository source invent
 | --- | --- |
 | Engineering phase | 7 |
 | Documentation phase | 11 |
-| Current milestone | database-consistency-remediation |
+| Current milestone | container-orchestration |
 | Last reviewed | 2026-12-25 |
 
 <!-- END GENERATED: documentation-sync -->
@@ -484,6 +682,7 @@ Historical revision descriptions are retained as records of earlier development 
 | 1.6 | Updated AWS Infrastructure Provisioning to include completed VPC networking, NAT Gateway, route tables, Security Groups, IAM Roles, EC2 deployment, Apache web server provisioning and infrastructure verification. Updated the roadmap to position the Application Load Balancer as the next implementation milestone. |
 | 1.7 | Restored the original fourteen-phase enterprise roadmap, reconciled implementation status through Ansible, CI/CD, GHCR, OIDC and ECR, and added approved documentation synchronisation and outstanding acceptance activities. |
 | 1.8 | Reconciled development progress with locally validated database remediation while preserving the original roadmap phases. |
+| 1.9 | Registered the staged Kubernetes and platform engineering execution plan with employer-aligned objectives, acceptance criteria and original phase alignment. |
 
 ## Document Status
 

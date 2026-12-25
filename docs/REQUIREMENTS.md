@@ -480,7 +480,7 @@ The application shall support:
 
 # 5. Enterprise Roadmap
 
-Future milestones will introduce:
+The enterprise roadmap includes the following implemented and planned technologies and capabilities. Current implementation status is maintained in the [engineering roadmap](readme/16-Roadmap.md).
 
 - Terraform
 - Ansible
@@ -503,6 +503,105 @@ Future milestones will introduce:
 - Asset Management
 - Incident Management
 - Change Management
+
+
+## Platform Engineering Requirements
+
+I maintain the following platform engineering requirements to align the original project roadmap with practical Kubernetes, DevOps, GitOps, observability and reliability engineering objectives.
+
+Each requirement is linked to a registered implementation stage in the [project metadata](metadata/project.json) and the [engineering roadmap](readme/16-Roadmap.md).
+
+Implementation status is maintained in the project metadata. The requirements below define planned acceptance criteria and do not establish that the capabilities are already implemented.
+
+| Identifier | Engineering requirement | Roadmap phases |
+| --- | --- | --- |
+| PLT-001 | Kubernetes Foundations | 7 |
+| PLT-002 | CloudOps ServiceDesk Kubernetes Deployment | 7 |
+| PLT-003 | Kubernetes Reliability and Scalability | 7, 10 |
+| PLT-004 | Kubernetes Security and Policy Controls | 7, 10 |
+| PLT-005 | Helm Packaging and Release Management | 7 |
+| PLT-006 | Argo CD and GitOps | 7 |
+| PLT-007 | Observability and Monitoring | 8 |
+| PLT-008 | Site Reliability Engineering | 10, 13 |
+| PLT-009 | Advanced Platform Engineering | 7, 9, 10, 13 |
+
+### Platform Engineering Acceptance Criteria
+
+#### PLT-001 - Kubernetes Foundations
+
+- Local cluster topology documented.
+- Required Kubernetes tools operational.
+- Cluster nodes healthy.
+- Basic workload and internal DNS validated.
+
+#### PLT-002 - CloudOps ServiceDesk Kubernetes Deployment
+
+- Application workloads healthy.
+- Application and database connectivity verified.
+- Database persistence and migration execution verified.
+- Sensitive configuration excluded from version control.
+
+#### PLT-003 - Kubernetes Reliability and Scalability
+
+- Unhealthy workloads detected.
+- Scaling behaviour demonstrated.
+- Failed workload recovery verified.
+- Rolling update and rollback tested.
+- Reliability findings recorded without production SLA claims.
+
+#### PLT-004 - Kubernetes Security and Policy Controls
+
+- Unauthorized access denied.
+- Network isolation validated.
+- Workload security configuration verified.
+- Secret confidentiality verified.
+- Security limitations and residual risks documented.
+
+#### PLT-005 - Helm Packaging and Release Management
+
+- Chart validation passed.
+- Repeatable application installation verified.
+- Release upgrade and rollback verified.
+
+#### PLT-006 - Argo CD and GitOps
+
+- Git-managed application deployment verified.
+- Configuration drift detected.
+- Git-based recovery and rollback demonstrated.
+- CI/CD integration validated.
+
+#### PLT-007 - Observability and Monitoring
+
+- Application and infrastructure metrics collected.
+- Operational dashboards available.
+- Centralized logs and trace correlation verified.
+- Controlled alerts successfully triggered.
+
+#### PLT-008 - Site Reliability Engineering
+
+- SLIs and development SLO targets documented.
+- Failure response and recovery verified.
+- Incident runbooks tested.
+- Reliability measurements supported by evidence.
+
+#### PLT-009 - Advanced Platform Engineering
+
+- Custom resource and reconciliation behaviour demonstrated.
+- Distributed systems design decisions documented.
+- Relevant advanced integrations validated.
+- Cost, security and operational limitations recorded.
+- Production or compliance claims supported by separate evidence.
+
+### Platform Engineering Implementation Constraints
+
+- Preserve the original fourteen roadmap phases.
+- Use local development environments before paid cloud infrastructure.
+- Require explicit approval for additional AWS costs.
+- Protect credentials, Kubernetes Secrets and configuration data.
+- Validate implementation before marking requirements complete.
+- Retain meaningful technical evidence and historical documentation.
+- Distinguish development validation from production acceptance.
+- Do not claim production availability or compliance certification without appropriate independent evidence.
 
 ---
 
@@ -548,10 +647,18 @@ Container Orchestration
 
 - Kubernetes
 
-Monitoring
+Kubernetes Packaging and GitOps
+
+- Helm (planned)
+- Argo CD (planned)
+
+Monitoring and Observability
 
 - Prometheus
 - Grafana
+- Loki (planned)
+- OpenTelemetry (planned)
+- Alertmanager (planned)
 
 Cloud Platform
 

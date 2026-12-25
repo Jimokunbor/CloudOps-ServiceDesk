@@ -9,12 +9,247 @@
   },
   "roadmap": {
     "source": "docs/readme/16-Roadmap.md",
-    "total_phases": 14
+    "total_phases": 14,
+    "platform_engineering_plan": {
+      "name": "Kubernetes and Platform Engineering Execution Plan",
+      "registered_date": "2026-12-25",
+      "current_stage": "kubernetes-foundations",
+      "stages": [
+        {
+          "id": "kubernetes-foundations",
+          "name": "Kubernetes Foundations",
+          "roadmap_phases": [
+            7
+          ],
+          "status": "in_progress",
+          "activities": [
+            "Assess Windows, Docker, WSL and available system resources",
+            "Select a suitable local Kubernetes platform",
+            "Understand control plane and worker node architecture",
+            "Provision and administer a local Kubernetes cluster",
+            "Validate namespaces, Pods, ReplicaSets and Deployments",
+            "Validate Kubernetes Services, DNS and declarative manifests"
+          ],
+          "acceptance_criteria": [
+            "Local cluster topology documented",
+            "Required Kubernetes tools operational",
+            "Cluster nodes healthy",
+            "Basic workload and internal DNS validated"
+          ],
+          "requirement_id": "PLT-001"
+        },
+        {
+          "id": "cloudops-kubernetes-deployment",
+          "name": "CloudOps ServiceDesk Kubernetes Deployment",
+          "roadmap_phases": [
+            7
+          ],
+          "status": "planned",
+          "activities": [
+            "Deploy FastAPI and integrate GHCR container images",
+            "Deploy PostgreSQL with persistent storage",
+            "Deploy Redis and Celery workers",
+            "Configure Kubernetes Services and ingress",
+            "Manage application ConfigMaps and Secrets",
+            "Implement controlled database migration Jobs",
+            "Validate service discovery and application connectivity"
+          ],
+          "acceptance_criteria": [
+            "Application workloads healthy",
+            "Application and database connectivity verified",
+            "Database persistence and migration execution verified",
+            "Sensitive configuration excluded from version control"
+          ],
+          "requirement_id": "PLT-002"
+        },
+        {
+          "id": "kubernetes-reliability",
+          "name": "Kubernetes Reliability and Scalability",
+          "roadmap_phases": [
+            7,
+            10
+          ],
+          "status": "planned",
+          "activities": [
+            "Configure startup, readiness and liveness probes",
+            "Configure resource requests and limits",
+            "Implement Horizontal Pod Autoscaling",
+            "Evaluate scheduling and Pod disruption budgets",
+            "Validate rolling updates and deployment rollback",
+            "Test self-healing, workload failure and recovery",
+            "Perform controlled load and availability testing"
+          ],
+          "acceptance_criteria": [
+            "Unhealthy workloads detected",
+            "Scaling behaviour demonstrated",
+            "Failed workload recovery verified",
+            "Rolling update and rollback tested",
+            "Reliability findings recorded without production SLA claims"
+          ],
+          "requirement_id": "PLT-003"
+        },
+        {
+          "id": "kubernetes-security",
+          "name": "Kubernetes Security and Policy Controls",
+          "roadmap_phases": [
+            7,
+            10
+          ],
+          "status": "planned",
+          "activities": [
+            "Implement Kubernetes RBAC and least-privilege service accounts",
+            "Configure network policies and workload isolation",
+            "Apply non-root security contexts and Pod Security Standards",
+            "Protect application secrets and credentials",
+            "Integrate image scanning and admission controls",
+            "Evaluate policy-as-code and software supply chain controls"
+          ],
+          "acceptance_criteria": [
+            "Unauthorized access denied",
+            "Network isolation validated",
+            "Workload security configuration verified",
+            "Secret confidentiality verified",
+            "Security limitations and residual risks documented"
+          ],
+          "requirement_id": "PLT-004"
+        },
+        {
+          "id": "helm-packaging",
+          "name": "Helm Packaging and Release Management",
+          "roadmap_phases": [
+            7
+          ],
+          "status": "planned",
+          "activities": [
+            "Package Kubernetes resources as Helm charts",
+            "Implement templates and configurable values",
+            "Separate environment-specific configuration",
+            "Validate charts and rendered manifests",
+            "Test Helm installation, upgrade and rollback"
+          ],
+          "acceptance_criteria": [
+            "Chart validation passed",
+            "Repeatable application installation verified",
+            "Release upgrade and rollback verified"
+          ],
+          "requirement_id": "PLT-005"
+        },
+        {
+          "id": "argocd-gitops",
+          "name": "Argo CD and GitOps",
+          "roadmap_phases": [
+            7
+          ],
+          "status": "planned",
+          "activities": [
+            "Install and configure Argo CD",
+            "Define Git-managed application deployment configuration",
+            "Implement controlled synchronization and drift detection",
+            "Validate environment promotion and Git-based rollback",
+            "Integrate deployment validation with GitHub Actions",
+            "Preserve application, PostgreSQL and security quality gates"
+          ],
+          "acceptance_criteria": [
+            "Git-managed application deployment verified",
+            "Configuration drift detected",
+            "Git-based recovery and rollback demonstrated",
+            "CI/CD integration validated"
+          ],
+          "requirement_id": "PLT-006"
+        },
+        {
+          "id": "observability-monitoring",
+          "name": "Observability and Monitoring",
+          "roadmap_phases": [
+            8
+          ],
+          "status": "planned",
+          "activities": [
+            "Integrate Prometheus and Alertmanager",
+            "Create Grafana infrastructure and application dashboards",
+            "Implement centralized logging with Loki",
+            "Integrate OpenTelemetry instrumentation",
+            "Implement distributed tracing",
+            "Validate metrics, logs, traces and alert delivery"
+          ],
+          "acceptance_criteria": [
+            "Application and infrastructure metrics collected",
+            "Operational dashboards available",
+            "Centralized logs and trace correlation verified",
+            "Controlled alerts successfully triggered"
+          ],
+          "requirement_id": "PLT-007"
+        },
+        {
+          "id": "site-reliability-engineering",
+          "name": "Site Reliability Engineering",
+          "roadmap_phases": [
+            10,
+            13
+          ],
+          "status": "planned",
+          "activities": [
+            "Define meaningful Service Level Indicators and Objectives",
+            "Track error budgets and measured availability",
+            "Implement incident detection and operational runbooks",
+            "Conduct controlled failure and recovery exercises",
+            "Practice blameless root cause analysis",
+            "Measure recovery time and evaluate reliability improvements"
+          ],
+          "acceptance_criteria": [
+            "SLIs and development SLO targets documented",
+            "Failure response and recovery verified",
+            "Incident runbooks tested",
+            "Reliability measurements supported by evidence"
+          ],
+          "requirement_id": "PLT-008"
+        },
+        {
+          "id": "advanced-platform-engineering",
+          "name": "Advanced Platform Engineering",
+          "roadmap_phases": [
+            7,
+            9,
+            10,
+            13
+          ],
+          "status": "planned",
+          "activities": [
+            "Design purposeful Custom Resource Definitions",
+            "Implement a scoped Kubernetes controller or operator",
+            "Evaluate multi-cluster and hybrid deployment architecture",
+            "Evaluate Kafka and event-driven integration where justified",
+            "Study Raft consensus and distributed system failure behaviour",
+            "Evaluate controlled AI-assisted incident analysis and remediation",
+            "Evaluate offline deployment and compliance-oriented controls"
+          ],
+          "acceptance_criteria": [
+            "Custom resource and reconciliation behaviour demonstrated",
+            "Distributed systems design decisions documented",
+            "Relevant advanced integrations validated",
+            "Cost, security and operational limitations recorded",
+            "Production or compliance claims supported by separate evidence"
+          ],
+          "requirement_id": "PLT-009"
+        }
+      ],
+      "planning_basis": "Original CloudOps ServiceDesk roadmap and reviewed Kubernetes, DevOps, platform engineering and SRE employer requirements.",
+      "controls": [
+        "Preserve the original fourteen roadmap phases",
+        "Validate implementation before recording completion",
+        "Capture meaningful technical evidence",
+        "Provide first-person technical explanations",
+        "Preserve credentials and protect sensitive evidence",
+        "Require approval before introducing paid infrastructure",
+        "Synchronise documentation and review commits",
+        "Distinguish local laboratory validation from production experience"
+      ]
+    }
   },
   "checkpoint": {
     "engineering_phase": 7,
     "documentation_phase": 11,
-    "current_milestone": "database-consistency-remediation",
+    "current_milestone": "container-orchestration",
     "last_reviewed": "2026-12-25",
     "latest_delivery": {
       "source_commit": "0fbc191",
@@ -234,8 +469,15 @@
       "phases": [
         7
       ],
-      "status": "planned",
-      "summary": "Container orchestration, deployment automation and GitOps integration."
+      "status": "in_progress",
+      "summary": "Registered a structured Kubernetes, Helm and GitOps engineering execution plan. Local environment readiness assessment is the first activity. Kubernetes installation and application deployment remain pending.",
+      "outstanding": [
+        "Kubernetes environment and cluster validation",
+        "CloudOps ServiceDesk Kubernetes deployment",
+        "Workload reliability and security validation",
+        "Helm packaging and release validation",
+        "Argo CD, GitOps and CI/CD integration"
+      ]
     },
     {
       "id": "aws-finops",

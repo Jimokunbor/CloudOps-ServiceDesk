@@ -1362,7 +1362,7 @@ The next available evidence number is 183.
 
 - **Amazon Elastic Container Registry:** Accepted with residual risk (development scope).
 - **Enterprise Documentation Reconstruction:** In progress.
-- **Kubernetes, Helm and Argo CD:** Planned.
+- **Kubernetes, Helm and Argo CD:** In progress.
 - **AWS Cost Management and FinOps:** Validated.
 - **Automated Documentation Synchronisation:** Validated.
 - **Application Security Remediation:** Validated.
@@ -1373,6 +1373,11 @@ The next available evidence number is 183.
 - Continued vulnerability monitoring and remediation.
 - Production security acceptance.
 - Ongoing confidentiality review of remaining historical evidence.
+- Kubernetes environment and cluster validation.
+- CloudOps ServiceDesk Kubernetes deployment.
+- Workload reliability and security validation.
+- Helm packaging and release validation.
+- Argo CD, GitOps and CI/CD integration.
 - Ongoing cloud cost review.
 - Production cost forecasting and validation.
 
