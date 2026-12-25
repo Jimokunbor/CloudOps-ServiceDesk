@@ -39,6 +39,16 @@ This script automatically prepares every new EC2 instance with the required web 
 
 ---
 
+### PostgreSQL Migration Validation
+
+I implemented `database/validate_migrations.py` to validate the complete PostgreSQL migration lifecycle using isolated synthetic test data.
+
+The script tests migration history, unsupported status rejection, transaction rollback, record preservation, schema consistency and complete database reconstruction. It requires a dedicated local database whose name begins with `cloudops_migration_validation_`. It rejects the original application database as a validation target and rolls back temporary test operations.
+
+The PostgreSQL Migration Validation job in `.github/workflows/ci.yml` provides the disposable PostgreSQL 17 service database and executes this script before eligible container delivery. Local validation has passed; remote execution remains pending.
+
+---
+
 ## Planned Scripts
 
 ### deploy_application.sh
@@ -164,6 +174,7 @@ This section is generated from the project metadata and repository source invent
 | scripts/backup_database.sh |
 | scripts/cleanup.sh |
 | scripts/configure_ssm.sh |
+| scripts/database/validate_migrations.py |
 | scripts/deploy_application.sh |
 | scripts/documentation/delivery_scope.py |
 | scripts/documentation/generators.py |

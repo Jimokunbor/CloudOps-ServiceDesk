@@ -100,7 +100,7 @@ users.id (primary key)
 
 Each ticket has exactly one creator and may have one assigned user. A user can create multiple tickets and can be assigned multiple tickets.
 
-The foreign key constraints are `fk_tickets_created_by_users` and `fk_tickets_assigned_to_users`. SQLAlchemy maps the creator and assignee relationships separately.
+The original migration defines `fk_tickets_created_by_users` and `fk_tickets_assigned_to_users`. The existing local database uses the historical creator constraint name `tickets_created_by_fkey`. I verified that both foreign keys reference `users.id` correctly. No additional migration was required for this naming difference. SQLAlchemy maps the creator and assignee relationships separately.
 
 The database foreign key verifies that the assigned user exists. Technician eligibility is checked by the application assignment service, not by the foreign key. Creator identity and assignment responsibility are separate concepts.
 
@@ -114,7 +114,7 @@ The PostgreSQL `userrole` enumeration contains `USER`, `TECHNICIAN`, `MANAGER` a
 
 ### Ticket Statuses
 
-The PostgreSQL `ticketstatus` enumeration contains `NEW`, `OPEN`, `ASSIGNED`, `PENDING`, `IN_PROGRESS`, `RESOLVED` and `CLOSED`.
+The reconciled PostgreSQL `ticketstatus` enumeration contains `NEW`, `ASSIGNED`, `IN_PROGRESS`, `RESOLVED` and `CLOSED`, matching the SQLAlchemy application model.
 
 The current application workflow supports New, Assigned, In Progress, Resolved and Closed. The dedicated status update operation enforces the following progression:
 
@@ -122,7 +122,7 @@ The current application workflow supports New, Assigned, In Progress, Resolved a
 New -> Assigned -> In Progress -> Resolved -> Closed
 ```
 
-The database enumeration also permits OPEN and PENDING, which are not part of the current application workflow. This mismatch requires a future schema and application consistency review. Existing data should be inspected before introducing a corrective migration.
+Earlier migrations permitted OPEN and PENDING, which were not supported by the current application workflow. I introduced a controlled migration to remove these historical enumeration values. The migration rejects unsupported existing statuses rather than silently modifying records. I validated both rejection paths and transactional rollback using isolated PostgreSQL databases.
 
 An enumeration restricts accepted values but does not enforce transitions between them. Transition rules and authorization remain application responsibilities.
 
@@ -134,10 +134,11 @@ An enumeration restricts accepted values but does not enforce transitions betwee
 | `5ddd92d36775` | `52ad5a1d265c` | Convert ticket status from VARCHAR to PostgreSQL enum |
 | `a425be7097c5` | `5ddd92d36775` | Add nullable assignee UUID and foreign key |
 | `ddd8a716b418` | `a425be7097c5` | Convert user role from VARCHAR to PostgreSQL enum |
+| `202612250001` | `ddd8a716b418` | Reconcile PostgreSQL ticket status with the application model |
 
-The reviewed source defines a single linear migration chain with `ddd8a716b418` as its final revision.
+The migration history remains a single linear chain of five revisions, with `202612250001` as its current head. I retained the earlier revision identifiers and upgrade operations. During complete rollback validation, I corrected the historical user-role downgrade to use `lower(role::text)` because PostgreSQL does not accept `lower()` directly on the userrole enumeration.
 
-The migration environment retrieves the database URL from the application engine. Online execution creates a migration engine using `NullPool`, runs migrations within the Alembic transaction context and disposes of the engine afterwards. Offline mode configures SQL generation using the same URL and model metadata. Offline compatibility of every individual migration has not been validated in this audit.
+The migration environment retrieves the database URL from the application engine and also supports an explicitly supplied SQLAlchemy connection. This allows isolated migration testing and caller-managed transactions without changing the original database configuration. Normal online execution retains the `NullPool` migration engine. Offline SQL configuration is preserved, but the latest ticket status reconciliation migration requires an online PostgreSQL connection for its data integrity checks.
 
 Useful migration commands include:
 
@@ -150,7 +151,7 @@ alembic check
 
 The commands are reference material, not instructions to execute against a live database during documentation maintenance. Applying migrations with `alembic upgrade head` requires a confirmed target database and appropriate backup precautions.
 
-Previous project validation included a fresh Docker database migration and an Alembic schema check. This audit reviewed the migration source without rerunning those operations. The current revision of any running database has not been independently checked.
+Previous validation included a fresh Docker database migration and Alembic schema checks. I subsequently validated the complete migration chain against an empty PostgreSQL database, tested downgrade and reconstruction, and rehearsed the new migration against a restored backup. The original local database was then migrated transactionally to revision `202612250001` with zero detected differences against the SQLAlchemy models. Both existing user records and the existing ticket record were preserved.
 
 ## 10. Local Docker Database Integration
 
@@ -208,13 +209,15 @@ The retained Terraform configuration provides a basis for future deployment. Thi
 
 Implemented controls include UUID primary keys, required columns, a unique email index, foreign key constraints, database enumerations and application-level password hashing. RDS configuration additionally enables storage encryption and disables public database accessibility.
 
-Authentication, authorization, account activation enforcement and workflow validation are application concerns rather than guarantees provided by the relational schema. Application authentication logging and access-control remediation have passed local validation. Database schema consistency and production acceptance remain separate activities.
+Authentication, authorization, account activation enforcement and workflow validation are application concerns rather than guarantees provided by the relational schema. Application authentication logging and access-control remediation have passed development acceptance. Database schema reconciliation and migration integrity have now passed local PostgreSQL validation. Production database and security acceptance remain separate activities.
 
 Sensitive connection values, database passwords and Terraform state must not be published. SQL echoing and application logging should be reviewed to prevent sensitive data exposure.
 
 ## 13. Backup, Recovery and Production Readiness
 
-Local persistent storage and RDS automated backup configuration provide different forms of data protection. Neither establishes a verified disaster recovery process on its own.
+Local persistent storage and RDS automated backup configuration provide different forms of data protection. Neither establishes a production disaster recovery process on its own.
+
+Before database remediation, I created a local PostgreSQL backup archive, recorded its SHA256 checksum and verified restoration into an isolated database. I confirmed the restored migration revision and record integrity before applying the corrective migration. The backup is retained outside the repository and must be protected because it contains application data and password hashes.
 
 Before production deployment, I plan to establish backup schedules, retention policies, restore testing, recovery time and recovery point objectives, credential rotation and database monitoring. Production RDS settings should be reviewed for deletion protection, final snapshots, maintenance windows and Multi-AZ availability.
 
@@ -224,9 +227,9 @@ Database performance work should be based on measured query patterns. Potential 
 
 The database model and migration foundation are implemented. The local PostgreSQL integration and historical RDS infrastructure validation form part of the project development evidence.
 
-The current GitHub Actions delivery workflow validates the Python application and delivers the container image to GHCR and Amazon ECR. Registry delivery does not deploy the application database. The CI test configuration uses SQLite in memory; successful CI execution does not establish PostgreSQL migration or RDS integration coverage.
+The GitHub Actions workflow includes Python application validation, container delivery scope detection and a dedicated PostgreSQL Migration Validation job. The application tests continue to use isolated SQLite. The PostgreSQL job uses a temporary PostgreSQL 17 service container to execute the automated migration lifecycle validation script. Successful PostgreSQL validation is required before eligible container delivery to GHCR and Amazon ECR. Registry delivery does not deploy or migrate the application database. Remote validation of the new quality gate remains pending.
 
-Future validation should include PostgreSQL integration tests, migration upgrade and downgrade tests, transaction failure handling, concurrent operations and tested backup restoration.
+Local validation now covers migration upgrade and downgrade, unsupported status rejection, transaction rollback, record preservation, complete reconstruction and tested backup restoration. All 299 application and 47 documentation regression tests passed. Broader PostgreSQL application integration testing, concurrent workload validation, automated backup scheduling and production acceptance remain future activities.
 
 ## 15. Enterprise Database Roadmap
 
@@ -268,6 +271,7 @@ Database models are source declarations. Live schema consistency requires separa
 
 | Migration file |
 | --- |
+| alembic/versions/202612250001_reconcile_ticket_status_enum.py |
 | alembic/versions/52ad5a1d265c_create_users_table.py |
 | alembic/versions/5ddd92d36775_add_ticket_status_enum.py |
 | alembic/versions/a425be7097c5_add_assigned_to_to_tickets.py |
@@ -282,7 +286,8 @@ Database models are source declarations. Live schema consistency requires separa
 | 1.0 | Initial database design documentation created. |
 | 1.1 | Added current entity relationships, data integrity controls, Artificial Intelligence integration, future Amazon RDS architecture and expanded enterprise database roadmap. |
 | 1.2 | Reconstructed database documentation using reviewed models, connection configuration, migration history, Docker Compose and Terraform RDS configuration. Distinguished implemented features, historical validation and outstanding production improvements. |
+| 1.3 | Documented PostgreSQL schema reconciliation, migration revision 202612250001, backup recovery, rollback validation and the automated migration quality gate. |
 
 ## 18. Document Status
 
-Actively maintained. Final repository-wide Markdown validation and database consistency remediation remain outstanding.
+Actively maintained. Database consistency remediation has passed local validation. Remote PostgreSQL CI/CD acceptance and production readiness remain outstanding.

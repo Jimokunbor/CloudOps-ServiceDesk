@@ -659,7 +659,7 @@ The testing image uses an isolated SQLite in-memory database and runtime-supplie
 
 The automated tests have previously passed through local, containerized and GitHub Actions validation.
 
-Testing against SQLite does not replace PostgreSQL integration testing, migration validation or production acceptance testing.
+Testing against SQLite does not replace PostgreSQL integration testing or production acceptance testing. The project now includes a separate automated PostgreSQL migration validation script at `scripts/database/validate_migrations.py`. It requires a dedicated local validation database and must never be directed at `cloudops_db`. GitHub Actions is configured to run this script using an isolated PostgreSQL 17 service container. Remote validation of this new job remains pending.
 
 ### 9.6 Container Security Validation
 
@@ -936,8 +936,8 @@ Publishing an application image to a container registry does not constitute prod
 
 The following activities remain planned or require further implementation and validation.
 
-- Application security and authorization remediation.
-- Database schema consistency and recovery validation.
+- Production security acceptance following validated application security remediation.
+- Remote PostgreSQL migration CI/CD acceptance following successful local schema consistency and recovery validation.
 - Final Amazon ECR vulnerability assessment.
 - Documentation reconstruction and acceptance.
 - Automated Documentation Synchronisation.
@@ -1171,6 +1171,7 @@ Historical revision descriptions are retained as records of earlier development 
 | 1.5 | Added Terraform installation, AWS CLI configuration, Infrastructure as Code (IaC) workflow, Terraform validation and AWS authentication setup. |
 | 1.6 | Updated enterprise infrastructure progress to include completed AWS networking, security groups, EC2 deployment, Apache web server provisioning and infrastructure verification. |
 | 1.7 | Reconciled the Getting Started guide with the current application dependencies, environment configuration, Docker architecture, database migration procedures, automated testing, container security, previously validated AWS infrastructure, Ansible, GitHub Actions, GHCR, OIDC and Amazon ECR. Corrected documentation references and distinguished implemented functionality from outstanding development and acceptance activities. |
+| 1.8 | Updated PostgreSQL migration testing guidance and database remediation acceptance status. |
 
 ---
 

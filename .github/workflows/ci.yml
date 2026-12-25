@@ -138,6 +138,77 @@ jobs:
       - name: Run automated application tests
         run: python -m pytest tests/ -v
 
+  # Validate the PostgreSQL database migration lifecycle.
+  postgresql-validation:
+    name: PostgreSQL Migration Validation
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 10
+
+    # Start an isolated PostgreSQL service for synthetic testing.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: cloudops_ci
+          POSTGRES_PASSWORD: cloudops_ci_test_only
+          POSTGRES_DB: cloudops_migration_validation_ci
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U cloudops_ci -d cloudops_migration_validation_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Credentials in this job are disposable test credentials.
+    env:
+      APP_NAME: "CloudOps ServiceDesk"
+      APP_VERSION: "1.0.0"
+      APP_DESCRIPTION: "CloudOps ServiceDesk PostgreSQL Validation"
+      APP_HOST: "127.0.0.1"
+      APP_PORT: "8000"
+      ENVIRONMENT: "testing"
+      DEBUG: "False"
+      DATABASE_URL: "postgresql+psycopg://cloudops_ci:cloudops_ci_test_only@127.0.0.1:5432/cloudops_migration_validation_ci"
+      ALGORITHM: "HS256"
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.11"
+
+      - name: Generate temporary authentication secret
+        shell: bash
+        run: |
+          SECRET_KEY=$(python -c "import secrets; print(secrets.token_hex(32))")
+          echo "::add-mask::$SECRET_KEY"
+          echo "SECRET_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
+
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      - name: Install development dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Validate installed dependencies
+        run: python -m pip check
+
+      - name: Validate migration source code
+        run: python -m compileall -q alembic scripts/database
+
+      - name: Validate PostgreSQL migration lifecycle
+        run: python -m scripts.database.validate_migrations --database cloudops_migration_validation_ci
+
   # ============================================================
   # Continuous Delivery (CD)
   # ============================================================
@@ -147,8 +218,8 @@ jobs:
   docker-delivery:
     name: Docker Image Build and Delivery
 
-    # Require application validation and change-scope detection.
-    needs: [python-validation, delivery-scope]
+    # Require successful application and database validation.
+    needs: [python-validation, postgresql-validation, delivery-scope]
 
     # Restrict image publishing to main branch pushes
     # and authorized manual workflow executions.

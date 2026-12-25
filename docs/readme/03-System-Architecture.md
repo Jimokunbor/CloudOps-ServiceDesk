@@ -392,7 +392,7 @@ This section is generated from the project metadata and repository source invent
 | --- | --- |
 | API route declarations | 18 |
 | Python classes | 38 |
-| Database migrations | 4 |
+| Database migrations | 5 |
 | Docker Compose services | 5 |
 | Terraform resources | 60 |
 | GitHub Actions workflows | 2 |

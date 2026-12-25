@@ -113,7 +113,15 @@ The workflow at `.github/workflows/ci.yml` runs for pushes and pull requests tar
 
 Application validation uses Ubuntu 24.04 and Python 3.14.11. The workflow installs development requirements, checks dependency consistency, compiles application and test modules and runs Pytest.
 
-The validation environment uses an in-memory SQLite database configuration and a generated masked JWT secret. Repository checkout does not persist credentials. The workflow defaults to read-only repository content permissions.
+The Python application validation environment uses an in-memory SQLite database configuration and a generated masked JWT secret. Repository checkout does not persist credentials. The workflow defaults to read-only repository content permissions.
+
+### PostgreSQL Migration Validation
+
+I added an independent PostgreSQL Migration Validation job using a temporary PostgreSQL 17 service container. It executes `scripts/database/validate_migrations.py` against an isolated synthetic testing database.
+
+The validation covers the historical migration chain, unsupported status rejection, transaction rollback, record-preserving upgrade and downgrade, schema consistency and complete database reconstruction. The validation script rejects the original application database as a test target.
+
+Container delivery now requires successful Python application validation, PostgreSQL migration validation and an eligible delivery scope. Documentation-only changes continue to avoid unnecessary image publishing. Local workflow and migration validation have passed; GitHub-hosted execution of the new PostgreSQL quality gate remains pending.
 
 ## 11. Continuous Delivery
 
@@ -225,6 +233,7 @@ This section is generated from the project metadata and repository source invent
 | 1.0 | Initial DevOps documentation created. |
 | 1.1 | Added Docker, Docker Compose, Infrastructure as Code (Terraform), AWS infrastructure provisioning, cloud networking, EC2 deployment, documentation-driven development workflow and updated enterprise DevOps roadmap. |
 | 1.2 | Reconstructed the DevOps development history, including Ansible, automated testing, container hardening, dual-registry delivery, AWS federated identity, FinOps and the proposed documentation automation milestone. |
+| 1.3 | Added the PostgreSQL migration validation job, isolated service container and mandatory container delivery quality gate. |
 
 ## 18. Document Status
 

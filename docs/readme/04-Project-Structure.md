@@ -432,7 +432,7 @@ This section is generated from the project metadata and repository source invent
 | --- | --- |
 | .github | 2 |
 | Repository root | 8 |
-| alembic | 7 |
+| alembic | 8 |
 | ansible | 13 |
 | app | 46 |
 | database | 1 |
@@ -442,8 +442,8 @@ This section is generated from the project metadata and repository source invent
 | kubernetes | 1 |
 | monitoring | 1 |
 | nginx | 1 |
-| screenshots | 181 |
-| scripts | 24 |
+| screenshots | 182 |
+| scripts | 25 |
 | terraform | 29 |
 | tests | 11 |
 

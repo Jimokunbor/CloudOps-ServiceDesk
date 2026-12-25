@@ -49,8 +49,26 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def execute_migrations(connection) -> None:
+    '''Execute migrations through the supplied database connection.'''
+
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+    )
+
+    with context.begin_transaction():
+        context.run_migrations()
+
+
 def run_migrations_online() -> None:
-    """Execute migrations using the configured database connection."""
+    '''Execute migrations using an explicit or configured connection.'''
+
+    supplied_connection = config.attributes.get("connection")
+
+    if supplied_connection is not None:
+        execute_migrations(supplied_connection)
+        return
 
     connectable = create_engine(
         database_url,
@@ -59,13 +77,7 @@ def run_migrations_online() -> None:
 
     try:
         with connectable.connect() as connection:
-            context.configure(
-                connection=connection,
-                target_metadata=target_metadata,
-            )
-
-            with context.begin_transaction():
-                context.run_migrations()
+            execute_migrations(connection)
 
     finally:
         connectable.dispose()

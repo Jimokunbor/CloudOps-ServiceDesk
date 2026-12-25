@@ -49,7 +49,7 @@ def downgrade() -> None:
         ALTER TABLE users
         ALTER COLUMN role
         TYPE VARCHAR(20)
-        USING lower(role)
+        USING lower(role::text)
         """
     )
 

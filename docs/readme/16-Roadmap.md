@@ -262,7 +262,7 @@ Planned, approved addition to the original roadmap:
 - Preservation of authored narratives, architecture explanations, screenshot evidence and revision history.
 - Human approval of milestone status and Git commits.
 
-Documentation synchronisation is being developed following the development-stage ECR assessment. Application and database remediation remain separately tracked requirements. No external AI service or additional AWS resource is required for this documentation workflow.
+Documentation synchronisation has passed local and remote acceptance following the development-stage ECR assessment. Application security remediation has been validated for development. Database consistency remediation and the PostgreSQL migration quality gate have passed local validation, with remote acceptance pending. No external AI service or additional AWS resource is required for these validation activities.
 
 ### Container Orchestration and GitOps
 
@@ -415,7 +415,7 @@ Status: In progress through repository and evidence development; final deliverab
 
 ## Next Immediate Milestone
 
-I am completing the documentation reconstruction and reconciling it with the verified implementation. The remaining acceptance work includes security and database consistency remediation, final ECR vulnerability assessment, evidence validation and an approved commit. Automated Documentation Synchronisation follows this acceptance work before the next major deployment milestone.
+I have completed documentation automation and development acceptance of the application security remediation. Database consistency remediation is locally validated, including backup recovery, migration lifecycle testing and the PostgreSQL CI/CD quality gate. The remaining development milestone activities are remote CI/CD acceptance and temporary validation database cleanup. Production security and database acceptance remain separate requirements before production deployment.
 
 Kubernetes, Helm, Argo CD and production deployment remain within Phase 7. Outstanding Phase 6 services and production readiness requirements remain on the roadmap and will be scheduled according to dependencies, security and cost.
 
@@ -454,7 +454,7 @@ This section is generated from the project metadata and repository source invent
 | Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
 | Application Security Remediation | 2, 10 | validated | Not specified |
-| Database Consistency Remediation | 3, 10 | planned | Not specified |
+| Database Consistency Remediation | 3, 10 | in progress | Remote PostgreSQL migration CI validation; Remote application and documentation CI validation; Container delivery and security gate validation; Temporary validation database cleanup after remote acceptance |
 | Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
 
@@ -464,7 +464,7 @@ This section is generated from the project metadata and repository source invent
 | --- | --- |
 | Engineering phase | 7 |
 | Documentation phase | 11 |
-| Current milestone | application-security-remediation |
+| Current milestone | database-consistency-remediation |
 | Last reviewed | 2026-12-25 |
 
 <!-- END GENERATED: documentation-sync -->
@@ -483,6 +483,7 @@ Historical revision descriptions are retained as records of earlier development 
 | 1.5 | Completed the Infrastructure as Code (Terraform) foundation, including AWS CLI configuration, IAM authentication, Terraform initialization, validation, formatting and planning. Updated the roadmap to begin AWS Infrastructure Provisioning. |
 | 1.6 | Updated AWS Infrastructure Provisioning to include completed VPC networking, NAT Gateway, route tables, Security Groups, IAM Roles, EC2 deployment, Apache web server provisioning and infrastructure verification. Updated the roadmap to position the Application Load Balancer as the next implementation milestone. |
 | 1.7 | Restored the original fourteen-phase enterprise roadmap, reconciled implementation status through Ansible, CI/CD, GHCR, OIDC and ECR, and added approved documentation synchronisation and outstanding acceptance activities. |
+| 1.8 | Reconciled development progress with locally validated database remediation while preserving the original roadmap phases. |
 
 ## Document Status
 

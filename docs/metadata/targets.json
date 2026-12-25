@@ -178,7 +178,8 @@
             "container-orchestration",
             "aws-finops",
             "documentation-synchronisation",
-            "application-security-remediation"
+            "application-security-remediation",
+            "database-consistency-remediation"
           ]
         },
         "revision_history": {
@@ -199,6 +200,10 @@
             {
               "version": "2.20",
               "description": "Added Figure 181 documenting application security remediation, centralized authorization, secure authentication and registration, AI and ticket API protection, and successful local execution of 299 application tests and 47 documentation regression tests."
+            },
+            {
+              "version": "2.21",
+              "description": "Added Figure 182 documenting PostgreSQL database consistency remediation, backup and recovery validation, complete Alembic migration lifecycle testing, record preservation, automated PostgreSQL migration validation and successful execution of 299 application tests and 47 documentation regression tests."
             }
           ]
         }
