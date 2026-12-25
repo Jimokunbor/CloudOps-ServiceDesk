@@ -24,7 +24,7 @@ Status: Implemented.
 
 ## 4. Authentication and Authorization
 
-The identity foundation uses JWT authentication, OAuth2 password-form login, bcrypt password hashing and current-user dependencies. The role model defines user, technician, manager and administrator roles. Protected routes and selected role checks are implemented; comprehensive authorization enforcement and security remediation remain outstanding.
+The identity foundation uses JWT authentication, OAuth2 password-form login, bcrypt password hashing and current-user dependencies. The role model defines user, technician, manager and administrator roles. I implemented centralized RBAC, active-account enforcement, resource-level ticket permissions and protected AI endpoints. These controls have passed local regression validation.
 
 | Technology | Configured version |
 | --- | --- |
@@ -126,7 +126,7 @@ Status: Implemented and previously validated.
 
 Pytest 9.2.0 is defined in the development requirements. The dedicated testing Dockerfile uses the same Python base image as the application, installs development dependencies, checks dependency consistency and executes regression tests. The testing configuration uses SQLite in memory and receives authentication settings at runtime.
 
-The existing regression suite contains nine authentication-token tests and three health tests. Previous validation also included application and container integration checks. Comprehensive database, API authorization, performance and failure-recovery tests remain outstanding.
+The current regression suite contains 299 successful application tests and 47 documentation automation tests. API authorization and isolated database integration have been locally validated. Database consistency, performance testing, failure recovery and production acceptance remain separate activities.
 
 Status: Implemented and previously validated.
 
@@ -144,7 +144,7 @@ Status: CI and registry delivery implemented and validated; production security 
 
 Security controls include password hashing, signed JWTs, selected role checks, environment-based configuration, non-root application containers, restricted image build context, Trivy vulnerability scanning and AWS identity federation. AWS infrastructure also demonstrates security groups, private database placement, encrypted storage, HTTPS and IMDSv2 on the standalone EC2 configuration.
 
-Trivy reports high and critical vulnerabilities and blocks delivery when fixable vulnerabilities of those severities are detected. This policy does not guarantee that the image contains no vulnerabilities. Application authorization, credential handling and infrastructure security remediation must be completed before production readiness is claimed.
+Trivy reports high and critical vulnerabilities and blocks delivery when fixable vulnerabilities of those severities are detected. This policy does not guarantee that the image contains no vulnerabilities. Application authorization and credential-handling improvements have passed local regression validation. Infrastructure security review, remote delivery validation and production readiness remain outstanding.
 
 Status: Security controls implemented; remediation and final acceptance pending.
 
@@ -244,7 +244,12 @@ This section is generated from the project metadata and repository source invent
 | uvicorn | 0.51.0 | requirements.txt |
 | redis | 6.4.0 | requirements.txt |
 | celery | 5.5.3 | requirements.txt |
+| email-validator | 2.4.0 | requirements.txt |
+| dnspython | 2.9.2 | requirements.txt |
 | pytest | 9.2.0 | requirements-dev.txt |
+| httpx2 | 2.18.2 | requirements-dev.txt |
+| httpcore2 | 2.18.2 | requirements-dev.txt |
+| truststore | 0.10.5 | requirements-dev.txt |
 
 <!-- END GENERATED: documentation-sync -->
 

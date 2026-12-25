@@ -22,6 +22,9 @@ The current milestone demonstrates the application architecture and request-resp
 | Provider abstraction | Implemented |
 | Configuration and prompt management | Initial implementation |
 | AI API endpoints | Implemented |
+| JWT and role authorization | Locally validated |
+| JSON request validation | Locally validated |
+| HTTP security tests | 54 passed |
 | Response schemas | Implemented |
 | Exception classes | Defined |
 | Live provider integration | Planned |
@@ -52,6 +55,10 @@ Each module has a separate responsibility. Configuration defines the provider se
 Client / Swagger UI
         |
 FastAPI AI endpoint
+        |
+JWT and active-account validation
+        |
+Role authorization and JSON validation
         |
 Prompt construction
         |
@@ -113,11 +120,23 @@ The AI router uses the `/ai` prefix.
 | POST | `/ai/summarize` | Ticket summarization |
 | POST | `/ai/priority` | Priority recommendation |
 
-Each endpoint accepts `title` and `description` as required query parameters and invokes the AI service with the corresponding prompt. The endpoints currently demonstrate request handling rather than verified model-generated analysis.
+Each endpoint accepts a validated JSON request body containing `title` and `description`. JWT authentication and active-account authorization restrict AI access to technicians, managers and administrators. Provider implementations remain placeholders.
 
 ## 10. Request and Response Models
 
-`AIRequest` defines a string prompt. It is available as a schema foundation but is not the request body used by the current three endpoints.
+`AITicketRequest` defines the reusable JSON request body:
+
+    {
+      "title": "Printer unavailable",
+      "description": "The printer is not responding."
+    }
+
+Titles are limited to 200 characters and descriptions to 10,000
+characters. Empty values and unexpected fields are rejected.
+Surrounding whitespace is normalized.
+
+The original `AIRequest` model remains a foundation for future
+provider integration.
 
 `AIResponse` defines the following fields:
 
@@ -144,29 +163,34 @@ The existing ticket service remains responsible for ticket operations. Future AI
 
 ## 13. Security and Data Governance
 
-Before enabling live providers, I will complete the AI access-control and data-governance review. This includes:
+I implemented JWT authentication, active-account enforcement,
+centralized role authorization and validated JSON request bodies.
 
-- Authentication and authorization for AI operations.
-- Secure provider credentials and environment configuration.
-- Data minimization and protection of sensitive ticket information.
-- Request limits, timeout enforcement and controlled error handling.
-- Prompt injection safeguards and validation of generated outputs.
-- Human approval for consequential ticket decisions.
-- Review of provider retention policies and applicable GDPR obligations.
-
-Provider credentials and sensitive ticket data must not be included in repository documentation, screenshots or application logs.
+Before live provider integration, I will address secure provider
+credentials, data minimization, timeout enforcement, usage limits,
+prompt injection safeguards, output validation and provider
+data retention requirements.
 
 ## 14. Verification and Automated Testing
 
-Earlier development evidence records AI module import verification, runtime initialization, Swagger endpoint registration, endpoint execution and JSON response validation. These checks establish the initial service workflow rather than model accuracy.
+Earlier evidence established AI service initialization, Swagger
+integration and placeholder response handling.
 
-The existing automated regression suite covers authentication and health functionality. Dedicated AI tests remain a future milestone, including provider selection, prompt construction, response validation, failure handling, access control and mocked provider integration. Live provider evaluation will be performed separately using non-sensitive test data.
+I subsequently validated 54 dedicated HTTP security regression tests
+covering authentication, role permissions, inactive accounts, invalid
+requests, JSON request contracts and whitespace normalization.
+
+Mocked providers were used. Tests confirm that denied or invalid
+requests do not execute the provider.
+
+No paid AI service was invoked. Live model inference and accuracy
+evaluation remain planned.
 
 ## 15. Delivery and FinOps
 
 The AI module forms part of the application source included in the container build and delivery workflow. The project has progressed through container hardening, GitHub Actions, GitHub Container Registry and Amazon ECR delivery using AWS OIDC authentication.
 
-Registry delivery does not establish a deployed AI service or a live provider connection. Final ECR acceptance and production application deployment remain separate milestones.
+Registry delivery does not establish a deployed AI service or live provider connection. Development-stage ECR delivery has been accepted with residual risk. Production acceptance remains outstanding.
 
 No external AI service is required for the current placeholder workflow. Future provider selection will consider model quality, latency, token consumption, operating costs and data governance. Usage limits and cost monitoring will be established before enabling paid inference.
 
@@ -233,7 +257,8 @@ AI interface declarations do not establish live external provider inference.
 | 1.0 | Initial AI Integration documentation created. |
 | 1.1 | Added AI Service Layer, provider abstraction, prompt management, ticket classification, ticket summarization, priority recommendation, Swagger integration, runtime verification and enterprise AI architecture. |
 | 1.2 | Reconstructed AI architecture, configuration, provider status, API contracts, validation boundaries, security requirements and enterprise roadmap through the current container delivery milestone. |
+| 1.3 | Added authenticated AI endpoint authorization, JSON request validation and 54 successful HTTP security tests. |
 
 ## 20. Document Status
 
-Actively Maintained
+Actively maintained. AI endpoint security has passed local validation. Live provider integration remains planned.

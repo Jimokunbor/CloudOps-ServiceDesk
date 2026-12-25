@@ -243,7 +243,7 @@ This section is generated from the project metadata and repository source invent
 | Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
 | Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
-| Application Security Remediation | 2, 10 | planned | Not specified |
+| Application Security Remediation | 2, 10 | in progress | Remote application and documentation CI validation; Container delivery and security gate validation; Production security acceptance remains a separate activity |
 | Database Consistency Remediation | 3, 10 | planned | Not specified |
 | Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |

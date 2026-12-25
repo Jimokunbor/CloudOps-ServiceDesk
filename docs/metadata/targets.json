@@ -177,7 +177,8 @@
             "documentation-reconstruction",
             "container-orchestration",
             "aws-finops",
-            "documentation-synchronisation"
+            "documentation-synchronisation",
+            "application-security-remediation"
           ]
         },
         "revision_history": {
@@ -194,6 +195,10 @@
             {
               "version": "2.19",
               "description": "Added Figure 180 documenting successful remote GitHub Actions documentation CI execution, regression testing and documentation consistency validation."
+            },
+            {
+              "version": "2.20",
+              "description": "Added Figure 181 documenting application security remediation, centralized authorization, secure authentication and registration, AI and ticket API protection, and successful local execution of 299 application tests and 47 documentation regression tests."
             }
           ]
         }

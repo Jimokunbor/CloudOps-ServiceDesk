@@ -208,7 +208,7 @@ The retained Terraform configuration provides a basis for future deployment. Thi
 
 Implemented controls include UUID primary keys, required columns, a unique email index, foreign key constraints, database enumerations and application-level password hashing. RDS configuration additionally enables storage encryption and disables public database accessibility.
 
-Authentication, authorization, account activation enforcement and workflow validation are application concerns rather than guarantees provided by the relational schema. The outstanding authentication logging and access-control remediation identified during the documentation audit must be addressed before production use.
+Authentication, authorization, account activation enforcement and workflow validation are application concerns rather than guarantees provided by the relational schema. Application authentication logging and access-control remediation have passed local validation. Database schema consistency and production acceptance remain separate activities.
 
 Sensitive connection values, database passwords and Terraform state must not be published. SQL echoing and application logging should be reviewed to prevent sensitive data exposure.
 

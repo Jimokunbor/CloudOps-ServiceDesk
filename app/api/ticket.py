@@ -2,7 +2,6 @@ from uuid import UUID
 
 from fastapi import APIRouter
 from fastapi import Depends
-from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_db as get_db
@@ -12,6 +11,7 @@ from app.schemas.ticket import (
     TicketAssign,
     TicketCreate,
     TicketDashboard,
+    TicketDeletionResponse,
     TicketResponse,
     TicketStatusUpdate,
     TicketUpdate,
@@ -23,7 +23,7 @@ from app.services.ticket_service import (
     get_all_tickets,
     get_dashboard_summary,
     get_my_tickets,
-    get_ticket_by_id,
+    get_visible_ticket_by_id,
     update_ticket,
     update_ticket_status,
 )
@@ -35,7 +35,7 @@ router = APIRouter(
 )
 
 
-@router.post("/")
+@router.post("/", response_model=TicketResponse)
 def create_new_ticket(
     ticket: TicketCreate,
     db: Session = Depends(get_db),
@@ -44,18 +44,22 @@ def create_new_ticket(
     return create_ticket(
         db=db,
         ticket=ticket,
-        created_by=current_user.id,
+        current_user=current_user,
     )
 
 
-@router.get("/")
+@router.get("/", response_model=list[TicketResponse])
 def read_all_tickets(
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    return get_all_tickets(db)
+    return get_all_tickets(
+        db=db,
+        current_user=current_user,
+    )
 
 
-@router.get("/my")
+@router.get("/my", response_model=list[TicketResponse])
 def read_my_tickets(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -80,44 +84,32 @@ def read_dashboard_summary(
     )
 
 
-@router.get("/{ticket_id}")
+@router.get("/{ticket_id}", response_model=TicketResponse)
 def read_ticket(
     ticket_id: UUID,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    ticket = get_ticket_by_id(
-        db,
-        ticket_id,
+    return get_visible_ticket_by_id(
+        db=db,
+        ticket_id=ticket_id,
+        current_user=current_user,
     )
 
-    if not ticket:
-        raise HTTPException(
-            status_code=404,
-            detail="Ticket not found",
-        )
 
-    return ticket
-
-
-@router.put("/{ticket_id}")
+@router.put("/{ticket_id}", response_model=TicketResponse)
 def edit_ticket(
     ticket_id: UUID,
     ticket: TicketUpdate,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    updated_ticket = update_ticket(
-        db,
-        ticket_id,
-        ticket,
+    return update_ticket(
+        db=db,
+        ticket_id=ticket_id,
+        ticket_data=ticket,
+        current_user=current_user,
     )
-
-    if not updated_ticket:
-        raise HTTPException(
-            status_code=404,
-            detail="Ticket not found",
-        )
-
-    return updated_ticket
 
 
 @router.post(
@@ -128,11 +120,13 @@ def assign_ticket_to_technician(
     ticket_id: UUID,
     assignment: TicketAssign,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     return assign_ticket(
         db=db,
         ticket_id=ticket_id,
         assignment=assignment,
+        current_user=current_user,
     )
 
 
@@ -154,21 +148,17 @@ def change_ticket_status(
     )
 
 
-@router.delete("/{ticket_id}")
+@router.delete("/{ticket_id}", response_model=TicketDeletionResponse)
 def remove_ticket(
     ticket_id: UUID,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    ticket = delete_ticket(
-        db,
-        ticket_id,
+    delete_ticket(
+        db=db,
+        ticket_id=ticket_id,
+        current_user=current_user,
     )
-
-    if not ticket:
-        raise HTTPException(
-            status_code=404,
-            detail="Ticket not found",
-        )
 
     return {
         "message": "Ticket deleted successfully"

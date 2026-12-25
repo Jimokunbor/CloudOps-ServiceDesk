@@ -25,6 +25,7 @@ This document describes the current implementation, its automated validation and
 | `app/api/dependencies.py` | Token validation and current user lookup. |
 | `app/core/rbac.py` | Reusable role authorization dependency. |
 | `app/core/roles.py` | User role enumeration. |
+| `app/core/ticket_authorization.py` | Centralized ticket and AI authorization policy. |
 | `app/schemas/auth.py` | Authentication request and token schemas. |
 | `app/models/user.py` | Persistent user identity and account attributes. |
 | `app/config.py` | Authentication configuration accessed by security components. |
@@ -40,14 +41,15 @@ Login request
     -> Authentication service
     -> User lookup through SQLAlchemy
     -> Password hash verification
+    -> Active-account enforcement
     -> Signed JWT access token
     -> Client
 
 Protected request with bearer token
     -> OAuth2 bearer token extraction
     -> JWT signature and claim validation
-    -> Current user lookup
-    -> Role or resource checks where implemented
+    -> Current active user lookup
+    -> Centralized role and resource checks
     -> Endpoint operation and response
 ```
 
@@ -55,33 +57,50 @@ Token authentication is stateless with respect to server-side login sessions, bu
 
 ## 5. User registration
 
-`POST /auth/register` accepts a JSON request containing `full_name`, `email` and `password`, all defined as strings in `UserCreate`.
+POST /auth/register accepts a validated JSON request containing
+full_name, email and password.
 
-Example development request using fictional credentials:
+    {
+      "full_name": "Test User",
+      "email": "test@example.com",
+      "password": "<test-password>"
+    }
 
-```json
-{
-  "full_name": "Test User",
-  "email": "test@example.com",
-  "password": "example-password-not-for-real-use"
-}
-```
+I implemented these registration controls:
 
-The authentication service hashes the password, creates the user, commits the database transaction and refreshes the stored record. The user model generates a UUID and defaults to the `user` role and an active account.
+- Full name validation from 1 to 100 characters.
+- Email format validation and normalization.
+- Minimum password length of 15 characters.
+- Maximum bcrypt password length of 72 UTF-8 bytes.
+- Password masking through SecretStr.
+- Rejection of unexpected request fields.
+- Explicit assignment of the standard user role.
+- Duplicate email conflict handling and database transaction rollback.
 
-The endpoint returns HTTP 200 with the new user ID and email. It does not return the password hash or issue an access token.
+Registration returns HTTP 200 with the new user ID and email.
+Duplicate registration returns HTTP 409. Invalid request data
+returns a controlled HTTP 422 response.
 
-The database enforces a unique email address. The inspected registration service does not explicitly handle duplicate email conflicts. Email format validation and password strength requirements are not defined by the current request schema.
+The password hash is not returned.
 
 ## 6. Password security
 
-I implemented password hashing and verification using Passlib with bcrypt. Registration calls `hash_password`, while login calls `verify_password` against the stored hash.
+I use Passlib and bcrypt to hash passwords before storing them.
 
-The password hash is stored in the `password_hash` column of the users table. The current authentication responses do not expose this column.
+I removed credential debugging and implemented controlled
+authentication event logging without submitted passwords,
+password hashes or email debugging values.
 
-An outstanding security issue exists in the login service: debugging statements print supplied passwords and stored password hashes. Although the database stores hashes, the current logging behaviour prevents me from claiming that plaintext credentials are never retained elsewhere.
+Authentication request validation responses do not disclose
+submitted credential values.
 
-Removing sensitive debugging output is a priority before further credential-based testing or deployment. Existing logs should be reviewed securely, and any credentials exposed through those logs should be rotated as appropriate.
+Login rejects passwords exceeding the supported bcrypt byte
+length rather than silently truncating them. Existing passwords
+are not automatically changed by the new registration policy.
+
+The targeted local log review detected no matching sensitive
+entries. Historical Docker logs were unavailable for inspection.
+This does not establish comprehensive historical confidentiality.
 
 ## 7. Login and access token generation
 
@@ -92,7 +111,7 @@ Removing sensitive debugging output is a priority before further credential-base
 | `username` | Registered email address. |
 | `password` | Password supplied by the user. |
 
-The service retrieves the user by email and verifies the supplied password. Invalid credentials produce HTTP 401 with the message `Invalid email or password`.
+The service first searches for the existing email address and then supports normalized email lookup. It verifies the password and requires an active account. Invalid credentials and inactive accounts produce HTTP 401 with the message `Invalid email or password`.
 
 Successful login returns a response matching the `Token` schema:
 
@@ -123,89 +142,87 @@ The current OAuth2 password-form implementation supports the development API and
 
 ## 9. Current user dependency
 
-The `get_current_user` dependency obtains the validated subject and retrieves the corresponding user through SQLAlchemy. If the user does not exist, it returns HTTP 401 with `User not found`.
+The get_current_user dependency validates the JWT subject and
+retrieves the matching user through SQLAlchemy.
 
-`GET /auth/me` returns the authenticated user's ID, full name, email, role and active status. It does not return password credentials.
+Missing and inactive accounts return HTTP 401 with a generic
+authentication error and a Bearer authentication challenge.
 
-The user model includes `is_active`, but neither the inspected login service nor the current user dependency rejects inactive accounts. Account deactivation enforcement remains outstanding.
+GET /auth/me exposes user ID, full name, email, role and active
+status, but not password credentials.
 
 ## 10. Role-based access control
 
-I defined four roles through the `UserRole` enumeration.
+I centralized role and resource authorization in
+app/core/ticket_authorization.py.
 
-| Role | Stored value | Current implementation |
-| --- | --- | --- |
-| User | `user` | Default registration role; authenticated API access. |
-| Technician | `technician` | Eligible recipient of ticket assignments. |
-| Manager | `manager` | Defined role; dedicated manager permissions are not established by the inspected endpoints. |
-| Administrator | `admin` | Explicit administrator endpoint access and administrator exception in ticket status authorization. |
+| Role | Ticket permissions |
+| --- | --- |
+| User | Create, view own tickets and edit own New tickets |
+| Technician | View own or assigned tickets, edit eligible tickets and transition assigned tickets |
+| Manager | View, edit, assign and transition tickets |
+| Administrator | Comprehensive ticket management including deletion |
 
-The reusable `require_roles` dependency compares the current user's role with the permitted roles and returns HTTP 403 when the role is not permitted.
+The existing require_roles dependency protects administrator-only
+access. All ticket operations require active accounts.
 
-`GET /auth/admin` explicitly requires `admin`. It returns a welcome message and the authenticated administrator's email.
-
-The existence of a role enumeration does not mean every endpoint enforces a complete role permission policy.
+Unknown roles are denied ticket access.
 
 ## 11. Endpoint access and resource authorization
 
-| Method and path | Current access requirement |
+| Method and path | Access |
 | --- | --- |
-| `GET /` | Public. |
-| `POST /auth/register` | Public. |
-| `POST /auth/login` | Public. |
-| `GET /auth/me` | Authenticated user. |
-| `GET /auth/admin` | Administrator. |
-| `POST /tickets/` | Authenticated user; creator derived from identity. |
-| `GET /tickets/` | Authenticated user; no ownership filter. |
-| `GET /tickets/my` | Authenticated user; assigned tickets only. |
-| `GET /tickets/my/dashboard` | Authenticated user; assigned-ticket summary. |
-| `GET /tickets/{ticket_id}` | Authenticated user; no ownership check. |
-| `PUT /tickets/{ticket_id}` | Authenticated user; no explicit role or ownership check. |
-| `DELETE /tickets/{ticket_id}` | Authenticated user; no explicit role or ownership check. |
-| `POST /tickets/{ticket_id}/assign` | Authenticated user; target must be a technician, but caller role is not restricted. |
-| `PATCH /tickets/{ticket_id}/status` | Administrator or assigned user; status transition rules apply. |
-| `POST /ai/classify` | No explicit authentication dependency. |
-| `POST /ai/summarize` | No explicit authentication dependency. |
-| `POST /ai/priority` | No explicit authentication dependency. |
-| `GET /health/` | Public. |
+| GET / | Public |
+| POST /auth/register | Public |
+| POST /auth/login | Public |
+| GET /auth/me | Active authenticated user |
+| GET /auth/admin | Active administrator |
+| POST /tickets/ | Authorized active user |
+| GET /tickets/ | Authorized role and resource scope |
+| GET /tickets/my | Authorized personal tickets |
+| GET /tickets/my/dashboard | Authorized personal dashboard |
+| GET /tickets/{ticket_id} | Authorized resource scope |
+| PUT /tickets/{ticket_id} | Role and ownership policy |
+| DELETE /tickets/{ticket_id} | Administrator |
+| POST /tickets/{ticket_id}/assign | Manager or administrator |
+| PATCH /tickets/{ticket_id}/status | Assigned technician, manager or administrator |
+| POST /ai/classify | Technician, manager or administrator |
+| POST /ai/summarize | Technician, manager or administrator |
+| POST /ai/priority | Technician, manager or administrator |
+| GET /health/ | Public |
 
-The ticket router applies authentication to all nine ticket endpoints. However, the general update operation can modify ticket status without the transition checks enforced by the dedicated status endpoint.
+Ticket status changes cannot bypass the dedicated lifecycle
+endpoint through general editing.
 
-These access requirements describe the inspected application code, not an externally enforced gateway policy. A complete role and resource authorization policy remains a production readiness requirement.
+AI endpoints require active authenticated staff accounts.
 
 ## 12. Automated authentication validation
 
-I added nine automated JWT tests in `tests/test_authentication.py` to verify the token security foundation.
+I locally validated nine JWT tests, three secure authentication
+logging tests, eight account security tests and 28 registration
+and login security tests.
 
-- Successful token generation.
-- Successful token payload validation.
-- Expired token rejection.
-- Malformed token rejection.
-- Invalid signature rejection.
-- Missing expiration claim rejection.
-- Missing subject claim rejection.
-- Empty subject rejection.
-- Unauthorized signing algorithm rejection.
+The 48 dedicated authentication tests cover token validation,
+credential confidentiality, active accounts, request constraints,
+duplicate registration, transaction recovery, email normalization
+and password truncation prevention.
 
-The tests exercise token generation and validation functions directly. They do not constitute comprehensive HTTP endpoint, database, account lifecycle or resource authorization testing.
+The full application regression suite passed 299 tests.
+The documentation automation suite passed 47 tests.
 
-The GitHub Actions workflow runs the authentication tests together with three health tests as part of application validation. The delivery workflow also performs container security scanning before registry delivery. Image scanning does not replace application authorization testing or source code security review.
-
-The previously verified delivery workflow succeeded, but no new tests were executed as part of this documentation reconstruction.
+Figure 181 records this local validation.
 
 ## 13. Security remediation priorities
 
-The following improvements were identified during the source code review and remain outstanding.
+The current remediation scope has passed local validation.
 
-1. Remove plaintext password and password hash logging and assess existing log exposure.
-2. Enforce inactive-account restrictions during login and protected requests.
-3. Establish endpoint-specific role and resource ownership checks.
-4. Apply ticket status transition rules consistently across update operations.
-5. Protect AI endpoints according to the intended access policy before enabling live providers.
-6. Add registration validation, duplicate email handling and password policy enforcement.
-7. Expand automated tests to cover login, registration, account status and authorization boundaries.
+Remaining production activities include advanced account lifecycle
+management, rate limiting, compromised-password screening,
+legacy email consistency, token revocation, stronger password
+storage migration planning, comprehensive historical confidentiality
+review and production security acceptance.
 
-These findings are implementation limitations, not evidence of a confirmed security incident. No source code changes were made during this documentation audit.
+Remote CI/CD validation of the current changes remains outstanding.
 
 ## 14. Enterprise security roadmap
 
@@ -267,6 +284,8 @@ Route presence does not establish complete authorization enforcement.
 | 1.1 | Added JWT authentication, OAuth2 Password Flow, Role-Based Access Control (RBAC), authentication workflow, protected endpoints and enterprise security roadmap. |
 | 1.2 | Reconstructed the authentication reference against the inspected source code, documented all four roles, endpoint access, automated validation and outstanding security remediation. |
 
+| 1.3 | Added validated registration, secure logging, active-account enforcement, centralized authorization and 48 authentication regression tests. |
+
 ## 17. Document status
 
-Actively maintained. Updated to reflect the verified application implementation and AWS CI/CD delivery milestone. Authentication security remediation and expanded regression testing remain outstanding before production deployment.
+Actively maintained. Authentication security remediation and expanded regression testing have passed local validation. Remote delivery and production security acceptance remain outstanding.

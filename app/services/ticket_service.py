@@ -1,10 +1,21 @@
 from uuid import UUID
 
 from fastapi import HTTPException
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.roles import UserRole
 from app.core.status import TicketStatus
+from app.core.ticket_authorization import (
+    TicketScope,
+    can_assign_ticket,
+    can_change_ticket_status,
+    can_create_ticket,
+    can_delete_ticket,
+    can_edit_ticket,
+    get_ticket_scope,
+    is_eligible_technician,
+)
 from app.models.ticket import Ticket
 from app.models.user import User
 from app.schemas.ticket import (
@@ -19,14 +30,20 @@ from app.schemas.ticket import (
 def create_ticket(
     db: Session,
     ticket: TicketCreate,
-    created_by: UUID,
+    current_user: User,
 ):
+    if not can_create_ticket(current_user):
+        raise HTTPException(
+            status_code=403,
+            detail="Permission denied",
+        )
+
     db_ticket = Ticket(
         title=ticket.title,
         description=ticket.description,
         priority=ticket.priority,
         status=TicketStatus.NEW,
-        created_by=created_by,
+        created_by=current_user.id,
     )
 
     db.add(db_ticket)
@@ -36,23 +53,83 @@ def create_ticket(
     return db_ticket
 
 
+def get_visible_ticket_query(
+    db: Session,
+    current_user: User,
+):
+    scope = get_ticket_scope(current_user)
+    query = db.query(Ticket)
+
+    if scope == TicketScope.ALL:
+        return query
+
+    if scope == TicketScope.OWN:
+        return query.filter(
+            Ticket.created_by == current_user.id
+        )
+
+    if scope == TicketScope.OWN_OR_ASSIGNED:
+        return query.filter(
+            or_(
+                Ticket.created_by == current_user.id,
+                Ticket.assigned_to == current_user.id,
+            )
+        )
+
+    raise HTTPException(
+        status_code=403,
+        detail="You do not have permission to access tickets.",
+    )
+
+
 def get_all_tickets(
     db: Session,
+    current_user: User,
 ):
-    return db.query(Ticket).all()
+    return get_visible_ticket_query(
+        db,
+        current_user,
+    ).all()
 
 
 def get_my_tickets(
     db: Session,
     current_user: User,
 ):
-    return (
-        db.query(Ticket)
-        .filter(
-            Ticket.assigned_to == current_user.id
-        )
-        .all()
+    query = get_visible_ticket_query(
+        db,
+        current_user,
     )
+
+    return query.filter(
+        or_(
+            Ticket.created_by == current_user.id,
+            Ticket.assigned_to == current_user.id,
+        )
+    ).all()
+
+
+def get_visible_ticket_by_id(
+    db: Session,
+    ticket_id: UUID,
+    current_user: User,
+):
+    ticket = (
+        get_visible_ticket_query(
+            db,
+            current_user,
+        )
+        .filter(Ticket.id == ticket_id)
+        .first()
+    )
+
+    if ticket is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Ticket not found",
+        )
+
+    return ticket
 
 
 def get_ticket_by_id(
@@ -69,14 +146,17 @@ def get_ticket_by_id(
 def delete_ticket(
     db: Session,
     ticket_id: UUID,
+    current_user: User,
 ):
-    ticket = get_ticket_by_id(
-        db,
-        ticket_id,
-    )
+    if not can_delete_ticket(current_user):
+        raise HTTPException(
+            status_code=403,
+            detail="Permission denied",
+        )
 
-    if not ticket:
-        return None
+    ticket = get_visible_ticket_by_id(
+        db, ticket_id, current_user,
+    )
 
     db.delete(ticket)
     db.commit()
@@ -88,19 +168,21 @@ def update_ticket(
     db: Session,
     ticket_id: UUID,
     ticket_data: TicketUpdate,
+    current_user: User,
 ):
-    ticket = get_ticket_by_id(
-        db,
-        ticket_id,
+    ticket = get_visible_ticket_by_id(
+        db, ticket_id, current_user,
     )
 
-    if not ticket:
-        return None
+    if not can_edit_ticket(current_user, ticket):
+        raise HTTPException(
+            status_code=403,
+            detail="Permission denied",
+        )
 
     ticket.title = ticket_data.title
     ticket.description = ticket_data.description
     ticket.priority = ticket_data.priority
-    ticket.status = ticket_data.status
 
     db.commit()
     db.refresh(ticket)
@@ -112,16 +194,26 @@ def assign_ticket(
     db: Session,
     ticket_id: UUID,
     assignment: TicketAssign,
+    current_user: User,
 ):
-    ticket = get_ticket_by_id(
-        db,
-        ticket_id,
+    if not can_assign_ticket(current_user):
+        raise HTTPException(
+            status_code=403,
+            detail="Permission denied",
+        )
+
+    ticket = get_visible_ticket_by_id(
+        db, ticket_id, current_user,
     )
 
-    if not ticket:
+    if ticket.status not in {
+        TicketStatus.NEW,
+        TicketStatus.ASSIGNED,
+        TicketStatus.IN_PROGRESS,
+    }:
         raise HTTPException(
-            status_code=404,
-            detail="Ticket not found",
+            status_code=400,
+            detail="Ticket cannot be assigned in its current state",
         )
 
     technician = (
@@ -130,16 +222,16 @@ def assign_ticket(
         .first()
     )
 
-    if not technician:
+    if technician is None:
         raise HTTPException(
             status_code=404,
             detail="Technician not found",
         )
 
-    if technician.role != UserRole.TECHNICIAN:
+    if not is_eligible_technician(technician):
         raise HTTPException(
             status_code=400,
-            detail="User is not a technician",
+            detail="Assignee must be an active technician",
         )
 
     ticket.assigned_to = technician.id
@@ -159,30 +251,21 @@ def update_ticket_status(
     status_update: TicketStatusUpdate,
     current_user: User,
 ):
-    ticket = get_ticket_by_id(
-        db,
-        ticket_id,
+    ticket = get_visible_ticket_by_id(
+        db, ticket_id, current_user,
     )
 
-    if not ticket:
-        raise HTTPException(
-            status_code=404,
-            detail="Ticket not found",
-        )
-
-    if (
-        current_user.role != UserRole.ADMIN
-        and ticket.assigned_to != current_user.id
+    if not can_change_ticket_status(
+        current_user,
+        ticket,
     ):
         raise HTTPException(
             status_code=403,
-            detail="You are not assigned to this ticket.",
+            detail="Permission denied",
         )
 
     allowed_transitions = {
-        TicketStatus.NEW: [
-            TicketStatus.ASSIGNED,
-        ],
+        TicketStatus.NEW: [],
         TicketStatus.ASSIGNED: [
             TicketStatus.IN_PROGRESS,
         ],
@@ -198,14 +281,19 @@ def update_ticket_status(
     current_status = ticket.status
     new_status = status_update.status
 
-    if new_status not in allowed_transitions[current_status]:
+    if ticket.assigned_to is None:
         raise HTTPException(
             status_code=400,
-            detail=(
-                f"Cannot change ticket "
-                f"from '{current_status.value}' "
-                f"to '{new_status.value}'."
-            ),
+            detail="Ticket must be assigned first",
+        )
+
+    if new_status not in allowed_transitions.get(
+        current_status,
+        [],
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid ticket status transition",
         )
 
     ticket.status = new_status
@@ -220,12 +308,9 @@ def get_dashboard_summary(
     db: Session,
     current_user: User,
 ) -> TicketDashboard:
-    tickets = (
-        db.query(Ticket)
-        .filter(
-            Ticket.assigned_to == current_user.id
-        )
-        .all()
+    tickets = get_my_tickets(
+        db=db,
+        current_user=current_user,
     )
 
     return TicketDashboard(

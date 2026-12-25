@@ -14,11 +14,32 @@ I am developing CloudOps ServiceDesk with security controls across the applicati
 
 ## 3. Application identity and access
 
-The FastAPI application uses bcrypt through Passlib to hash passwords before database storage. Login uses OAuth2 password-form credentials and issues a signed JWT access token. Protected requests validate the signature, permitted algorithm, expiration and subject before retrieving the current user.
+I implemented bcrypt password hashing, OAuth2 password-form login
+and signed JWT access tokens.
 
-The role enumeration contains User, Technician, Manager and Administrator. Role-based checks are implemented for selected operations; authentication alone does not establish resource ownership or permission to perform every operation.
+Protected requests validate the token signature, permitted algorithm,
+expiration, subject and active account state.
 
-Credential handling, active-account enforcement, resource-level authorization and consistent ticket workflow enforcement require further remediation. Detailed unresolved findings should remain in a controlled remediation record until resolved. Password hashing does not establish that all application logging is safe.
+I centralized role-based and resource-level ticket authorization
+for User, Technician, Manager and Administrator accounts.
+
+Registration validates names, email addresses and password lengths,
+rejects unexpected fields and assigns the standard user role.
+
+Passwords are masked in request representations. Authentication
+validation responses exclude submitted credential values.
+
+Registration conflict handling uses database transaction rollback.
+Login rejects unsupported password byte lengths and preserves
+compatibility with existing account email addresses.
+
+I replaced authentication credential debugging with controlled
+authentication event logging.
+
+AI operations require authenticated active technician, manager or
+administrator accounts. Ticket and AI requests use validated schemas.
+
+These controls have passed local regression validation.
 
 ## 4. Database and configuration security
 
@@ -75,7 +96,7 @@ EC2 uses a separate IAM role and instance profile with the AmazonSSMManagedInsta
 
 The private ECR repository is managed through Terraform. Its configuration includes AES256 encryption, immutable tags, scanning on push and a lifecycle policy retaining the two most recent images. Forced repository deletion is disabled.
 
-The workflow publishes unique delivery tags containing source revision and workflow run identifiers. Image immutability and digest verification support traceability. The final ECR vulnerability assessment remains a separate acceptance activity.
+The workflow publishes unique delivery tags containing source revision and workflow run identifiers. Image immutability and digest verification support traceability. The ECR vulnerability assessment has been accepted with residual risk for development use. Production security acceptance remains outstanding.
 
 ## 9. AWS network security
 
@@ -107,24 +128,38 @@ Historical RDS validation and recovery snapshot work should not be interpreted a
 
 ## 12. Validation and acceptance
 
-Previously completed validation includes automated JWT and health tests, container runtime checks and successful CI/CD delivery. The latest recorded delivery milestone is GitHub Actions run 14, associated with commit `72cb8ac`.
+I successfully completed 299 application regression tests and 47
+documentation automation tests.
 
-This documentation review inspected source configuration without running new application tests, vulnerability scans or live AWS permission checks. The existing controls therefore describe verified configuration and previously recorded evidence, not a new security certification.
+Validation included secure logging, active-account enforcement,
+JWT authentication, registration, login, ticket authorization,
+workflow enforcement, AI endpoint protection and HTTP validation.
+
+Python syntax, dependency consistency and Git diff validation passed.
+
+Figure 181 records the local regression results.
+
+The targeted local log review detected no matching sensitive entries.
+Historical Docker logs were unavailable, so comprehensive historical
+confidentiality has not been established.
+
+Remote CI/CD validation of the current changes and production
+security acceptance remain outstanding.
 
 ## 13. Production readiness priorities
 
-Before production deployment, I will address the following areas:
+Remaining development activities include:
 
-- Credential handling and sensitive logging.
-- Account state and resource-level authorization.
-- Ticket workflow and database enumeration consistency.
-- Network exposure and administrative access restrictions.
-- Database backup, recovery and credential rotation.
-- Terraform state protection and repository secret scanning.
-- Container runtime restrictions and vulnerability remediation.
-- Security regression tests and final delivery acceptance.
+- Database consistency and migration verification.
+- Enterprise identity lifecycle management.
+- Infrastructure and network security review.
+- Database backup, recovery and credential management.
+- Runtime secret integration and repository confidentiality.
+- Container runtime protection and vulnerability remediation.
+- Operational monitoring and production security acceptance.
 
-Detailed unresolved weaknesses must be reviewed and remediated before publishing the updated documentation to the public repository.
+Detailed security findings remain subject to controlled remediation
+and security review.
 
 ## 14. Enterprise security roadmap
 
@@ -155,7 +190,7 @@ This section is generated from the project metadata and repository source invent
 | Security milestone | Status | Outstanding |
 | --- | --- | --- |
 | Amazon Elastic Container Registry | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
-| Application Security Remediation | planned | Not specified |
+| Application Security Remediation | in progress | Remote application and documentation CI validation; Container delivery and security gate validation; Production security acceptance remains a separate activity |
 
 Development-stage acceptance does not establish production security acceptance.
 
@@ -168,7 +203,8 @@ Development-stage acceptance does not establish production security acceptance.
 | 1.0 | Initial security documentation created. |
 | 1.1 | Added Role-Based Access Control (RBAC), Infrastructure as Code (IaC), AWS networking security, EC2 security controls, IAM integration, cloud security architecture and expanded enterprise security roadmap. |
 | 1.2 | Updated application, database, container, CI/CD, OIDC, ECR and AWS infrastructure security documentation; separated implemented controls from remediation and production readiness requirements. |
+| 1.3 | Recorded application security remediation and 346 successful local regression tests. |
 
 ## 17. Document status
 
-Actively maintained. Final Markdown validation and security remediation remain outstanding.
+Actively maintained. Application security remediation has passed local validation. Remote delivery and production security acceptance remain outstanding.

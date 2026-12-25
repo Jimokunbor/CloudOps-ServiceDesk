@@ -26,6 +26,7 @@ This document distinguishes the implemented workflow from the additional authori
 | `app/schemas/ticket.py` | Ticket request and response schemas |
 | `app/core/status.py` | Ticket status enumeration |
 | `app/core/roles.py` | User role enumeration |
+| `app/core/ticket_authorization.py` | Centralized ticket authorization |
 | `app/api/dependencies.py` | Current authenticated user dependency |
 | `app/models/user.py` | User identity and role model |
 
@@ -38,7 +39,7 @@ I use PostgreSQL and SQLAlchemy to maintain persistent ticket records. UUID iden
 | `id` | Unique ticket UUID |
 | `title` | Short description of the support request |
 | `description` | Detailed description of the issue |
-| `priority` | Priority string, defaulting to Medium |
+| `priority` | Low, Medium, High or Critical; defaults to Medium |
 | `status` | Current ticket status enumeration |
 | `created_by` | Required reference to the creating user |
 | `assigned_to` | Optional reference to the assigned user |
@@ -49,163 +50,167 @@ The creator and assignee are separate relationships. Assigning a ticket does not
 
 ## 5. Current Ticket Workflow
 
-The dedicated status endpoint implements the following forward-only sequence:
+I implemented the controlled ticket lifecycle:
 
-```text
-New -> Assigned -> In Progress -> Resolved -> Closed
-```
-
-The assignment operation also changes a New ticket to Assigned when a valid technician is selected. The general update endpoint currently permits direct status changes outside this sequence. Therefore, the transition rules are not yet enforced consistently across every write operation.
+    New -> Assigned -> In Progress -> Resolved -> Closed
 
 ### 5.1 New
 
-A support request has been created by an authenticated user. Its initial status is New, and it can remain unassigned until a technician is selected.
+The authenticated creator submits a new support request.
 
 ### 5.2 Assigned
 
-A support request has entered the assignment stage. The assignment endpoint records a technician UUID and advances a New ticket to Assigned. The status value alone does not guarantee that an assignee exists because other update paths can change the status.
+An authorized manager or administrator assigns the request to an
+active technician.
 
 ### 5.3 In Progress
 
-This status represents active investigation or resolution work. The dedicated status endpoint permits the transition from Assigned to In Progress.
+The assigned technician or management user begins resolution work.
 
 ### 5.4 Resolved
 
-This status represents completion of the technical work. The dedicated status endpoint permits the transition from In Progress to Resolved.
+The technical work is completed through the dedicated status endpoint.
 
 ### 5.5 Closed
 
-This is the terminal state in the dedicated transition workflow. No further transition is permitted through that endpoint. General updates, reassignment and deletion are not currently prevented solely because a ticket is Closed. Comprehensive closure protection remains outstanding.
+The dedicated workflow permits closure from Resolved. Closed tickets
+cannot be reassigned or transitioned to another status. Management
+editing and administrative deletion remain subject to the authorization
+policy. Retention and controlled reopening remain planned.
 
 ## 6. Ticket Creation
 
-The authenticated user submits a title, description and optional priority through `POST /tickets/`.
+POST /tickets/ accepts a JSON request containing a title, description
+and optional priority.
 
-```json
-{
-  "title": "Printer not working",
-  "description": "The office printer is unavailable.",
-  "priority": "Medium"
-}
-```
+    {
+      "title": "Printer not working",
+      "description": "The office printer is unavailable.",
+      "priority": "Medium"
+    }
 
-The application obtains the creator UUID from the current user dependency, rather than trusting a creator identifier supplied by the client. It initializes the ticket to New and persists the record in the database.
+I implemented title validation from 1 to 200 characters, description
+validation from 1 to 10,000 characters, and priority validation using
+Low, Medium, High and Critical.
 
-Title and description are required strings. Priority defaults to Medium but is not yet restricted to a defined set of values. Explicit request length validation remains an improvement area.
+Unexpected fields are rejected. The server assigns the authenticated
+creator and initial New status.
 
 ## 7. Ticket Retrieval and Dashboard
 
 ### 7.1 All tickets
 
-`GET /tickets/` retrieves all tickets. The current implementation does not restrict this collection by caller role or ownership and does not provide pagination.
+Users see their own tickets. Technicians see tickets they own or
+are assigned. Managers and administrators can view all tickets.
 
-### 7.2 Assigned tickets
+### 7.2 Personal tickets
 
-`GET /tickets/my` filters records using `assigned_to` and the current user's UUID. It retrieves tickets assigned to that user, not tickets created by that user. A separate creator-based view remains a proposed improvement.
+GET /tickets/my returns authorized tickets created by or assigned
+to the caller.
 
 ### 7.3 Individual ticket
 
-`GET /tickets/{ticket_id}` retrieves a ticket by UUID. A missing ticket returns HTTP 404. Caller ownership is not currently checked.
+GET /tickets/{ticket_id} enforces the caller's resource scope.
+Missing and inaccessible tickets return HTTP 404.
 
-### 7.4 Assigned-ticket dashboard
+### 7.4 Personal ticket dashboard
 
-`GET /tickets/my/dashboard` counts tickets assigned to the current user by status.
-
-```json
-{
-  "assigned": 0,
-  "in_progress": 0,
-  "resolved": 0,
-  "closed": 0
-}
-```
-
-These illustrative values represent the response structure, not live ticket counts. The dashboard does not include a separate New count or provide an organization-wide management summary.
+GET /tickets/my/dashboard calculates Assigned, In Progress,
+Resolved and Closed totals within the authorized personal collection.
+Organization-wide management dashboards remain planned.
 
 ## 8. Technician Assignment and Reassignment
 
-`POST /tickets/{ticket_id}/assign` accepts a technician UUID. The application checks that the ticket and target user exist and that the target user has the technician role.
+Only managers and administrators can assign tickets to active
+technicians. Assignment advances New tickets to Assigned.
+Resolved and Closed tickets cannot be reassigned.
 
-The assignment operation sets `assigned_to`. If the ticket is New, its status becomes Assigned. Other existing statuses are preserved. Replacing the assignee is possible, but assignment history and a dedicated reassignment policy are not implemented.
-
-The current endpoint validates the target technician's role, not the caller's authority to assign tickets. Restricting assignment to authorized management roles and checking technician eligibility are outstanding security requirements.
+Assignment history remains planned.
 
 ## 9. Status Transition Validation
 
-`PATCH /tickets/{ticket_id}/status` accepts a ticket status enumeration value.
-
-| Current status | Permitted next status |
+| Current status | Permitted operation |
 | --- | --- |
-| New | Assigned |
+| New | Dedicated assignment operation |
 | Assigned | In Progress |
 | In Progress | Resolved |
 | Resolved | Closed |
 | Closed | None |
 
-The caller must be an administrator or the assigned user. The endpoint does not separately require the assigned user to hold the technician role.
-
-A missing ticket returns HTTP 404, an unauthorized caller receives HTTP 403, and a disallowed transition returns HTTP 400. Invalid request data can produce HTTP 422.
+Managers, administrators and assigned technicians can perform
+authorized transitions. Missing assignments and invalid transitions
+are rejected.
 
 ## 10. General Update and Deletion
 
-`PUT /tickets/{ticket_id}` requires title, description, priority and status. The service updates these fields directly. It does not currently enforce the dedicated transition rules or caller ownership restrictions.
+The general editing endpoint updates title, description and priority
+under the centralized authorization policy.
 
-`DELETE /tickets/{ticket_id}` removes the selected record. It returns a success message or HTTP 404 when the ticket is missing. Role-specific deletion restrictions, retention rules and soft deletion are not implemented in the inspected route.
+Direct status updates, creator modification and assignee modification
+through general editing are rejected.
 
-I intend to consolidate these write operations under a consistent authorization and lifecycle policy before production use.
+Only administrators can delete tickets. Explicit response schemas
+control returned ticket fields.
 
 ## 11. Roles and Responsibilities
 
-The application defines four roles: User, Technician, Manager and Administrator. All ticket routes require authentication, but role definitions alone do not enforce a complete permission policy.
-
 ### 11.1 User
 
-The intended responsibility is to submit support requests and monitor personally created tickets. The current creation route records the authenticated creator, but creator-only retrieval and modification restrictions are not yet enforced.
+Users create tickets, view their own records and edit their own
+New tickets.
 
 ### 11.2 Technician
 
-The intended responsibility is to investigate and resolve assigned tickets. Assigned-ticket retrieval, dashboard counts and assignee-based status authorization provide the foundation for this workflow.
+Technicians view tickets they own or are assigned, edit their own
+New tickets and assigned tickets, and perform authorized transitions
+on assigned tickets.
 
 ### 11.3 Manager
 
-The intended responsibility is to oversee workload, assignment and escalation. The role exists in the enumeration, but dedicated manager ticket permissions and management dashboards remain planned.
+Managers view and edit tickets, assign active technicians and
+perform valid status transitions.
 
 ### 11.4 Administrator
 
-The dedicated status endpoint allows administrators to perform valid transitions on tickets regardless of assignment. Administrator-only assignment, general editing and deletion are not yet enforced across the ticket API.
+Administrators have comprehensive ticket management permissions,
+including deletion, subject to the established workflow rules.
+
+Inactive accounts and unknown roles receive no ticket permissions.
 
 ## 12. Current Controls and Remediation Priorities
 
-The current implementation provides authenticated ticket access, UUID-based record identification, ticket existence checks, target technician role validation, Pydantic request validation and dedicated status transition checks.
+I implemented centralized RBAC, resource ownership checks,
+active-account enforcement, assignment restrictions, workflow
+protection, request validation and explicit response models.
 
-Before production deployment, I need to:
-
-- Enforce creator, assignee and management permissions consistently across ticket routes.
-- Prevent general updates from bypassing status transition rules.
-- Restrict assignment, reassignment and deletion to authorized roles.
-- Enforce closure protection and define reopening rules.
-- Reject inactive accounts through the authentication dependency.
-- Introduce explicit priority and request length validation.
-- Standardize ticket response schemas and introduce pagination.
-- Record assignment changes, status changes and administrative actions in an audit history.
-
-These are identified implementation gaps, not completed security controls. Authentication-specific remediation, including removal of credential logging, is documented separately in the Authentication document.
+Pagination, audit history, retention, transactional concurrency
+protection, database consistency and production acceptance remain
+further development activities.
 
 ## 13. Artificial Intelligence and Background Processing
 
-I introduced an AI service layer with classification, summarization and priority recommendation endpoints. Prompt construction, provider selection and response structures establish the integration foundation.
+AI classification, summarization and priority recommendation
+require authenticated active technician, manager or administrator
+accounts and validated JSON requests.
 
-The current provider implementations return placeholder responses rather than performing external model inference. AI routes are separate from ticket creation and assignment; automatic AI routing and priority changes are not established. Authentication and appropriate handling of ticket data must be addressed before external AI integration.
+Provider implementations remain placeholders. Live model inference,
+automatic ticket assignment and automatic AI-driven changes are not
+established.
 
-Celery and Redis provide the background processing foundation. The existing notification task logs a message and returns a processing confirmation. Actual email delivery and automatic ticket lifecycle notifications remain future enhancements.
+Celery and Redis provide the background processing foundation.
+Actual email delivery and automatic ticket notifications remain planned.
 
 ## 14. Validation and Delivery Status
 
-The current GitHub Actions workflow runs application compilation and the automated test suite before container delivery. The inspected suite contains authentication and health tests, not dedicated ticket lifecycle regression tests.
+I locally validated 25 centralized authorization tests, 20 ticket
+visibility tests, 32 ticket write security tests and 117 HTTP ticket
+security tests.
 
-The container delivery workflow builds and scans the application image and delivers it to GitHub Container Registry and Amazon ECR using AWS OIDC authentication. This delivery milestone does not independently establish ticket authorization correctness or live production deployment.
+These 194 ticket tests form part of 299 successful application tests.
+The 47 documentation automation tests also passed.
 
-Dedicated ticket tests remain necessary for creation, retrieval, assignment, role restrictions, ownership, valid and invalid transitions, closure protection and dashboard calculations. This documentation revision does not introduce new tests or modify the application.
+Remote CI/CD validation of the current security changes and production
+deployment acceptance remain outstanding.
 
 ## 15. Enterprise Workflow Roadmap
 
@@ -281,7 +286,8 @@ Declared statuses are not proof that every workflow transition has been validate
 | 1.0 | Initial ticket lifecycle documentation created. |
 | 1.1 | Added role-based responsibilities, workflow validation, Artificial Intelligence integration and expanded enterprise workflow planning. |
 | 1.2 | Reconstructed the lifecycle documentation to reflect current API behaviour, data relationships, authorization limitations, AI integration status and delivery validation scope. |
+| 1.3 | Added centralized ticket authorization, workflow enforcement, API validation and 194 successful local ticket tests. |
 
 ## 18. Document Status
 
-Actively maintained. The ticket management foundation is implemented. Comprehensive authorization, workflow enforcement, dedicated regression testing and production readiness remain outstanding.
+Actively maintained. Ticket security and workflow controls have passed local regression validation. Production acceptance remains outstanding.

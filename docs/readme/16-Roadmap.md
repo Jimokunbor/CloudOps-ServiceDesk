@@ -32,7 +32,7 @@ Status: Completed foundation.
 
 ## Phase 2 - Authentication & Authorization
 
-Status: Implemented foundation; security remediation remains outstanding.
+Status: Implemented foundation; application security remediation locally validated, with remote acceptance pending.
 
 - Password hashing.
 - JWT authentication.
@@ -54,7 +54,7 @@ Status: Core foundation implemented.
 - Incident management: dedicated implementation remains to be verified or developed.
 - Dashboard APIs: assigned-ticket summary implemented.
 - Logging: application logging foundation implemented.
-- Testing: automated authentication and health regression tests implemented; broader ITSM coverage remains planned.
+- Testing: 299 application regression tests passed locally, including authorization, authentication, ticket lifecycle and AI HTTP security coverage. Advanced ITSM functionality remains planned.
 
 ## Phase 4 - Enterprise Backend Platform
 
@@ -296,7 +296,7 @@ Status: Planned extensions to the existing ITSM foundation.
 - Asset management.
 - Change management.
 - Problem management.
-- Ticket assignment: initial implementation exists; enterprise authorization and workflow validation remain outstanding.
+- Ticket assignment: centralized management authorization, active-technician eligibility and controlled status transitions implemented and locally validated.
 - Ticket reassignment and historical assignment tracking.
 - Departments.
 - Comments.
@@ -453,7 +453,7 @@ This section is generated from the project metadata and repository source invent
 | Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
 | Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
-| Application Security Remediation | 2, 10 | planned | Not specified |
+| Application Security Remediation | 2, 10 | in progress | Remote application and documentation CI validation; Container delivery and security gate validation; Production security acceptance remains a separate activity |
 | Database Consistency Remediation | 3, 10 | planned | Not specified |
 | Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |

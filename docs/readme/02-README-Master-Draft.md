@@ -31,26 +31,28 @@ source code.
 | ------------------------------------- | ------------------------- |
 | Project Foundation                    | Completed                 |
 | Backend Engineering                   | Completed                 |
-| Authentication and Authorization      | Completed                 |
+| Authentication and Authorization | Implemented and locally validated |
 | Core ticket management                | Implemented               |
-| Database Engineering                  | Completed                 |
+| Database Engineering | Foundation implemented; consistency remediation planned |
 | Enterprise Backend Platform           | Completed                 |
 | Docker Containerization               | Completed                 |
 | Docker Compose                        | Completed                 |
 | Nginx Reverse Proxy                   | Completed                 |
 | Redis Integration                     | Completed                 |
 | Celery Background Processing          | Completed                 |
-| AI Service Layer                      | Completed                 |
+| AI Service Layer | Architecture implemented; API security validated; live inference planned |
 | Terraform Infrastructure as Code      | Completed                 |
 | Core AWS Enterprise Infrastructure    | Implemented and Validated |
 | AWS Cost Management and FinOps        | Completed                 |
 | Ansible Configuration Management      | Completed                 |
-| Automated Application Testing         | Completed                 |
+| Automated Application Testing | 299 regression tests passed locally |
+| Documentation as Code | 47 regression tests; GitHub Actions validation implemented |
+| Application Security Remediation | Local validation passed; remote acceptance pending |
 | Docker Security Hardening             | Completed                 |
 | GitHub Actions Continuous Integration | Completed                 |
 | GitHub Container Registry             | Completed                 |
 | GitHub Actions Continuous Delivery    | Completed                 |
-| Amazon ECR and GitHub OIDC            | Implemented and Validated |
+| Amazon ECR and GitHub OIDC | Validated development-stage delivery |
 | Kubernetes                            | Planned                   |
 | Helm                                  | Planned                   |
 | Argo CD                               | Planned                   |
@@ -66,6 +68,8 @@ source code.
 **Roadmap:** [Engineering Development Roadmap](16-Roadmap.md)
 
 **Verified Engineering Milestone:** Secure GHCR and Amazon ECR dual-registry delivery using GitHub OIDC
+
+**Latest Application Engineering Milestone:** I implemented centralized RBAC, resource-level ticket authorization, secure authentication and registration, active-account enforcement, protected AI APIs and validated ticket workflows. All 299 application tests and 47 documentation regression tests passed locally. Remote validation of the current changes remains pending.
 
 **Development Checkpoint:** [Current Project Status](15-Project-Status.md)
 
@@ -1834,7 +1838,12 @@ This section is generated from the project metadata and repository source invent
 | uvicorn | 0.51.0 | requirements.txt |
 | redis | 6.4.0 | requirements.txt |
 | celery | 5.5.3 | requirements.txt |
+| email-validator | 2.4.0 | requirements.txt |
+| dnspython | 2.9.2 | requirements.txt |
 | pytest | 9.2.0 | requirements-dev.txt |
+| httpx2 | 2.18.2 | requirements-dev.txt |
+| httpcore2 | 2.18.2 | requirements-dev.txt |
+| truststore | 0.10.5 | requirements-dev.txt |
 
 ### Registered milestone status
 
@@ -1843,7 +1852,7 @@ This section is generated from the project metadata and repository source invent
 | Amazon Elastic Container Registry | 7 | accepted with residual risk | Continued vulnerability monitoring and remediation; Production security acceptance |
 | Enterprise Documentation Reconstruction | 11 | in progress | Ongoing confidentiality review of remaining historical evidence |
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
-| Application Security Remediation | 2, 10 | planned | Not specified |
+| Application Security Remediation | 2, 10 | in progress | Remote application and documentation CI validation; Container delivery and security gate validation; Production security acceptance remains a separate activity |
 | Database Consistency Remediation | 3, 10 | planned | Not specified |
 | Kubernetes, Helm and Argo CD | 7 | planned | Not specified |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |

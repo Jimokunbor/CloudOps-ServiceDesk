@@ -5,3 +5,8 @@
 
 # Python automated testing framework.
 pytest==9.2.0
+
+# HTTP integration testing dependencies.
+httpx2==2.18.2
+httpcore2==2.18.2
+truststore==0.10.5

@@ -66,10 +66,10 @@ def get_current_user(
         .first()
     )
 
-    if user is None:
+    if user is None or user.is_active is not True:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found",
+            detail="Invalid authentication credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
 

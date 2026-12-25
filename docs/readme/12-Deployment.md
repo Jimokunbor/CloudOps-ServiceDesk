@@ -84,7 +84,7 @@ The previously validated hardening milestone included fresh database migrations,
 
 GitHub Actions runs application validation for pushes and pull requests targeting the main branch and supports manual execution. The CI job installs development dependencies, checks dependency consistency, compiles Python source and executes Pytest.
 
-The existing regression suite contains nine authentication tests and three health endpoint tests. These tests provide a baseline for delivery validation; comprehensive integration, authorization, load and production acceptance testing remain separate requirements.
+The application regression suite now contains 299 locally validated tests, including authentication, registration, ticket authorization, HTTP integration and AI endpoint security. The 47 documentation automation tests also passed. Remote delivery validation, load testing and production acceptance remain separate requirements.
 
 ## 11. Continuous Delivery
 

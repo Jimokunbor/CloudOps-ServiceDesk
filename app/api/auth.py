@@ -1,6 +1,10 @@
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -11,10 +15,33 @@ from app.core.security import create_access_token
 from app.db.session import get_db
 from app.schemas import Token, UserCreate
 from app.services import authenticate_user, create_user
+from app.services.auth_service import (
+    DuplicateRegistrationError,
+    RegistrationError,
+)
+
+class SecureAuthenticationRoute(APIRoute):
+    def get_route_handler(self):
+        original_handler = super().get_route_handler()
+
+        async def secure_handler(request: Request):
+            try:
+                return await original_handler(request)
+            except RequestValidationError:
+                return JSONResponse(
+                    status_code=422,
+                    content={
+                        "detail": "Invalid authentication request"
+                    },
+                )
+
+        return secure_handler
+
 
 router = APIRouter(
     prefix="/auth",
     tags=["Authentication"],
+    route_class=SecureAuthenticationRoute,
 )
 
 
@@ -23,12 +50,23 @@ def register(
     user: UserCreate,
     db: Session = Depends(get_db),
 ):
-    new_user = create_user(
-        db=db,
-        full_name=user.full_name,
-        email=user.email,
-        password=user.password,
-    )
+    try:
+        new_user = create_user(
+            db=db,
+            full_name=user.full_name,
+            email=user.email,
+            password=user.password.get_secret_value(),
+        )
+    except DuplicateRegistrationError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Registration could not be completed",
+        ) from None
+    except RegistrationError:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Registration could not be completed",
+        ) from None
 
     return {
         "id": str(new_user.id),

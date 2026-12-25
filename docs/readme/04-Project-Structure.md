@@ -434,7 +434,7 @@ This section is generated from the project metadata and repository source invent
 | Repository root | 8 |
 | alembic | 7 |
 | ansible | 13 |
-| app | 45 |
+| app | 46 |
 | database | 1 |
 | diagrams | 1 |
 | docker | 5 |
@@ -442,10 +442,10 @@ This section is generated from the project metadata and repository source invent
 | kubernetes | 1 |
 | monitoring | 1 |
 | nginx | 1 |
-| screenshots | 180 |
+| screenshots | 181 |
 | scripts | 24 |
 | terraform | 29 |
-| tests | 2 |
+| tests | 11 |
 
 <!-- END GENERATED: documentation-sync -->
 

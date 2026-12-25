@@ -596,7 +596,7 @@ Swagger UI provides the current interactive API testing interface.
 
 Authentication and ticket operations must be validated using approved development test accounts and appropriate permissions.
 
-Further application security remediation and authorization regression testing remain outstanding.
+Application security remediation and expanded authorization regression testing have passed locally. Remote delivery and production security acceptance remain outstanding.
 
 ### 9.3 Background Processing Validation
 
@@ -1130,7 +1130,12 @@ This section is generated from the project metadata and repository source invent
 | uvicorn | 0.51.0 | requirements.txt |
 | redis | 6.4.0 | requirements.txt |
 | celery | 5.5.3 | requirements.txt |
+| email-validator | 2.4.0 | requirements.txt |
+| dnspython | 2.9.2 | requirements.txt |
 | pytest | 9.2.0 | requirements-dev.txt |
+| httpx2 | 2.18.2 | requirements-dev.txt |
+| httpcore2 | 2.18.2 | requirements-dev.txt |
+| truststore | 0.10.5 | requirements-dev.txt |
 
 ### Environment configuration inventory
 

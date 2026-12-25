@@ -25,7 +25,7 @@ The backend uses FastAPI, Pydantic, SQLAlchemy and PostgreSQL. The application i
 
 Alembic provides version-controlled database schema evolution. The migration chain establishes the users and tickets tables, ticket status enumeration, technician assignment relationship and user role enumeration.
 
-The database configuration is shared between the application and Alembic. Database sessions are created through SQLAlchemy and closed after use. Further application authorization and database enumeration consistency improvements remain outstanding.
+The database configuration is shared between the application and Alembic. Database sessions are created through SQLAlchemy and closed after use. Application authorization remediation has passed local regression validation. Database enumeration and migration consistency remain further development activities.
 
 ## 5. Containerization
 
@@ -91,7 +91,7 @@ These definitions represent infrastructure engineering work, including previousl
 
 ## 8. Automated Testing
 
-The project includes nine JWT authentication tests and three health endpoint tests. These cover token generation and validation, invalid token cases, health response content and background task dispatch using a mock.
+I expanded the application regression suite to 299 tests covering JWT authentication, account security, registration, secure logging, ticket authorization, database-backed visibility, HTTP workflow validation and protected AI endpoints. The 47 documentation automation tests also passed locally.
 
 I previously validated the test suite in an isolated Docker test environment. The GitHub Actions workflow also executes the tests as part of application validation.
 

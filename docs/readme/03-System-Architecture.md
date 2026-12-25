@@ -391,7 +391,7 @@ This section is generated from the project metadata and repository source invent
 | Source-derived component | Count |
 | --- | --- |
 | API route declarations | 18 |
-| Python classes | 31 |
+| Python classes | 38 |
 | Database migrations | 4 |
 | Docker Compose services | 5 |
 | Terraform resources | 60 |
