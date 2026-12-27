@@ -57,7 +57,7 @@ source code.
 | GitHub Container Registry | Completed |
 | GitHub Actions Continuous Delivery | Completed |
 | Amazon ECR and GitHub OIDC | Validated development-stage delivery |
-| Kubernetes | Planned |
+| Kubernetes | Foundations validated locally |
 | Helm | Planned |
 | Argo CD | Planned |
 | Additional AWS Enterprise Services | Planned |
@@ -1855,7 +1855,7 @@ This section is generated from the project metadata and repository source invent
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
 | Application Security Remediation | 2, 10 | validated | Not specified |
 | Database Consistency Remediation | 3, 10 | validated | Not specified |
-| Kubernetes, Helm and Argo CD | 7 | in progress | Kubernetes environment and cluster validation; CloudOps ServiceDesk Kubernetes deployment; Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
+| Kubernetes, Helm and Argo CD | 7 | in progress | CloudOps ServiceDesk Kubernetes deployment; Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
 
 ### Technology and dependency inventory

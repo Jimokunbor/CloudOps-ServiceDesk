@@ -1,0 +1,87 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: storage-validation
+  namespace: cloudops-validation
+
+spec:
+  # Request dynamically provisioned local storage.
+  storageClassName: standard
+
+  accessModes:
+    - ReadWriteOnce
+
+  resources:
+    requests:
+      storage: 128Mi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage-validation
+  namespace: cloudops-validation
+
+spec:
+  replicas: 1
+
+  # Avoid overlapping replicas during workload replacement.
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: storage-validation
+
+  template:
+    metadata:
+      labels:
+        app: storage-validation
+
+    spec:
+      # Use the first worker for the local storage test.
+      nodeSelector:
+        kubernetes.io/hostname: cloudops-dev-worker
+
+      # Run the workload without root privileges.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: storage-client
+          image: busybox:1.37.0
+
+          command:
+            - /bin/sh
+            - -c
+            - sleep 86400
+
+          # Mount persistent storage inside the container.
+          volumeMounts:
+            - name: validation-data
+              mountPath: /data
+
+          resources:
+            requests:
+              cpu: 25m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+
+      # Connect the workload to its persistent storage request.
+      volumes:
+        - name: validation-data
+          persistentVolumeClaim:
+            claimName: storage-validation

@@ -1,0 +1,28 @@
+apiVersion: operator.tigera.io/v1
+kind: Installation
+metadata:
+  name: default
+
+spec:
+  variant: Calico
+
+  calicoNetwork:
+    # VXLAN provides networking between Kubernetes nodes.
+    # BGP routing is not required for this configuration.
+    bgp: Disabled
+
+    ipPools:
+      - name: default-ipv4-ippool
+
+        # Allocate pod addresses from the Kind network.
+        cidr: 10.244.0.0/16
+        blockSize: 26
+
+        # Enable cross-node overlay networking.
+        encapsulation: VXLAN
+
+        # Allow outgoing traffic through the node network.
+        natOutgoing: Enabled
+
+        # Make the IP pool available across all nodes.
+        nodeSelector: all()

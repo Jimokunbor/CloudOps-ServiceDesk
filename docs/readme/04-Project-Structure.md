@@ -439,10 +439,10 @@ This section is generated from the project metadata and repository source invent
 | diagrams | 1 |
 | docker | 5 |
 | docs | 25 |
-| kubernetes | 1 |
+| kubernetes | 4 |
 | monitoring | 1 |
 | nginx | 1 |
-| screenshots | 182 |
+| screenshots | 185 |
 | scripts | 25 |
 | terraform | 29 |
 | tests | 11 |

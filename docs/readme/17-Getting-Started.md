@@ -962,6 +962,171 @@ The original fourteen-phase project roadmap remains the authoritative developmen
 
 ---
 
+### Local Kubernetes Foundations Setup
+
+I validated the Kubernetes development environment on Windows using
+Docker Desktop with Linux containers, WSL2, Kind and kubectl.
+
+| Component | Validated version |
+| --- | --- |
+| Docker | 29.7.2 |
+| Kind | 0.33.0 |
+| kubectl | 1.36.1 |
+| Kubernetes | 1.36.4 |
+| Calico | 3.33.1 |
+| containerd | 2.3.4 |
+
+Run the following commands from the repository root in PowerShell.
+
+#### Verify the local prerequisites
+
+```powershell
+docker version
+docker context show
+wsl --list --verbose
+kind version
+kubectl version --client
+kind get clusters
+```
+
+Docker Desktop must be running with Linux containers. The validated
+Docker context was `desktop-linux`.
+
+Kind can be installed on Windows using:
+
+```powershell
+winget install --id Kubernetes.kind --exact --source winget
+```
+
+Restart the terminal if Kind is not immediately available and verify
+the installed version.
+
+#### Provision the local cluster
+
+Only create the cluster if `cloudops-dev` does not already exist.
+
+```powershell
+kind create cluster --name cloudops-dev --config kubernetes/cluster/kind-config.yaml
+```
+
+The cluster configuration pins the Kubernetes node image by digest,
+binds the API server to the local loopback interface and disables the
+default CNI so that Calico can be installed.
+
+#### Install Calico networking
+
+For a newly provisioned cluster, install the versioned Calico custom
+resource definitions and Tigera Operator.
+
+```powershell
+kubectl --context kind-cloudops-dev create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/v3_projectcalico_org.yaml
+
+kubectl --context kind-cloudops-dev create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/tigera-operator.yaml
+
+kubectl --context kind-cloudops-dev rollout status deployment/tigera-operator -n tigera-operator --timeout=300s
+```
+
+Apply the repository-managed network configuration.
+
+```powershell
+kubectl --context kind-cloudops-dev apply -f kubernetes/cluster/calico-installation.yaml
+
+kubectl --context kind-cloudops-dev wait --for=condition=Ready nodes --all --timeout=600s
+
+kubectl --context kind-cloudops-dev rollout status deployment/coredns -n kube-system --timeout=300s
+
+kubectl --context kind-cloudops-dev rollout status daemonset/calico-node -n calico-system --timeout=300s
+```
+
+Inspect the resulting infrastructure.
+
+```powershell
+kubectl --context kind-cloudops-dev get nodes -o wide
+kubectl --context kind-cloudops-dev get tigerastatus
+kubectl --context kind-cloudops-dev get ippools.projectcalico.org
+kubectl --context kind-cloudops-dev get pods -A
+kubectl --context kind-cloudops-dev get storageclass
+```
+
+#### Run the network validation workloads
+
+```powershell
+kubectl --context kind-cloudops-dev apply -f kubernetes/validation/network-smoke-test.yaml
+
+kubectl --context kind-cloudops-dev rollout status deployment/network-server -n cloudops-validation --timeout=300s
+
+kubectl --context kind-cloudops-dev wait --for=condition=Ready pod/network-client -n cloudops-validation --timeout=300s
+
+kubectl --context kind-cloudops-dev get pods -n cloudops-validation -o wide
+
+kubectl --context kind-cloudops-dev exec -n cloudops-validation network-client -- nslookup network-server.cloudops-validation.svc.cluster.local
+
+kubectl --context kind-cloudops-dev exec -n cloudops-validation network-client -- wget -q -O - http://network-server:8080
+```
+
+The expected HTTP response is `CloudOps ServiceDesk network validation`.
+The server and client should be scheduled on different worker nodes.
+
+#### Run the persistent storage validation workload
+
+After the networking manifest creates the validation namespace, deploy
+the storage validation configuration.
+
+```powershell
+kubectl --context kind-cloudops-dev apply -f kubernetes/validation/storage-smoke-test.yaml
+
+kubectl --context kind-cloudops-dev rollout status deployment/storage-validation -n cloudops-validation --timeout=300s
+
+kubectl --context kind-cloudops-dev get pvc -n cloudops-validation
+```
+
+The PVC should report `Bound`.
+
+Write and verify a synthetic test record.
+
+```powershell
+kubectl --context kind-cloudops-dev exec -n cloudops-validation deployment/storage-validation -- sh -c 'echo CloudOps-storage-validation > /data/validation.txt'
+
+kubectl --context kind-cloudops-dev exec -n cloudops-validation deployment/storage-validation -- cat /data/validation.txt
+```
+
+For persistence validation, record the original pod, PVC and PV
+identities. Delete only the storage validation pod and wait for its
+replacement to become Ready. Verify that the storage identities and
+original file content remain unchanged.
+
+#### Remove temporary validation resources
+
+Only remove the dedicated synthetic validation resources after
+completing the tests.
+
+The local storage class uses the `Delete` reclaim policy. Removing the
+test PVC releases its dedicated volume and permanently removes its
+synthetic data.
+
+```powershell
+kubectl --context kind-cloudops-dev delete deployment network-server storage-validation -n cloudops-validation --cascade=foreground --wait=true
+
+kubectl --context kind-cloudops-dev delete pod network-client -n cloudops-validation
+
+kubectl --context kind-cloudops-dev delete service network-server -n cloudops-validation
+
+kubectl --context kind-cloudops-dev delete pvc storage-validation -n cloudops-validation
+
+kubectl --context kind-cloudops-dev get deployment,pod,service,pvc -n cloudops-validation
+
+kubectl --context kind-cloudops-dev get nodes
+```
+
+Verify that the temporary persistent volume has also been removed.
+Retain the validation namespace and reusable configuration manifests.
+
+These procedures establish the locally validated Kubernetes foundation.
+They do not deploy CloudOps ServiceDesk application components or create
+AWS infrastructure.
+
+Implementation evidence is recorded in Figures 183-185.
+
 ## 13. Troubleshooting
 
 ### 13.1 Docker and Container Services
@@ -1172,6 +1337,7 @@ Historical revision descriptions are retained as records of earlier development 
 | 1.6 | Updated enterprise infrastructure progress to include completed AWS networking, security groups, EC2 deployment, Apache web server provisioning and infrastructure verification. |
 | 1.7 | Reconciled the Getting Started guide with the current application dependencies, environment configuration, Docker architecture, database migration procedures, automated testing, container security, previously validated AWS infrastructure, Ansible, GitHub Actions, GHCR, OIDC and Amazon ECR. Corrected documentation references and distinguished implemented functionality from outstanding development and acceptance activities. |
 | 1.8 | Updated PostgreSQL migration testing guidance and database remediation acceptance status. |
+| 1.9 | Added repeatable Kind cluster setup, Calico installation, networking and persistent storage validation, and controlled resource cleanup. |
 
 ---
 

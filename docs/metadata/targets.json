@@ -204,6 +204,10 @@
             {
               "version": "2.21",
               "description": "Added Figure 182 documenting PostgreSQL database consistency remediation, backup and recovery validation, complete Alembic migration lifecycle testing, record preservation, automated PostgreSQL migration validation and successful execution of 299 application tests and 47 documentation regression tests."
+            },
+            {
+              "version": "2.22",
+              "description": "Added Figures 183-185 documenting local Kubernetes Foundations validation, multi-node Kind provisioning, Calico networking, cross-node connectivity, internal DNS, persistent storage and automatic workload recovery. Production deployment and remote repository validation remain outstanding."
             }
           ]
         }

@@ -343,9 +343,32 @@ I maintain implementation evidence, technical documentation and source changes a
 
 ### 13.1 Kubernetes and GitOps
 
-Kubernetes is planned for container orchestration, service discovery, scaling and workload recovery. Helm and Argo CD are planned for repeatable deployment configuration and GitOps-based reconciliation.
+I implemented and locally validated a multi-node Kubernetes
+development environment using Kind. The cluster consists of one
+control plane and two worker nodes running Kubernetes 1.36.4.
 
-The existing Kubernetes directory is reserved for future implementation. A running Kubernetes cluster, EKS deployment and automated GitOps release are not classified as completed.
+The architecture uses containerd as its container runtime, Calico
+3.33.1 for container networking, CoreDNS for internal service
+discovery and the existing local-path provisioner for persistent
+storage.
+
+The Kubernetes API server is bound to the local loopback interface.
+The pod network uses `10.244.0.0/16`, while the service network uses
+`10.96.0.0/12`. Calico provides VXLAN-based cross-node networking.
+
+I validated declarative workload deployment, internal ClusterIP
+Services, cross-node HTTP communication, DNS resolution, dynamic
+storage provisioning and persistent data preservation after automatic
+pod replacement.
+
+The reusable cluster and validation manifests are maintained under
+`kubernetes/cluster/` and `kubernetes/validation/`.
+
+CloudOps ServiceDesk application deployment into Kubernetes, workload
+scaling, comprehensive network policy enforcement, Helm packaging,
+Argo CD integration, Amazon EKS and production deployment remain
+outstanding. The local storage validation does not establish
+replicated storage or node-failure recovery.
 
 ### 13.2 Observability
 
@@ -403,6 +426,6 @@ Source declarations do not establish live deployment or operational acceptance.
 
 ## 15. Document Status
 
-This architecture document is actively maintained. Its current scope covers the application foundation, containerized runtime, previously validated AWS infrastructure, configuration management, automated testing, container hardening and secure dual-registry delivery.
+This architecture document is actively maintained. Its current scope covers the application foundation, containerized runtime, previously validated AWS infrastructure, configuration management, automated testing, container hardening, secure dual-registry delivery and locally validated Kubernetes Foundations.
 
 Future architecture components will be incorporated after implementation and verification rather than being presented as completed in advance.

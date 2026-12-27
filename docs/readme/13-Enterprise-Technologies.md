@@ -158,7 +158,28 @@ Status: Previously validated cost-management practices.
 
 ## 18. Container Orchestration and GitOps
 
-The original enterprise roadmap includes Kubernetes, Helm, Argo CD and production deployment. Amazon EKS remains a potential AWS orchestration platform. Service discovery, scaling, self-healing, deployment strategies and workload availability require implementation and validation.
+The original enterprise roadmap includes Kubernetes, Helm, Argo CD
+and production deployment.
+
+I have locally validated Kubernetes Foundations using Kind,
+containerd, Calico and CoreDNS.
+
+Completed validation includes:
+
+- Multi-node Kubernetes provisioning and administration.
+- Declarative Deployments, Pods and Services.
+- Cross-node networking and internal service discovery.
+- Dynamic persistent storage provisioning.
+- Automatic pod replacement and persistent data preservation.
+- Controlled validation workload and storage cleanup.
+
+CloudOps ServiceDesk Kubernetes deployment, application scaling,
+advanced deployment strategies, network policy enforcement, Helm
+release management and GitOps automation remain outstanding.
+
+Amazon EKS remains a potential AWS orchestration platform, subject
+to architecture, security and cost evaluation. Local Kind validation
+does not represent production or multi-region availability.
 
 Status: Planned.
 
@@ -260,6 +281,7 @@ This section is generated from the project metadata and repository source invent
 | 1.0 | Initial enterprise technologies documentation created. |
 | 1.1 | Added Artificial Intelligence engineering, Docker, Docker Compose, Infrastructure as Code (Terraform), AWS cloud infrastructure provisioning, enterprise security enhancements and updated implementation status across all engineering disciplines. |
 | 1.2 | Reconstructed technology coverage through ECR delivery, including Ansible, testing, container hardening, CI/CD, OIDC, FinOps, verified dependencies and documentation automation roadmap. Clarified implementation boundaries and outstanding acceptance requirements. |
+| 1.3 | Recorded locally validated Kubernetes Foundations, including Kind, Calico, CoreDNS, persistent storage and workload recovery. Production orchestration and GitOps remain outstanding. |
 
 ## 25. Document Status
 

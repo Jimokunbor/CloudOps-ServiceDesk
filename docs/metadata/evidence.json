@@ -1639,6 +1639,33 @@
       "display": "image",
       "caption_markdown": "I reconciled PostgreSQL database enumerations with the SQLAlchemy application models and validated the complete Alembic migration lifecycle. I verified database recovery, record-preserving migrations, unsupported status rejection, transaction rollback and database reconstruction. The original database was successfully migrated to revision 202612250001 with zero schema differences and preservation of both user records and the existing ticket record. The local regression suites completed with 299 application tests and 47 documentation automation tests passing. I also implemented automated PostgreSQL migration validation as a CI/CD quality gate. At the time of this local evidence capture, remote acceptance was pending. Remote validation subsequently completed successfully in CI/CD run 51702622468 and Documentation CI run 51702622338.",
       "verification": "locally_validated"
+    },
+    {
+      "number": 183,
+      "title": "Kubernetes Multi-Node Cluster Validation",
+      "path": "screenshots/01-backend/183-Kubernetes-Multi-Node-Cluster-Validation.png",
+      "alt_text": "Kubernetes Multi-Node Cluster Validation",
+      "display": "image",
+      "caption_markdown": "I provisioned and validated a three-node Kubernetes development cluster using Kind and Calico. All three nodes were Ready, Calico components were healthy, three networking agents and two CoreDNS replicas were available, and the configured pod network and default local storage class were verified.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 184,
+      "title": "Kubernetes Cross-Node Connectivity and DNS Validation",
+      "path": "screenshots/01-backend/184-Kubernetes-Cross-Node-Connectivity-and-DNS-Validation.png",
+      "alt_text": "Kubernetes Cross-Node Connectivity and DNS Validation",
+      "display": "image",
+      "caption_markdown": "I deployed synthetic HTTP server and client workloads on separate worker nodes. Direct pod communication, ClusterIP service routing, fully qualified DNS resolution and short service name connectivity passed successfully, confirming functional internal Kubernetes networking.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 185,
+      "title": "Kubernetes Persistent Storage and Workload Recovery Validation",
+      "path": "screenshots/01-backend/185-Kubernetes-Persistent-Storage-and-Workload-Recovery-Validation.png",
+      "alt_text": "Kubernetes Persistent Storage and Workload Recovery Validation",
+      "display": "image",
+      "caption_markdown": "I deliberately deleted a temporary storage validation pod and verified automatic replacement by the Deployment controller. The original PersistentVolumeClaim and PersistentVolume were preserved, and the replacement pod recovered identical stored data. This demonstrates local persistent storage and pod recovery, not replicated storage or node-failure recovery.",
+      "verification": "locally_validated"
     }
   ]
 }

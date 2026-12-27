@@ -1348,15 +1348,33 @@ I reconciled PostgreSQL database enumerations with the SQLAlchemy application mo
 
 ![PostgreSQL Database Consistency and Migration Lifecycle Validation](../../screenshots/01-backend/182-PostgreSQL-Database-Consistency-Validation.png)
 
+### Figure 183. Kubernetes Multi-Node Cluster Validation
+
+I provisioned and validated a three-node Kubernetes development cluster using Kind and Calico. All three nodes were Ready, Calico components were healthy, three networking agents and two CoreDNS replicas were available, and the configured pod network and default local storage class were verified.
+
+![Kubernetes Multi-Node Cluster Validation](../../screenshots/01-backend/183-Kubernetes-Multi-Node-Cluster-Validation.png)
+
+### Figure 184. Kubernetes Cross-Node Connectivity and DNS Validation
+
+I deployed synthetic HTTP server and client workloads on separate worker nodes. Direct pod communication, ClusterIP service routing, fully qualified DNS resolution and short service name connectivity passed successfully, confirming functional internal Kubernetes networking.
+
+![Kubernetes Cross-Node Connectivity and DNS Validation](../../screenshots/01-backend/184-Kubernetes-Cross-Node-Connectivity-and-DNS-Validation.png)
+
+### Figure 185. Kubernetes Persistent Storage and Workload Recovery Validation
+
+I deliberately deleted a temporary storage validation pod and verified automatic replacement by the Deployment controller. The original PersistentVolumeClaim and PersistentVolume were preserved, and the replacement pod recovered identical stored data. This demonstrates local persistent storage and pod recovery, not replicated storage or node-failure recovery.
+
+![Kubernetes Persistent Storage and Workload Recovery Validation](../../screenshots/01-backend/185-Kubernetes-Persistent-Storage-and-Workload-Recovery-Validation.png)
+
 <!-- END GENERATED: evidence-register -->
 
 ## 13. Planned Work and Pending Validation
 
 <!-- BEGIN GENERATED: current-status -->
 
-I have registered 182 technical evidence records, covering Figures 1-182.
+I have registered 185 technical evidence records, covering Figures 1-185.
 
-The next available evidence number is 183.
+The next available evidence number is 186.
 
 ### Current Validation Status
 
@@ -1373,7 +1391,6 @@ The next available evidence number is 183.
 - Continued vulnerability monitoring and remediation.
 - Production security acceptance.
 - Ongoing confidentiality review of remaining historical evidence.
-- Kubernetes environment and cluster validation.
 - CloudOps ServiceDesk Kubernetes deployment.
 - Workload reliability and security validation.
 - Helm packaging and release validation.
@@ -1437,6 +1454,7 @@ I only record milestones as completed when their implementation and validation h
 | 2.19 | Added Figure 180 documenting successful remote GitHub Actions documentation CI execution, regression testing and documentation consistency validation. |
 | 2.20 | Added Figure 181 documenting application security remediation, centralized authorization, secure authentication and registration, AI and ticket API protection, and successful local execution of 299 application tests and 47 documentation regression tests. |
 | 2.21 | Added Figure 182 documenting PostgreSQL database consistency remediation, backup and recovery validation, complete Alembic migration lifecycle testing, record preservation, automated PostgreSQL migration validation and successful execution of 299 application tests and 47 documentation regression tests. |
+| 2.22 | Added Figures 183-185 documenting local Kubernetes Foundations validation, multi-node Kind provisioning, Calico networking, cross-node connectivity, internal DNS, persistent storage and automatic workload recovery. Production deployment and remote repository validation remain outstanding. |
 
 ## 17. Document Status
 

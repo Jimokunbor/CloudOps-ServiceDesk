@@ -324,7 +324,7 @@ Registry publication does not establish production application deployment.
 | Engineering phase | 7 |
 | Documentation phase | 11 |
 | Current milestone | container-orchestration |
-| Last reviewed | 2026-12-25 |
+| Last reviewed | 2026-12-27 |
 
 <!-- END GENERATED: documentation-sync -->
 

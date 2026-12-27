@@ -19,6 +19,40 @@ The FastAPI application runs in a Python virtual environment with dependencies m
 
 Local validation has included Swagger UI, authentication, ticket operations and health endpoint checks. The application also includes structured logging and a background processing foundation. Detailed setup instructions belong in [Getting Started](17-Getting-Started.md).
 
+### Local Kubernetes Development Environment
+
+I provisioned a development Kubernetes cluster named `cloudops-dev`
+using Kind on Docker Desktop.
+
+The cluster contains one control plane and two worker nodes, with
+Calico networking, CoreDNS, containerd and a local-path storage
+provisioner.
+
+The version-controlled cluster configuration is located in:
+
+- `kubernetes/cluster/kind-config.yaml`
+- `kubernetes/cluster/calico-installation.yaml`
+
+I validated the deployment environment using isolated synthetic
+workloads before introducing CloudOps ServiceDesk application
+components.
+
+Validation included internal HTTP communication, service routing,
+DNS resolution, dynamic volume allocation and persistent data
+preservation following automatic pod replacement.
+
+Temporary test workloads and their dedicated storage were removed.
+The healthy cluster remains available for the application deployment
+stage.
+
+The environment has one control plane and node-dependent local
+storage. It does not provide production control-plane high availability,
+replicated storage or multi-region failover.
+
+CloudOps ServiceDesk application deployment into Kubernetes has not
+yet been performed. Amazon EKS and production deployment remain subject
+to subsequent architecture, security and cost evaluation.
+
 ## 4. Docker Compose Deployment
 
 I implemented a multi-container development environment using Docker Compose.
@@ -219,6 +253,7 @@ Registry publication does not establish production application deployment.
 | 1.0 | Initial deployment documentation created. |
 | 1.1 | Added Docker deployment, Docker Compose, Infrastructure as Code (Terraform), AWS infrastructure provisioning, Amazon VPC networking, EC2 deployment, deployment workflow and updated enterprise deployment roadmap. |
 | 1.2 | Reconstructed deployment documentation through Ansible, container hardening, automated testing, GitHub Actions, GHCR, OIDC and ECR; distinguished verified delivery, historical infrastructure and planned production deployment. |
+| 1.3 | Documented the local Kubernetes development environment and distinguished infrastructure validation from application deployment. |
 
 ## 19. Document Status
 
