@@ -544,8 +544,9 @@ automatic pod replacement and resource cleanup validation also passed.
 Implementation evidence: Figures 183-185 in the
 [Technical Evidence Register](readme/19-Screenshots.md).
 
-Remote repository validation and production deployment acceptance
-remain separate activities.
+Remote repository CI/CD validation for source commit `d1c8296`
+passed successfully. Kubernetes-specific automated CI testing and
+production deployment acceptance remain separate activities.
 
 #### PLT-002 - CloudOps ServiceDesk Kubernetes Deployment
 

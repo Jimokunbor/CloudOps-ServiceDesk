@@ -238,8 +238,8 @@ This section is generated from the project metadata and repository source invent
 | --- | --- |
 | ECR repository | cloudops-servicedesk |
 | AWS region | eu-west-1 |
-| Source commit | 0fbc191 |
-| Workflow run ID | 51702622468 |
+| Source commit | d1c8296 |
+| Workflow run ID | 52037055011 |
 | Milestone status | accepted with residual risk |
 
 Registry publication does not establish production application deployment.
