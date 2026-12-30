@@ -252,7 +252,7 @@ Figures 186-200 document the implementation. Figure 192 provides a
 supporting technical architecture illustration.
 
 Local Kubernetes execution remains separate from GitHub Actions
-container delivery. Remote repository acceptance is pending, and
+container delivery. Remote repository acceptance passed for commit dac2c9b, and
 automated Kubernetes CI, Helm and Argo CD remain outstanding.
 
 ## 16. Related Documentation
@@ -297,6 +297,7 @@ This section is generated from the project metadata and repository source invent
 | 1.3 | Added the PostgreSQL migration validation job, isolated service container and mandatory container delivery quality gate. |
 | 1.4 | Recorded locally validated Kubernetes Foundations, networking, persistent storage, workload recovery and remaining platform engineering activities. |
 | 1.5 | Recorded local Kubernetes application deployment, migration Jobs, immutable image consumption, functional testing, Ingress routing and targeted security validation. |
+| 1.6 | Recorded successful PLT-002 remote CI/CD and container delivery validation while preserving the local Kubernetes deployment scope. |
 
 ## 18. Document Status
 
