@@ -44,7 +44,7 @@
           "roadmap_phases": [
             7
           ],
-          "status": "planned",
+          "status": "validated",
           "activities": [
             "Deploy FastAPI and integrate GHCR container images",
             "Deploy PostgreSQL with persistent storage",
@@ -250,7 +250,7 @@
     "engineering_phase": 7,
     "documentation_phase": 11,
     "current_milestone": "container-orchestration",
-    "last_reviewed": "2026-12-27",
+    "last_reviewed": "2026-12-29",
     "latest_delivery": {
       "source_commit": "d1c8296",
       "workflow_run_id": "52037055011",
@@ -416,6 +416,98 @@
       },
       "kubernetes_cluster_validation_scope": "local",
       "automated_kubernetes_ci": "planned"
+    },
+    "kubernetes_application_deployment_validation": {
+      "validation_date": "2026-12-29",
+      "validation_status": "validated",
+      "acceptance_scope": "local_development",
+      "requirement_id": "PLT-002",
+      "cluster_name": "cloudops-dev",
+      "application_namespace": "cloudops-app",
+      "ingress_namespace": "cloudops-ingress",
+      "kubernetes_version": "1.36.4",
+      "application_image_source_commit": "d1c82965879b2ae1ceff80436531a1e8898ef571",
+      "application_image_digest": "sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36",
+      "application_version": "1.0.0",
+      "database_engine": "PostgreSQL 17.11",
+      "migration_revision": "202612250001",
+      "schema_differences": 0,
+      "redis_version": "7.4.10",
+      "celery_version": "5.5.3",
+      "nginx_version": "1.31.3",
+      "traefik_version": "3.8.3",
+      "ingress_hostname": "cloudops.localhost",
+      "operational_workloads": {
+        "cloudops-api": "ready",
+        "celery-worker": "ready",
+        "cloudops-nginx": "ready",
+        "postgres": "ready",
+        "redis": "ready",
+        "traefik": "ready"
+      },
+      "persistent_storage_claims_preserved": 2,
+      "network_policies_validated": 4,
+      "registered_api_paths": 15,
+      "synthetic_test_identities": 5,
+      "application_roles_validated": 4,
+      "acceptance_criteria": {
+        "application_workload_health": "passed",
+        "application_and_database_connectivity": "passed",
+        "database_persistence_and_migrations": "passed",
+        "sensitive_configuration_exclusion": "passed"
+      },
+      "additional_validation": {
+        "postgresql_role_separation": "passed",
+        "transactional_database_migration": "passed",
+        "database_schema_consistency": "passed",
+        "postgresql_pod_recovery": "passed",
+        "redis_network_isolation": "passed",
+        "redis_aof_persistence": "passed",
+        "celery_cross_node_task_processing": "passed",
+        "fastapi_cross_node_connectivity": "passed",
+        "fastapi_egress_isolation": "passed",
+        "authentication_and_rbac": "passed",
+        "ticket_lifecycle": "passed",
+        "dashboard_functionality": "passed",
+        "nginx_reverse_proxy": "passed",
+        "nginx_egress_isolation": "passed",
+        "traefik_rbac_isolation": "passed",
+        "ingress_http_routing": "passed",
+        "ingress_request_hardening": "passed",
+        "traefik_egress_isolation": "passed",
+        "synthetic_record_cleanup": "passed",
+        "temporary_job_cleanup": "passed",
+        "targeted_credential_audit": "passed"
+      },
+      "remote_repository_validation": "pending",
+      "automated_kubernetes_ci": "planned",
+      "production_acceptance": "outstanding",
+      "application_source_modified": false,
+      "aws_resources_modified": false,
+      "additional_aws_costs": false,
+      "evidence": [
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200
+      ],
+      "application_tests_passed": 299,
+      "documentation_tests_passed": 47,
+      "kubernetes_yaml_files_validated": 23,
+      "dependency_consistency": "passed",
+      "documentation_consistency": "passed",
+      "git_diff_validation": "passed"
     }
   },
   "milestones": [
@@ -541,9 +633,8 @@
         7
       ],
       "status": "in_progress",
-      "summary": "Kubernetes Foundations has been locally validated using a three-node Kind development cluster, Calico networking, internal DNS, declarative workload deployment, cross-node communication, persistent storage, automatic workload recovery and controlled validation resource cleanup. CloudOps ServiceDesk deployment, workload reliability, security, Helm and GitOps implementation remain outstanding. Remote repository validation of commit d1c8296 passed documentation CI, application validation, PostgreSQL migration validation and container delivery. Kubernetes-specific automated CI testing remains planned.",
+      "summary": "Kubernetes Foundations and CloudOps ServiceDesk application deployment have been locally validated on the three-node Kind development cluster. FastAPI, PostgreSQL, Redis, Celery, Nginx and Traefik are operational. Database migrations, persistent storage, cross-node connectivity, application authentication, RBAC, ticket lifecycle, local Ingress routing and targeted network isolation passed validation. PLT-002 remote repository acceptance remains pending. Reliability, advanced security, Helm, GitOps and production acceptance remain outstanding.",
       "outstanding": [
-        "CloudOps ServiceDesk Kubernetes deployment",
         "Workload reliability and security validation",
         "Helm packaging and release validation",
         "Argo CD, GitOps and CI/CD integration"
@@ -551,7 +642,22 @@
       "evidence": [
         183,
         184,
-        185
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200
       ]
     },
     {

@@ -1666,6 +1666,141 @@
       "display": "image",
       "caption_markdown": "I deliberately deleted a temporary storage validation pod and verified automatic replacement by the Deployment controller. The original PersistentVolumeClaim and PersistentVolume were preserved, and the replacement pod recovered identical stored data. This demonstrates local persistent storage and pod recovery, not replicated storage or node-failure recovery.",
       "verification": "locally_validated"
+    },
+    {
+      "number": 186,
+      "title": "Kubernetes PostgreSQL Deployment and Role Validation",
+      "path": "screenshots/01-backend/186-Kubernetes-PostgreSQL-Deployment-and-Role-Validation.png",
+      "alt_text": "Kubernetes PostgreSQL Deployment and Role Validation",
+      "display": "image",
+      "caption_markdown": "I validated PostgreSQL deployment, administrator and application role separation, application schema permissions, transactional data integrity and rollback through an isolated Kubernetes Job.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 187,
+      "title": "Kubernetes Alembic Database Migration Validation",
+      "path": "screenshots/01-backend/187-Kubernetes-Alembic-Database-Migration-Validation.png",
+      "alt_text": "Kubernetes Alembic Database Migration Validation",
+      "display": "image",
+      "caption_markdown": "I executed the initial Alembic migration lifecycle through a controlled Kubernetes Job using the immutable GHCR application image. The migration transaction committed successfully.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 188,
+      "title": "Kubernetes PostgreSQL Persistence and Recovery Validation",
+      "path": "screenshots/01-backend/188-Kubernetes-PostgreSQL-Persistence-and-Recovery-Validation.png",
+      "alt_text": "Kubernetes PostgreSQL Persistence and Recovery Validation",
+      "display": "image",
+      "caption_markdown": "I replaced the PostgreSQL Pod and verified preservation of the original persistent volume, committed recovery marker, migration revision and application records.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 189,
+      "title": "Kubernetes Redis Network Policy and Access Isolation Validation",
+      "path": "screenshots/01-backend/189-Kubernetes-Redis-Network-Policy-and-Access-Isolation-Validation.png",
+      "alt_text": "Kubernetes Redis Network Policy and Access Isolation Validation",
+      "display": "image",
+      "caption_markdown": "I confirmed that Redis permitted the authorized same-namespace client while rejecting unauthorized same-namespace and cross-namespace connectivity.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 190,
+      "title": "Kubernetes Redis Persistence and Recovery Validation",
+      "path": "screenshots/01-backend/190-Kubernetes-Redis-Persistence-and-Recovery-Validation.png",
+      "alt_text": "Kubernetes Redis Persistence and Recovery Validation",
+      "display": "image",
+      "caption_markdown": "I validated Redis append-only persistence using a committed synthetic recovery marker. The replacement Pod recovered the original record from the preserved persistent volume.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 191,
+      "title": "Kubernetes Celery Asynchronous Task Processing Validation",
+      "path": "screenshots/01-backend/191-Kubernetes-Celery-Asynchronous-Task-Processing-Validation.png",
+      "alt_text": "Kubernetes Celery Asynchronous Task Processing Validation",
+      "display": "image",
+      "caption_markdown": "I submitted an asynchronous notification task from one Kubernetes worker node and verified execution on another node by the Celery worker, including task result retrieval from Redis.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 192,
+      "title": "Kubernetes Verified Celery Execution Architecture",
+      "path": "screenshots/01-backend/192-Kubernetes-Verified-Celery-Execution-Architecture.png",
+      "alt_text": "Kubernetes Verified Celery Execution Architecture",
+      "display": "image",
+      "caption_markdown": "This technical architecture illustration documents the verified Celery execution flow supported by Figure 191. It is an explanatory diagram, not an independent runtime screenshot.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 193,
+      "title": "Kubernetes FastAPI Deployment and Dependency Validation",
+      "path": "screenshots/01-backend/193-Kubernetes-FastAPI-Deployment-and-Dependency-Validation.png",
+      "alt_text": "Kubernetes FastAPI Deployment and Dependency Validation",
+      "display": "image",
+      "caption_markdown": "I deployed FastAPI from the verified GHCR image and validated non-root execution, internal HTTP availability, PostgreSQL connectivity, Redis connectivity and the application API inventory.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 194,
+      "title": "Kubernetes API Connectivity and DNS Validation",
+      "path": "screenshots/01-backend/194-Kubernetes-API-Connectivity-and-DNS-Validation.png",
+      "alt_text": "Kubernetes API Connectivity and DNS Validation",
+      "display": "image",
+      "caption_markdown": "I verified cross-node FastAPI connectivity through the short Service hostname, fully qualified Kubernetes DNS name and ClusterIP address.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 195,
+      "title": "Kubernetes API Egress Validation",
+      "path": "screenshots/01-backend/195-Kubernetes-API-Egress-Validation.png",
+      "alt_text": "Kubernetes API Egress Validation",
+      "display": "image",
+      "caption_markdown": "I verified permitted FastAPI connections to PostgreSQL and Redis while a controlled, unauthorized HTTP destination was blocked through both DNS and ClusterIP access.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 196,
+      "title": "Kubernetes API Functional Validation",
+      "path": "screenshots/01-backend/196-Kubernetes-API-Functional-Validation.png",
+      "alt_text": "Kubernetes API Functional Validation",
+      "display": "image",
+      "caption_markdown": "I validated application registration, JWT authentication, all four roles, ticket ownership isolation, assignment, lifecycle transitions, dashboard accuracy and administrative deletion. Synthetic records were removed after testing.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 197,
+      "title": "Kubernetes Nginx Validation",
+      "path": "screenshots/01-backend/197-Kubernetes-Nginx-Validation.png",
+      "alt_text": "Kubernetes Nginx Validation",
+      "display": "image",
+      "caption_markdown": "I validated Nginx reverse proxy routing from an independent Kubernetes client, matching direct and proxied OpenAPI responses and preserving application authentication requirements.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 198,
+      "title": "Kubernetes Ingress Validation",
+      "path": "screenshots/01-backend/198-Kubernetes-Ingress-Validation.png",
+      "alt_text": "Kubernetes Ingress Validation",
+      "display": "image",
+      "caption_markdown": "I verified local HTTP access through Traefik, the ExternalName Service, Nginx and FastAPI. Unregistered hostnames, ambiguous headers and encoded reserved path characters were rejected.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 199,
+      "title": "Kubernetes Ingress Network Isolation",
+      "path": "screenshots/01-backend/199-Kubernetes-Ingress-Network-Isolation.png",
+      "alt_text": "Kubernetes Ingress Network Isolation",
+      "display": "image",
+      "caption_markdown": "I verified that Traefik could reach the Kubernetes API and Nginx while direct connectivity to PostgreSQL, Redis and FastAPI was blocked in the tested scenarios.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 200,
+      "title": "Kubernetes Nginx Network Isolation",
+      "path": "screenshots/01-backend/200-Kubernetes-Nginx-Network-Isolation.png",
+      "alt_text": "Kubernetes Nginx Network Isolation",
+      "display": "image",
+      "caption_markdown": "I verified that Nginx could reach FastAPI while direct access to PostgreSQL, Redis and the Kubernetes API was blocked. Normal application connectivity remained available afterward.",
+      "verification": "locally_validated"
     }
   ]
 }

@@ -1,0 +1,129 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: api-connectivity-validation
+  namespace: cloudops-app
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
+
+  template:
+    metadata:
+      labels:
+        app: api-connectivity-validation
+
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      # Ensure the validation client runs on another worker node.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: cloudops-api
+              topologyKey: kubernetes.io/hostname
+
+      containers:
+        - name: api-client
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+          env:
+            - name: CLIENT_NODE
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+
+          command:
+            - python
+            - -u
+            - -c
+            - |
+              import json
+              import os
+              import socket
+              import urllib.request
+
+
+              print("=== CROSS-POD APPLICATION CONNECTIVITY ===")
+              print("Client node: " + os.environ["CLIENT_NODE"])
+
+              service = "app.cloudops-app.svc.cluster.local"
+
+              short_ip = socket.gethostbyname("app")
+              full_ip = socket.gethostbyname(service)
+
+              print("Short Service hostname: app")
+              print("Full Service hostname: " + service)
+              print("Resolved Service IP: " + full_ip)
+
+              if short_ip != full_ip:
+                  raise RuntimeError("Service DNS address mismatch.")
+
+              print("Kubernetes Service DNS resolution: PASSED")
+
+              # Use OpenAPI to avoid the health endpoint's task side effect.
+              targets = [
+                  ("Short Service hostname", "app"),
+                  ("Fully qualified Service hostname", service),
+                  ("Direct ClusterIP Service address", full_ip),
+              ]
+
+              for description, host in targets:
+
+                  url = f"http://{host}:8000/openapi.json"
+
+                  with urllib.request.urlopen(
+                      url, timeout=10
+                  ) as response:
+
+                      if response.status != 200:
+                          raise RuntimeError("Unexpected HTTP status.")
+
+                      schema = json.load(response)
+
+                  if schema["info"]["title"] != "CloudOps ServiceDesk":
+                      raise RuntimeError("Unexpected application identity.")
+
+                  if len(schema["paths"]) != 15:
+                      raise RuntimeError("Unexpected API route inventory.")
+
+                  print(f"{description}: HTTP 200")
+                  print(f"{description} validation: PASSED")
+
+              print("\n=== APPLICATION CONNECTIVITY SUMMARY ===")
+              print("Application identity: VERIFIED")
+              print("API route inventory: VERIFIED")
+              print("ClusterIP routing: PASSED")
+              print("Internal HTTP connectivity: PASSED")
+              print("Application credentials injected: None")
+              print("Health endpoint invoked: No")
+              print("Background tasks submitted: None")
+
+              print("API CROSS-POD CONNECTIVITY VALIDATION: PASSED")

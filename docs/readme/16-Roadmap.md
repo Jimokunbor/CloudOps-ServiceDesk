@@ -341,6 +341,18 @@ Acceptance criteria:
 - Database persistence and migration execution verified.
 - Sensitive configuration excluded from version control.
 
+**Local validation status:** Validated (29 December 2026).
+
+**Acceptance criteria:** 4/4 satisfied.
+
+I deployed and validated all six application and ingress workloads,
+PostgreSQL migrations and persistent storage, Redis and Celery,
+FastAPI functional operations, Nginx, Traefik Ingress, targeted
+network isolation and credential exclusion.
+
+Evidence: Figures 186-200. Remote repository acceptance is pending.
+Production acceptance remains outstanding.
+
 ##### Stage 3 - Kubernetes Reliability and Scalability
 
 Original roadmap phase alignment: 7, 10.
@@ -670,7 +682,7 @@ This section is generated from the project metadata and repository source invent
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
 | Application Security Remediation | 2, 10 | validated | Not specified |
 | Database Consistency Remediation | 3, 10 | validated | Not specified |
-| Kubernetes, Helm and Argo CD | 7 | in progress | CloudOps ServiceDesk Kubernetes deployment; Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
+| Kubernetes, Helm and Argo CD | 7 | in progress | Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
 
 ### Development checkpoint
@@ -680,7 +692,7 @@ This section is generated from the project metadata and repository source invent
 | Engineering phase | 7 |
 | Documentation phase | 11 |
 | Current milestone | container-orchestration |
-| Last reviewed | 2026-12-27 |
+| Last reviewed | 2026-12-29 |
 
 <!-- END GENERATED: documentation-sync -->
 
@@ -702,6 +714,7 @@ Historical revision descriptions are retained as records of earlier development 
 | 1.9 | Registered the staged Kubernetes and platform engineering execution plan with employer-aligned objectives, acceptance criteria and original phase alignment. |
 | 1.10 | Recorded Kubernetes Foundations local acceptance and evidence Figures 183-185 while preserving the original 14 roadmap phases and nine platform engineering stages. |
 | 1.11 | Recorded successful remote repository CI/CD acceptance of Kubernetes Foundations commit d1c8296. Preserved the local validation scope and outstanding production acceptance. |
+| 1.12 | Recorded PLT-002 local Kubernetes application deployment acceptance and Figures 186-200, preserving the original 14 roadmap phases and nine implementation stages. |
 
 ## Document Status
 

@@ -1,0 +1,426 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: api-functional-validation
+  namespace: cloudops-app
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app: api-functional-validation
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+
+      # Run the validation client on a different node from the API.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: cloudops-api
+              topologyKey: kubernetes.io/hostname
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: validation-client
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: cloudops-secret
+                  key: DATABASE_URL
+
+          command: ["python", "-c"]
+          args:
+            - |
+              import json
+              import os
+              import secrets
+              import sys
+              import uuid
+              import urllib.request
+              import urllib.parse
+              import urllib.error
+
+              from sqlalchemy import create_engine, text
+              from sqlalchemy.engine import make_url
+
+              base_url = "http://app:8000"
+              marker = uuid.uuid4().hex
+              actors = ["owner", "other", "technician", "manager", "admin"]
+              accounts = {
+                  actor: {
+                      "full_name": f"Validation {actor} {marker}",
+                      "email": f"validation-{marker}-{actor}@example.com",
+                      "password": secrets.token_urlsafe(24)
+                  }
+                  for actor in actors
+              }
+
+              title = f"Kubernetes validation {marker}"
+              edited_title = f"Updated Kubernetes validation {marker}"
+
+              def verify(condition, label):
+                  print(f"{label}: {'PASSED' if condition else 'FAILED'}")
+                  if not condition:
+                      raise RuntimeError(label)
+
+              opener = urllib.request.build_opener(
+                  urllib.request.ProxyHandler({})
+              )
+
+              def request(method, path, expected, label,
+                          token=None, payload=None, form=False):
+                  headers = {}
+
+                  if token:
+                      headers["Authorization"] = f"Bearer {token}"
+
+                  data = None
+
+                  if payload is not None:
+                      if form:
+                          data = urllib.parse.urlencode(payload).encode()
+                          headers["Content-Type"] = "application/x-www-form-urlencoded"
+                      else:
+                          data = json.dumps(payload).encode()
+                          headers["Content-Type"] = "application/json"
+
+                  req = urllib.request.Request(
+                      base_url + path,
+                      data=data,
+                      headers=headers,
+                      method=method
+                  )
+
+                  try:
+                      with opener.open(req, timeout=15) as response:
+                          code = response.status
+                          body = response.read()
+                  except urllib.error.HTTPError as error:
+                      code = error.code
+                      body = b""
+
+                  verify(
+                      code == expected,
+                      f"{label} (HTTP {code}, expected {expected})"
+                  )
+
+                  return json.loads(body) if body else None
+
+              url = make_url(os.environ["DATABASE_URL"])
+
+              verify(
+                  url.host == "postgres"
+                  and url.database == "cloudops_k8s_db"
+                  and url.username == "cloudops_app",
+                  "Database target configuration"
+              )
+
+              engine = create_engine(
+                  url, echo=False, hide_parameters=True
+              )
+
+              def verify_baseline():
+                  with engine.connect() as conn:
+                      identity = conn.execute(text(
+                          "SELECT current_database(), current_user"
+                      )).one()
+
+                      verify(
+                          tuple(identity) == ("cloudops_k8s_db", "cloudops_app"),
+                          "Database identity"
+                      )
+
+                      revision = conn.execute(text(
+                          "SELECT version_num FROM alembic_version"
+                      )).scalar_one()
+
+                      verify(revision == "202612250001", "Migration revision")
+
+                      for table in ("users", "tickets"):
+                          count = conn.execute(
+                              text(f"SELECT COUNT(*) FROM {table}")
+                          ).scalar_one()
+                          verify(count == 0, f"{table} empty baseline")
+
+              def validate():
+                  print("=== AUTHENTICATION VALIDATION ===")
+
+                  request("GET", "/auth/me", 401,
+                          "Unauthenticated access rejected")
+
+                  request("GET", "/tickets/", 401,
+                          "Unauthenticated ticket access rejected")
+
+                  ids = {}
+                  tokens = {}
+
+                  for actor, account in accounts.items():
+                      result = request(
+                          "POST", "/auth/register", 200,
+                          f"{actor} registration", payload=account
+                      )
+                      ids[actor] = str(uuid.UUID(result["id"]))
+
+                  request("POST", "/auth/register", 409,
+                          "Duplicate registration rejected",
+                          payload=accounts["owner"])
+
+                  # Provision privileged synthetic roles only for this test.
+                  with engine.begin() as conn:
+                      for actor in ("technician", "manager", "admin"):
+                          updated = conn.execute(text(
+                              "UPDATE users SET role = CAST(:role AS userrole) "
+                              "WHERE id = CAST(:id AS uuid) "
+                              "AND email = :email AND full_name = :name "
+                              "AND role = 'USER'"
+                          ), {
+                              "role": actor.upper(),
+                              "id": ids[actor],
+                              "email": accounts[actor]["email"],
+                              "name": accounts[actor]["full_name"]
+                          })
+
+                          verify(updated.rowcount == 1,
+                                 f"Synthetic {actor} role provisioned")
+
+                  request(
+                      "POST", "/auth/login", 401,
+                      "Invalid password rejected",
+                      payload={
+                          "username": accounts["owner"]["email"],
+                          "password": secrets.token_urlsafe(24)
+                      },
+                      form=True
+                  )
+
+                  for actor, account in accounts.items():
+                      result = request(
+                          "POST", "/auth/login", 200,
+                          f"{actor} login",
+                          payload={
+                              "username": account["email"],
+                              "password": account["password"]
+                          },
+                          form=True
+                      )
+
+                      tokens[actor] = result["access_token"]
+
+                      identity = request(
+                          "GET", "/auth/me", 200,
+                          f"{actor} authenticated identity",
+                          token=tokens[actor]
+                      )
+
+                      expected_role = (
+                          "user" if actor in ("owner", "other") else actor
+                      )
+
+                      verify(
+                          identity["id"] == ids[actor]
+                          and identity["role"] == expected_role,
+                          f"{actor} identity and role"
+                      )
+
+                  print("\n=== ROLE-BASED ACCESS CONTROL ===")
+
+                  for actor in actors:
+                      request(
+                          "GET", "/auth/admin",
+                          200 if actor == "admin" else 403,
+                          f"{actor} admin endpoint authorization",
+                          token=tokens[actor]
+                      )
+
+                  print("\n=== TICKET LIFECYCLE VALIDATION ===")
+
+                  ticket = request(
+                      "POST", "/tickets/", 200, "Ticket creation",
+                      token=tokens["owner"],
+                      payload={
+                          "title": title,
+                          "description": "Synthetic Kubernetes validation",
+                          "priority": "Medium"
+                      }
+                  )
+
+                  verify(ticket["status"] == "New", "Initial ticket state")
+                  verify(ticket["created_by"] == ids["owner"], "Ticket ownership")
+
+                  route = "/tickets/" + str(uuid.UUID(ticket["id"]))
+
+                  request("GET", route, 200, "Owner ticket access",
+                          token=tokens["owner"])
+
+                  request("GET", route, 404, "Cross-user access rejected",
+                          token=tokens["other"])
+
+                  request("GET", route, 404, "Unassigned technician rejected",
+                          token=tokens["technician"])
+
+                  request("GET", route, 200, "Manager ticket visibility",
+                          token=tokens["manager"])
+
+                  request(
+                      "PUT", route, 200, "Owner ticket update",
+                      token=tokens["owner"],
+                      payload={
+                          "title": edited_title,
+                          "description": "Updated validation record",
+                          "priority": "High"
+                      }
+                  )
+
+                  request(
+                      "POST", route + "/assign", 403,
+                      "Unauthorized assignment rejected",
+                      token=tokens["owner"],
+                      payload={"technician_id": ids["technician"]}
+                  )
+
+                  request(
+                      "POST", route + "/assign", 400,
+                      "Invalid technician rejected",
+                      token=tokens["manager"],
+                      payload={"technician_id": ids["other"]}
+                  )
+
+                  assigned = request(
+                      "POST", route + "/assign", 200,
+                      "Manager ticket assignment",
+                      token=tokens["manager"],
+                      payload={"technician_id": ids["technician"]}
+                  )
+
+                  verify(
+                      assigned["status"] == "Assigned"
+                      and assigned["assigned_to"] == ids["technician"],
+                      "Assigned state and technician identity"
+                  )
+
+                  request("GET", route, 200, "Assigned technician access",
+                          token=tokens["technician"])
+
+                  request(
+                      "PATCH", route + "/status", 403,
+                      "Unauthorized status change rejected",
+                      token=tokens["owner"],
+                      payload={"status": "In Progress"}
+                  )
+
+                  request(
+                      "PATCH", route + "/status", 400,
+                      "Invalid lifecycle transition rejected",
+                      token=tokens["technician"],
+                      payload={"status": "Closed"}
+                  )
+
+                  for state, actor in (
+                      ("In Progress", "technician"),
+                      ("Resolved", "technician"),
+                      ("Closed", "manager")
+                  ):
+                      result = request(
+                          "PATCH", route + "/status", 200,
+                          f"Transition to {state}",
+                          token=tokens[actor],
+                          payload={"status": state}
+                      )
+                      verify(result["status"] == state, f"{state} state verified")
+
+                  dashboard = request(
+                      "GET", "/tickets/my/dashboard", 200,
+                      "Technician dashboard",
+                      token=tokens["technician"]
+                  )
+
+                  verify(dashboard["closed"] == 1, "Dashboard record accuracy")
+
+                  request("DELETE", route, 403, "Manager deletion rejected",
+                          token=tokens["manager"])
+
+                  request("DELETE", route, 200, "Administrator ticket deletion",
+                          token=tokens["admin"])
+
+                  request("GET", route, 404, "Deleted ticket unavailable",
+                          token=tokens["admin"])
+
+              def cleanup():
+                  print("\n=== SYNTHETIC RECORD CLEANUP ===")
+
+                  # Remove only records belonging to this validation run.
+                  with engine.begin() as conn:
+                      owner = accounts["owner"]
+
+                      conn.execute(text(
+                          "DELETE FROM tickets WHERE created_by IN "
+                          "(SELECT id FROM users WHERE email = :email "
+                          "AND full_name = :name) "
+                          "AND title IN (:title, :edited_title)"
+                      ), {
+                          "email": owner["email"],
+                          "name": owner["full_name"],
+                          "title": title,
+                          "edited_title": edited_title
+                      })
+
+                      for account in accounts.values():
+                          conn.execute(text(
+                              "DELETE FROM users WHERE email = :email "
+                              "AND full_name = :name"
+                          ), {
+                              "email": account["email"],
+                              "name": account["full_name"]
+                          })
+
+                  verify_baseline()
+
+              try:
+                  verify_baseline()
+
+                  try:
+                      validate()
+                  finally:
+                      cleanup()
+
+                  print("\nKUBERNETES FUNCTIONAL VALIDATION: PASSED")
+
+              except Exception as error:
+                  print(f"Validation failed: {type(error).__name__}")
+                  sys.exit(1)
+
+              finally:
+                  engine.dispose()

@@ -1,0 +1,185 @@
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: cloudops-traefik
+spec:
+  controller: traefik.io/ingress-controller
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: traefik-egress
+  namespace: cloudops-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: traefik
+  policyTypes:
+    - Egress
+  egress:
+    # Permit Kubernetes API access before and after Service translation.
+    - to:
+        - ipBlock:
+            cidr: 10.96.0.1/32
+      ports:
+        - protocol: TCP
+          port: 443
+
+    - to:
+        - ipBlock:
+            cidr: 172.19.0.4/32
+      ports:
+        - protocol: TCP
+          port: 6443
+
+    # Permit traffic only to the existing Nginx backend.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cloudops-app
+          podSelector:
+            matchLabels:
+              app: cloudops-nginx
+      ports:
+        - protocol: TCP
+          port: 8080
+
+    - to:
+        - ipBlock:
+            cidr: 10.111.36.204/32
+      ports:
+        - protocol: TCP
+          port: 80
+
+    # Permit internal Kubernetes DNS.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: traefik
+  namespace: cloudops-ingress
+spec:
+  type: ClusterIP
+  selector:
+    app: traefik
+  ports:
+    - name: http
+      port: 80
+      targetPort: web
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traefik
+  namespace: cloudops-ingress
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: traefik
+  template:
+    metadata:
+      labels:
+        app: traefik
+    spec:
+      serviceAccountName: traefik
+
+      # Only the controller requires access to the Kubernetes API.
+      automountServiceAccountToken: true
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: traefik
+          image: traefik@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
+          imagePullPolicy: IfNotPresent
+
+          args:
+            - "--entrypoints.web.address=:8000"
+            - "--entrypoints.health.address=:8082"
+            - "--providers.kubernetesingress=true"
+            - "--providers.kubernetesingress.namespaces=cloudops-ingress"
+            - "--providers.kubernetesingress.ingressclass=cloudops-traefik"
+            - "--providers.kubernetesingress.allowexternalnameservices=true"
+            - "--ping=true"
+            - "--ping.entrypoint=health"
+            - "--api.insecure=false"
+            - "--api.dashboard=false"
+            - "--global.aliasheadersstrategy=reject"
+            - "--global.checknewversion=false"
+            - "--global.sendanonymoususage=false"
+            - "--entrypoints.web.http.encodedcharacters.allowencodedbackslash=false"
+            - "--entrypoints.web.http.encodedcharacters.allowencodedhash=false"
+            - "--entrypoints.web.http.encodedcharacters.allowencodednullcharacter=false"
+            - "--entrypoints.web.http.encodedcharacters.allowencodedpercent=false"
+            - "--entrypoints.web.http.encodedcharacters.allowencodedquestionmark=false"
+            - "--entrypoints.web.http.encodedcharacters.allowencodedsemicolon=false"
+            - "--entrypoints.web.http.encodedcharacters.allowencodedslash=false"
+            - "--entrypoints.health.http.encodedcharacters.allowencodedbackslash=false"
+            - "--entrypoints.health.http.encodedcharacters.allowencodedhash=false"
+            - "--entrypoints.health.http.encodedcharacters.allowencodednullcharacter=false"
+            - "--entrypoints.health.http.encodedcharacters.allowencodedpercent=false"
+            - "--entrypoints.health.http.encodedcharacters.allowencodedquestionmark=false"
+            - "--entrypoints.health.http.encodedcharacters.allowencodedsemicolon=false"
+            - "--entrypoints.health.http.encodedcharacters.allowencodedslash=false"
+            - "--log.level=INFO"
+
+          ports:
+            - name: web
+              containerPort: 8000
+            - name: health
+              containerPort: 8082
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: health
+            periodSeconds: 2
+            failureThreshold: 30
+
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: health
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: health
+            periodSeconds: 10

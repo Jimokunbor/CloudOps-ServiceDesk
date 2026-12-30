@@ -1,0 +1,129 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: celery-worker
+  namespace: cloudops-app
+  labels:
+    app.kubernetes.io/name: celery-worker
+    app.kubernetes.io/part-of: cloudops-servicedesk
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: celery-worker
+
+  template:
+    metadata:
+      labels:
+        app: celery-worker
+        app.kubernetes.io/part-of: cloudops-servicedesk
+
+        # Permit access through the Redis ingress NetworkPolicy.
+        cloudops-servicedesk/redis-access: "true"
+
+    spec:
+      automountServiceAccountToken: false
+
+      # Allow the worker time to finish active tasks on termination.
+      terminationGracePeriodSeconds: 60
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: celery
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          imagePullPolicy: IfNotPresent
+
+          # Preserve the existing application worker startup architecture.
+          command:
+            - celery
+
+          args:
+            - -A
+            - app.celery.celery_app
+            - worker
+            - --loglevel=info
+            - --pool=prefork
+            - --concurrency=2
+            - --hostname=celery@$(POD_NAME)
+
+          envFrom:
+            - configMapRef:
+                name: cloudops-config
+
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+
+            # Give each worker a unique, predictable Celery identity.
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+
+          # Confirm that this specific worker responds through Redis.
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - |
+                  import os
+                  from app.celery.celery_app import celery_app
+
+                  worker = "celery@" + os.environ["POD_NAME"]
+
+                  result = celery_app.control.inspect(
+                      destination=[worker],
+                      timeout=3,
+                  ).ping()
+
+                  if not result or result.get(worker, {}).get("ok") != "pong":
+                      raise SystemExit(1)
+
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 8
+            failureThreshold: 3
+
+          # Restrict writable filesystem paths to required directories.
+          volumeMounts:
+            - name: application-logs
+              mountPath: /var/log/cloudops
+
+            - name: temporary-files
+              mountPath: /tmp
+
+      volumes:
+        - name: application-logs
+          emptyDir:
+            sizeLimit: 64Mi
+
+        - name: temporary-files
+          emptyDir:
+            sizeLimit: 64Mi

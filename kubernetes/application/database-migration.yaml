@@ -1,0 +1,256 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: database-migration
+  namespace: cloudops-app
+  labels:
+    app.kubernetes.io/name: database-migration
+    app.kubernetes.io/part-of: cloudops-servicedesk
+spec:
+  # Do not automatically retry failed database migrations.
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  completions: 1
+  parallelism: 1
+
+  template:
+    metadata:
+      labels:
+        app: database-migration
+        app.kubernetes.io/part-of: cloudops-servicedesk
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: alembic
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          # Load non-sensitive application configuration.
+          envFrom:
+            - configMapRef:
+                name: cloudops-config
+
+          env:
+            # Inject the isolated database connection securely.
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: cloudops-secret
+                  key: DATABASE_URL
+
+            - name: PYTHONUNBUFFERED
+              value: "1"
+
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+
+          command:
+            - python
+            - -c
+            - |
+              import os
+
+              import sqlalchemy as sa
+
+              from alembic import command
+              from alembic.config import Config
+              from sqlalchemy.engine import make_url
+
+
+              class ValidationError(RuntimeError):
+                  pass
+
+
+              def verify(condition, message):
+                  if not condition:
+                      raise ValidationError(message + ": FAILED")
+
+                  print(message + ": PASSED")
+
+
+              engine = None
+              stage = "Database target validation"
+
+              try:
+                  print("=== DATABASE MIGRATION TARGET ===")
+
+                  # Prevent accidental migration of another database.
+                  url = make_url(os.environ["DATABASE_URL"])
+
+                  verify(
+                      url.drivername == "postgresql+psycopg"
+                      and url.host == "postgres"
+                      and url.port == 5432
+                      and url.database == "cloudops_k8s_db"
+                      and url.username == "cloudops_app"
+                      and not url.query,
+                      "Isolated database connection configuration",
+                  )
+
+                  print("Database host: postgres")
+                  print("Database name: cloudops_k8s_db")
+                  print("Database role: cloudops_app")
+
+                  engine = sa.create_engine(
+                      url,
+                      echo=False,
+                      connect_args={"connect_timeout": 10},
+                  )
+
+                  # Execute migration and verification in one transaction.
+                  with engine.begin() as connection:
+
+                      identity = connection.execute(
+                          sa.text(
+                              "SELECT current_database(), current_user"
+                          )
+                      ).one()
+
+                      verify(
+                          tuple(identity) == (
+                              "cloudops_k8s_db",
+                              "cloudops_app",
+                          ),
+                          "Actual database connection identity",
+                      )
+
+                      stage = "Database schema safety checks"
+
+                      connection.execute(
+                          sa.text("SET LOCAL lock_timeout = '10s'")
+                      )
+
+                      inspector = sa.inspect(connection)
+
+                      verify(
+                          not inspector.get_table_names(schema="public"),
+                          "Initial application schema is empty",
+                      )
+
+                      verify(
+                          not inspector.get_enums(schema="public"),
+                          "Initial application enumerations are absent",
+                      )
+
+                      stage = "Alembic migration execution"
+
+                      print("\n=== COMPLETE ALEMBIC MIGRATION ===")
+
+                      config = Config("alembic.ini")
+
+                      # Reuse the controlled database connection.
+                      config.attributes["connection"] = connection
+
+                      command.upgrade(config, "head")
+
+                      stage = "Post-migration validation"
+
+                      print("\n=== MIGRATED DATABASE VALIDATION ===")
+
+                      revision = connection.execute(
+                          sa.text(
+                              "SELECT version_num FROM alembic_version"
+                          )
+                      ).scalar_one()
+
+                      verify(
+                          revision == "202612250001",
+                          "Expected migration revision",
+                      )
+
+                      print("Migration revision: " + revision)
+
+                      inspector = sa.inspect(connection)
+
+                      tables = set(
+                          inspector.get_table_names(schema="public")
+                      )
+
+                      verify(
+                          tables == {
+                              "users",
+                              "tickets",
+                              "alembic_version",
+                          },
+                          "Application table consistency",
+                      )
+
+                      enums = {
+                          item["name"]: item["labels"]
+                          for item in inspector.get_enums(
+                              schema="public"
+                          )
+                      }
+
+                      verify(
+                          enums.get("ticketstatus") == [
+                              "NEW",
+                              "ASSIGNED",
+                              "IN_PROGRESS",
+                              "RESOLVED",
+                              "CLOSED",
+                          ],
+                          "Ticket status enumeration consistency",
+                      )
+
+                      verify(
+                          enums.get("userrole") == [
+                              "USER",
+                              "TECHNICIAN",
+                              "MANAGER",
+                              "ADMIN",
+                          ],
+                          "User role enumeration consistency",
+                      )
+
+                      # Confirm the new application database has no records.
+                      for table in ("users", "tickets"):
+                          count = connection.execute(
+                              sa.text(f"SELECT count(*) FROM {table}")
+                          ).scalar_one()
+
+                          verify(
+                              count == 0,
+                              f"Initial {table} record validation",
+                          )
+
+                  print("\n=== TRANSACTION COMPLETION ===")
+                  print("Database migration transaction: COMMITTED")
+                  print("KUBERNETES DATABASE MIGRATION: PASSED")
+
+              except ValidationError as error:
+                  print(f"Validation stopped: {error}")
+                  raise SystemExit(1) from None
+
+              except Exception as error:
+                  # Avoid exposing connection credentials in tracebacks.
+                  print(f"Failed stage: {stage}")
+                  print(f"Error type: {type(error).__name__}")
+                  raise SystemExit(1) from None
+
+              finally:
+                  if engine is not None:
+                      engine.dispose()

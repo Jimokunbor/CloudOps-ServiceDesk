@@ -245,7 +245,7 @@ This section is generated from the project metadata and repository source invent
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
 | Application Security Remediation | 2, 10 | validated | Not specified |
 | Database Consistency Remediation | 3, 10 | validated | Not specified |
-| Kubernetes, Helm and Argo CD | 7 | in progress | CloudOps ServiceDesk Kubernetes deployment; Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
+| Kubernetes, Helm and Argo CD | 7 | in progress | Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
 
 ### Development checkpoint
@@ -255,7 +255,7 @@ This section is generated from the project metadata and repository source invent
 | Engineering phase | 7 |
 | Documentation phase | 11 |
 | Current milestone | container-orchestration |
-| Last reviewed | 2026-12-27 |
+| Last reviewed | 2026-12-29 |
 
 <!-- END GENERATED: documentation-sync -->
 

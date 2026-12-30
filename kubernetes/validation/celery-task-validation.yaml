@@ -1,0 +1,153 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: celery-task-validation
+  namespace: cloudops-app
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
+
+  template:
+    metadata:
+      labels:
+        app: celery-task-validation
+        cloudops-servicedesk/redis-access: "true"
+
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      # Validate task delivery between workloads on separate nodes.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: celery-worker
+              topologyKey: kubernetes.io/hostname
+
+      containers:
+        - name: task-client
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          envFrom:
+            - configMapRef:
+                name: cloudops-config
+
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+
+            - name: CLIENT_NODE
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+          command:
+            - python
+            - -u
+            - -c
+            - |
+              import os
+              import uuid
+
+              from app.celery.celery_app import celery_app
+
+
+              task_id = str(uuid.uuid4())
+
+              task_name = (
+                  "app.services.background_tasks.send_notification"
+              )
+
+              message = (
+                  "CloudOps Kubernetes notification validation "
+                  + task_id
+              )
+
+              print("=== ASYNCHRONOUS TASK SUBMISSION ===")
+              print("Client node: " + os.environ["CLIENT_NODE"])
+              print("Task name: " + task_name)
+              print("Task ID: " + task_id)
+
+              if celery_app.conf.task_always_eager:
+                  raise RuntimeError("Unexpected eager task execution.")
+
+              # Publish through Redis instead of calling the task locally.
+              result = celery_app.send_task(
+                  task_name,
+                  args=[message],
+                  task_id=task_id,
+                  queue="celery",
+                  retry=False,
+              )
+
+              print("Task submission: PASSED")
+
+              # Retrieve the actual result from the Redis backend.
+              print("\n=== ASYNCHRONOUS TASK RESULT ===")
+
+              processed = result.get(
+                  timeout=60,
+                  propagate=True,
+              )
+
+              expected = "Notification processed: " + message
+
+              print(f"Task state: {result.state}")
+              print(f"Task result: {processed}")
+
+              if result.state != "SUCCESS":
+                  raise RuntimeError("Unexpected task state.")
+
+              if processed != expected:
+                  raise RuntimeError("Task result integrity mismatch.")
+
+              print("Background task execution: PASSED")
+              print("Redis result retrieval: PASSED")
+              print("Task result integrity: PASSED")
+              print("Synthetic task result: RETAINED FOR EVIDENCE")
+
+              print("\nCELERY ASYNCHRONOUS TASK VALIDATION: PASSED")
+
+          volumeMounts:
+            - name: application-logs
+              mountPath: /var/log/cloudops
+
+            - name: temporary-files
+              mountPath: /tmp
+
+      volumes:
+        - name: application-logs
+          emptyDir:
+            sizeLimit: 16Mi
+
+        - name: temporary-files
+          emptyDir:
+            sizeLimit: 16Mi

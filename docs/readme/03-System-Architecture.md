@@ -364,11 +364,43 @@ pod replacement.
 The reusable cluster and validation manifests are maintained under
 `kubernetes/cluster/` and `kubernetes/validation/`.
 
-CloudOps ServiceDesk application deployment into Kubernetes, workload
-scaling, comprehensive network policy enforcement, Helm packaging,
-Argo CD integration, Amazon EKS and production deployment remain
-outstanding. The local storage validation does not establish
-replicated storage or node-failure recovery.
+I subsequently deployed CloudOps ServiceDesk into the local
+Kubernetes environment using immutable container image references.
+
+The application architecture includes:
+
+| Workload | Kubernetes resource | Namespace |
+| --- | --- | --- |
+| FastAPI | Deployment | cloudops-app |
+| Celery worker | Deployment | cloudops-app |
+| PostgreSQL | StatefulSet | cloudops-app |
+| Redis | StatefulSet | cloudops-app |
+| Nginx | Deployment | cloudops-app |
+| Traefik | Deployment | cloudops-ingress |
+
+Local HTTP requests enter Traefik through a temporary loopback-only
+port-forward. The Ingress rule for `cloudops.localhost` routes traffic
+through an ExternalName Service to the existing Nginx Service.
+Nginx forwards requests to the FastAPI Service at `app:8000`.
+
+PostgreSQL and Redis use dedicated PersistentVolumeClaims of 2 GiB and
+1 GiB respectively. The initial Alembic migration Job established revision
+`202612250001`, and independent schema comparison detected zero differences.
+
+Application configuration is provided through ConfigMaps and Kubernetes
+Secrets. The Traefik ServiceAccount is restricted from accessing
+application Secrets. Targeted Calico NetworkPolicy tests verified
+permitted and rejected connections across the application architecture.
+
+The current application health endpoint can enqueue a background task.
+I therefore used side-effect-free workload probes rather than repeatedly
+invoking that endpoint.
+
+The single-control-plane cluster and node-dependent storage do not
+provide production high availability. Advanced scaling, reliability,
+comprehensive security acceptance, TLS, Helm and Argo CD remain
+outstanding. The local deployment does not represent an Amazon EKS
+or production deployment.
 
 ### 13.2 Observability
 

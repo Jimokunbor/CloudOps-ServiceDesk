@@ -1366,15 +1366,105 @@ I deliberately deleted a temporary storage validation pod and verified automatic
 
 ![Kubernetes Persistent Storage and Workload Recovery Validation](../../screenshots/01-backend/185-Kubernetes-Persistent-Storage-and-Workload-Recovery-Validation.png)
 
+### Figure 186. Kubernetes PostgreSQL Deployment and Role Validation
+
+I validated PostgreSQL deployment, administrator and application role separation, application schema permissions, transactional data integrity and rollback through an isolated Kubernetes Job.
+
+![Kubernetes PostgreSQL Deployment and Role Validation](../../screenshots/01-backend/186-Kubernetes-PostgreSQL-Deployment-and-Role-Validation.png)
+
+### Figure 187. Kubernetes Alembic Database Migration Validation
+
+I executed the initial Alembic migration lifecycle through a controlled Kubernetes Job using the immutable GHCR application image. The migration transaction committed successfully.
+
+![Kubernetes Alembic Database Migration Validation](../../screenshots/01-backend/187-Kubernetes-Alembic-Database-Migration-Validation.png)
+
+### Figure 188. Kubernetes PostgreSQL Persistence and Recovery Validation
+
+I replaced the PostgreSQL Pod and verified preservation of the original persistent volume, committed recovery marker, migration revision and application records.
+
+![Kubernetes PostgreSQL Persistence and Recovery Validation](../../screenshots/01-backend/188-Kubernetes-PostgreSQL-Persistence-and-Recovery-Validation.png)
+
+### Figure 189. Kubernetes Redis Network Policy and Access Isolation Validation
+
+I confirmed that Redis permitted the authorized same-namespace client while rejecting unauthorized same-namespace and cross-namespace connectivity.
+
+![Kubernetes Redis Network Policy and Access Isolation Validation](../../screenshots/01-backend/189-Kubernetes-Redis-Network-Policy-and-Access-Isolation-Validation.png)
+
+### Figure 190. Kubernetes Redis Persistence and Recovery Validation
+
+I validated Redis append-only persistence using a committed synthetic recovery marker. The replacement Pod recovered the original record from the preserved persistent volume.
+
+![Kubernetes Redis Persistence and Recovery Validation](../../screenshots/01-backend/190-Kubernetes-Redis-Persistence-and-Recovery-Validation.png)
+
+### Figure 191. Kubernetes Celery Asynchronous Task Processing Validation
+
+I submitted an asynchronous notification task from one Kubernetes worker node and verified execution on another node by the Celery worker, including task result retrieval from Redis.
+
+![Kubernetes Celery Asynchronous Task Processing Validation](../../screenshots/01-backend/191-Kubernetes-Celery-Asynchronous-Task-Processing-Validation.png)
+
+### Figure 192. Kubernetes Verified Celery Execution Architecture
+
+This technical architecture illustration documents the verified Celery execution flow supported by Figure 191. It is an explanatory diagram, not an independent runtime screenshot.
+
+![Kubernetes Verified Celery Execution Architecture](../../screenshots/01-backend/192-Kubernetes-Verified-Celery-Execution-Architecture.png)
+
+### Figure 193. Kubernetes FastAPI Deployment and Dependency Validation
+
+I deployed FastAPI from the verified GHCR image and validated non-root execution, internal HTTP availability, PostgreSQL connectivity, Redis connectivity and the application API inventory.
+
+![Kubernetes FastAPI Deployment and Dependency Validation](../../screenshots/01-backend/193-Kubernetes-FastAPI-Deployment-and-Dependency-Validation.png)
+
+### Figure 194. Kubernetes API Connectivity and DNS Validation
+
+I verified cross-node FastAPI connectivity through the short Service hostname, fully qualified Kubernetes DNS name and ClusterIP address.
+
+![Kubernetes API Connectivity and DNS Validation](../../screenshots/01-backend/194-Kubernetes-API-Connectivity-and-DNS-Validation.png)
+
+### Figure 195. Kubernetes API Egress Validation
+
+I verified permitted FastAPI connections to PostgreSQL and Redis while a controlled, unauthorized HTTP destination was blocked through both DNS and ClusterIP access.
+
+![Kubernetes API Egress Validation](../../screenshots/01-backend/195-Kubernetes-API-Egress-Validation.png)
+
+### Figure 196. Kubernetes API Functional Validation
+
+I validated application registration, JWT authentication, all four roles, ticket ownership isolation, assignment, lifecycle transitions, dashboard accuracy and administrative deletion. Synthetic records were removed after testing.
+
+![Kubernetes API Functional Validation](../../screenshots/01-backend/196-Kubernetes-API-Functional-Validation.png)
+
+### Figure 197. Kubernetes Nginx Validation
+
+I validated Nginx reverse proxy routing from an independent Kubernetes client, matching direct and proxied OpenAPI responses and preserving application authentication requirements.
+
+![Kubernetes Nginx Validation](../../screenshots/01-backend/197-Kubernetes-Nginx-Validation.png)
+
+### Figure 198. Kubernetes Ingress Validation
+
+I verified local HTTP access through Traefik, the ExternalName Service, Nginx and FastAPI. Unregistered hostnames, ambiguous headers and encoded reserved path characters were rejected.
+
+![Kubernetes Ingress Validation](../../screenshots/01-backend/198-Kubernetes-Ingress-Validation.png)
+
+### Figure 199. Kubernetes Ingress Network Isolation
+
+I verified that Traefik could reach the Kubernetes API and Nginx while direct connectivity to PostgreSQL, Redis and FastAPI was blocked in the tested scenarios.
+
+![Kubernetes Ingress Network Isolation](../../screenshots/01-backend/199-Kubernetes-Ingress-Network-Isolation.png)
+
+### Figure 200. Kubernetes Nginx Network Isolation
+
+I verified that Nginx could reach FastAPI while direct access to PostgreSQL, Redis and the Kubernetes API was blocked. Normal application connectivity remained available afterward.
+
+![Kubernetes Nginx Network Isolation](../../screenshots/01-backend/200-Kubernetes-Nginx-Network-Isolation.png)
+
 <!-- END GENERATED: evidence-register -->
 
 ## 13. Planned Work and Pending Validation
 
 <!-- BEGIN GENERATED: current-status -->
 
-I have registered 185 technical evidence records, covering Figures 1-185.
+I have registered 200 technical evidence records, covering Figures 1-200.
 
-The next available evidence number is 186.
+The next available evidence number is 201.
 
 ### Current Validation Status
 
@@ -1391,7 +1481,6 @@ The next available evidence number is 186.
 - Continued vulnerability monitoring and remediation.
 - Production security acceptance.
 - Ongoing confidentiality review of remaining historical evidence.
-- CloudOps ServiceDesk Kubernetes deployment.
 - Workload reliability and security validation.
 - Helm packaging and release validation.
 - Argo CD, GitOps and CI/CD integration.
@@ -1456,6 +1545,7 @@ I only record milestones as completed when their implementation and validation h
 | 2.21 | Added Figure 182 documenting PostgreSQL database consistency remediation, backup and recovery validation, complete Alembic migration lifecycle testing, record preservation, automated PostgreSQL migration validation and successful execution of 299 application tests and 47 documentation regression tests. |
 | 2.22 | Added Figures 183-185 documenting local Kubernetes Foundations validation, multi-node Kind provisioning, Calico networking, cross-node connectivity, internal DNS, persistent storage and automatic workload recovery. Production deployment and remote repository validation remain outstanding. |
 | 2.23 | Recorded successful remote repository CI/CD acceptance associated with Kubernetes Foundations commit d1c8296. Figures 183-185 remain local Kubernetes implementation evidence. No additional screenshot was required. |
+| 2.24 | Added Figures 186-200 documenting local CloudOps ServiceDesk Kubernetes deployment, PostgreSQL migrations and persistence, Redis networking and recovery, Celery asynchronous processing, FastAPI functional validation, Nginx reverse proxy operation, Traefik Ingress and targeted network isolation. Figure 192 is a supporting technical architecture illustration. Remote repository and production acceptance remain outstanding. |
 
 ## 17. Document Status
 

@@ -216,12 +216,44 @@ Reusable validation manifests are maintained in `kubernetes/validation/`.
 The implementation satisfies the local PLT-001 acceptance criteria.
 Figures 183-185 provide supporting implementation evidence.
 
-Application deployment, Kubernetes-specific automated CI quality gates,
-advanced reliability testing, workload security policies, Helm release
-management and Argo CD reconciliation remain outstanding.
+Local Kubernetes application deployment was subsequently completed under PLT-002. Kubernetes-specific automated CI testing, advanced reliability, comprehensive workload security acceptance, Helm release management and Argo CD reconciliation remain outstanding.
 
 Registry-based continuous delivery remains distinct from deployment into
 a running Kubernetes environment.
+
+### Kubernetes Application Deployment and Validation
+
+I deployed CloudOps ServiceDesk using version-controlled Kubernetes
+manifests and the immutable GHCR application image associated with
+source commit `d1c8296`.
+
+The implementation included:
+
+- Dedicated application and ingress namespaces.
+- ConfigMaps and independently generated credentials.
+- PostgreSQL and Redis StatefulSets with persistent storage.
+- A controlled, transactional initial Alembic migration Job.
+- FastAPI, Celery, Nginx and Traefik Deployments.
+- Internal Services, DNS discovery and host-based Ingress routing.
+- Non-root and read-only container execution where applicable.
+- Restricted Traefik RBAC and targeted Calico NetworkPolicies.
+
+I used independent Kubernetes validation Jobs to test database
+permissions, migrations, schema consistency, application connectivity,
+background processing, authentication, RBAC and the ticket lifecycle.
+
+The PostgreSQL and Redis persistence tests verified data preservation
+following controlled Pod replacement on the original storage nodes.
+
+I also validated rejected Ingress hostnames, malformed request headers,
+encoded reserved path characters and prohibited network connections.
+
+Figures 186-200 document the implementation. Figure 192 provides a
+supporting technical architecture illustration.
+
+Local Kubernetes execution remains separate from GitHub Actions
+container delivery. Remote repository acceptance is pending, and
+automated Kubernetes CI, Helm and Argo CD remain outstanding.
 
 ## 16. Related Documentation
 
@@ -264,6 +296,7 @@ This section is generated from the project metadata and repository source invent
 | 1.2 | Reconstructed the DevOps development history, including Ansible, automated testing, container hardening, dual-registry delivery, AWS federated identity, FinOps and the proposed documentation automation milestone. |
 | 1.3 | Added the PostgreSQL migration validation job, isolated service container and mandatory container delivery quality gate. |
 | 1.4 | Recorded locally validated Kubernetes Foundations, networking, persistent storage, workload recovery and remaining platform engineering activities. |
+| 1.5 | Recorded local Kubernetes application deployment, migration Jobs, immutable image consumption, functional testing, Ingress routing and targeted security validation. |
 
 ## 18. Document Status
 

@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: cloudops-config
+  namespace: cloudops-app
+
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+
+data:
+  # General application configuration.
+  APP_NAME: "CloudOps ServiceDesk"
+  APP_VERSION: "1.0.0"
+  APP_DESCRIPTION: "Enterprise IT Service Management platform"
+
+  # Application container listening configuration.
+  APP_HOST: "0.0.0.0"
+  APP_PORT: "8000"
+
+  # Use the existing non-debug runtime profile.
+  # The infrastructure remains a local development environment.
+  ENVIRONMENT: "production"
+  DEBUG: "False"
+
+  # Non-sensitive authentication configuration.
+  ALGORITHM: "HS256"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+
+---
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: postgres-config
+  namespace: cloudops-app
+
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+
+data:
+  # Dedicated database for the Kubernetes application environment.
+  POSTGRES_DB: "cloudops_k8s_db"
+  # Administrative account used during database initialization.
+  POSTGRES_USER: "cloudops_admin"
+
+  # Separate application account without superuser privileges.
+  APP_DB_USER: "cloudops_app"

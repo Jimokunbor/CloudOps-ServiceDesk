@@ -1,0 +1,129 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nginx-connectivity-validation
+  namespace: cloudops-app
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  template:
+    metadata:
+      labels:
+        app: nginx-connectivity-validation
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+
+      # Validate the reverse proxy from a separate Kubernetes node.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: cloudops-nginx
+              topologyKey: kubernetes.io/hostname
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: validation-client
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+
+          command: ["python", "-u", "-c"]
+          args:
+            - |
+              import socket
+              import json
+              import urllib.request
+              import urllib.error
+
+              def verify(condition, label):
+                  print(f"{label}: {'PASSED' if condition else 'FAILED'}")
+                  if not condition:
+                      raise RuntimeError(label)
+
+              opener = urllib.request.build_opener(
+                  urllib.request.ProxyHandler({})
+              )
+
+              def request(url, expected):
+                  try:
+                      with opener.open(url, timeout=10) as response:
+                          return response.status, response.read()
+                  except urllib.error.HTTPError as error:
+                      return error.code, error.read()
+
+              print("=== NGINX SERVICE DISCOVERY ===")
+
+              short_ip = socket.gethostbyname("nginx")
+              full_ip = socket.gethostbyname(
+                  "nginx.cloudops-app.svc.cluster.local"
+              )
+
+              print(f"Nginx Service IP: {short_ip}")
+              verify(short_ip == full_ip, "Internal DNS consistency")
+
+              print("\n=== REVERSE PROXY HEALTH ===")
+
+              code, body = request("http://nginx/nginx-health", 200)
+              verify(code == 200 and body == b"OK", "Nginx health endpoint")
+
+              # Compare direct and proxied application contracts.
+              code, direct = request("http://app:8000/openapi.json", 200)
+              verify(code == 200, "Direct FastAPI connectivity")
+
+              original = json.loads(direct)
+
+              targets = [
+                  "http://nginx/openapi.json",
+                  "http://nginx.cloudops-app.svc.cluster.local/openapi.json",
+                  f"http://{short_ip}/openapi.json"
+              ]
+
+              print("\n=== REVERSE PROXY HTTP CONNECTIVITY ===")
+
+              for target in targets:
+                  code, body = request(target, 200)
+                  verify(code == 200, target)
+
+                  proxied = json.loads(body)
+                  verify(proxied == original, "OpenAPI response integrity")
+
+              print("Application:", original["info"]["title"])
+              print("Version:", original["info"]["version"])
+              print("API paths:", len(original["paths"]))
+
+              print("\n=== APPLICATION AUTHORIZATION THROUGH NGINX ===")
+
+              code, _ = request("http://nginx/auth/me", 401)
+              verify(code == 401, "Unauthenticated access rejected")
+
+              code, _ = request("http://nginx/tickets/", 401)
+              verify(code == 401, "Protected ticket access rejected")
+
+              code, body = request("http://nginx/docs", 200)
+              verify(code == 200 and b"SwaggerUIBundle" in body,
+                     "Swagger documentation delivery")
+
+              print("\nNGINX REVERSE PROXY VALIDATION: PASSED")

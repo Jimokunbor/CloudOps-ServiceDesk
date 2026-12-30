@@ -53,7 +53,7 @@ source code.
 | GitHub Container Registry             | Completed                 |
 | GitHub Actions Continuous Delivery    | Completed                 |
 | Amazon ECR and GitHub OIDC | Validated development-stage delivery |
-| Kubernetes                            | Foundations validated locally |
+| Kubernetes                            | Application deployment validated locally |
 | Helm                                  | Planned                   |
 | Argo CD                               | Planned                   |
 | Additional AWS Enterprise Services    | Planned                   |
@@ -67,7 +67,7 @@ source code.
 
 **Roadmap:** [Engineering Development Roadmap](16-Roadmap.md)
 
-**Verified Engineering Milestone:** Secure GHCR and Amazon ECR dual-registry delivery using GitHub OIDC
+**Verified Engineering Milestone:** Local Kubernetes application deployment (PLT-002), building on previously validated GHCR and Amazon ECR delivery using GitHub OIDC.
 
 **Latest Application Engineering Milestone:** I implemented centralized RBAC, resource-level ticket authorization, secure authentication and registration, active-account enforcement, protected AI APIs and validated ticket workflows. All 299 application tests and 47 documentation regression tests passed locally. GitHub Actions application validation, documentation validation and container delivery also passed for commit `47bb089`.
 
@@ -1027,7 +1027,9 @@ Workflow run 14, source commit `72cb8ac`, completed successfully in 2 minutes 34
 
 Figures 164–178 document ECR provisioning, repository security, IAM and OIDC integration, dual-registry delivery, container hardening and vulnerability assessment. I accepted the ECR milestone at development stage with residual security risks. Passing the security gate does not establish that an image is vulnerability-free, and production security acceptance remains outstanding.
 
-Kubernetes orchestration, GitOps and automated production workload deployment remain planned.
+At that delivery checkpoint, Kubernetes orchestration, GitOps and production deployment remained planned.
+
+I subsequently completed local Kubernetes Foundations and CloudOps ServiceDesk application deployment validation. FastAPI, PostgreSQL, Redis, Celery, Nginx and Traefik are operational on a three-node Kind development cluster. Advanced reliability, security, Helm, GitOps and production deployment remain outstanding.
 
 ## 16. Security Engineering
 
@@ -1105,6 +1107,8 @@ and automated application delivery.
 | Authorization            | RBAC                                  |
 | Containerization         | Docker, Docker Compose, Docker Buildx |
 | Reverse Proxy            | Nginx                                 |
+| Container Orchestration | Kubernetes, Kind, Calico, CoreDNS |
+| Ingress Controller | Traefik |
 | Message Broker           | Redis                                 |
 | Background Processing    | Celery                                |
 | Web Server Automation    | Apache HTTP Server                    |
@@ -1309,6 +1313,7 @@ I preserve revision 2.15 as a historical evidence baseline. Subsequent implement
 | 2.13     | GitHub Actions Continuous Integration, isolated testing configuration, dependency validation, syntax validation and automated application testing.                                                                                                                                                                                                                   |
 | 2.14     | Docker image construction, sensitive file exclusion, Docker Scout assessments, PyJWT remediation, regression testing, operating system updates, container and runtime hardening, isolated Linux testing, application startup, Health API validation, PostgreSQL connectivity, Docker Compose recovery, Alembic migrations and end-to-end authentication integration. |
 | 2.15     | Successful Continuous Delivery, Docker Hub authentication, Docker Buildx, Trivy vulnerability scanning, security gate enforcement, GHCR publication, image tagging, digest verification, source commit traceability and CI/CD architecture.                                                                                                                          |
+| 2.16 | Recorded locally validated Kubernetes Foundations and application deployment, including PostgreSQL, Redis, Celery, FastAPI, Nginx, Traefik, persistent storage, application functionality and targeted network isolation. |
 
 Additional evidence (Figures 164–178) covers ECR deployment, repository configuration, lifecycle management, GitHub OIDC, IAM policies, dual-registry delivery, container hardening and the development-stage vulnerability assessment.
 
@@ -1854,7 +1859,7 @@ This section is generated from the project metadata and repository source invent
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
 | Application Security Remediation | 2, 10 | validated | Not specified |
 | Database Consistency Remediation | 3, 10 | validated | Not specified |
-| Kubernetes, Helm and Argo CD | 7 | in progress | CloudOps ServiceDesk Kubernetes deployment; Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
+| Kubernetes, Helm and Argo CD | 7 | in progress | Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
 
 <!-- END GENERATED: documentation-sync -->

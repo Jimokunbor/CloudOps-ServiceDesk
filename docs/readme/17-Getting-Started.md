@@ -1127,6 +1127,186 @@ AWS infrastructure.
 
 Implementation evidence is recorded in Figures 183-185.
 
+### Local Kubernetes Application Deployment
+
+The following procedure describes the dependency order of the validated
+CloudOps ServiceDesk deployment into the existing Kind development cluster.
+
+#### Prerequisites and safety checks
+
+Run all commands from the repository root in PowerShell.
+
+```powershell
+kubectl config current-context
+kubectl --context kind-cloudops-dev get nodes
+kubectl --context kind-cloudops-dev get storageclass
+```
+
+The target context must be `kind-cloudops-dev`. All three nodes must be
+Ready, Calico must be healthy and the default `standard` StorageClass
+must be available.
+
+Do not apply the initial provisioning procedure to an existing populated
+database or replace its credentials without a controlled recovery or
+credential rotation plan.
+
+#### Application namespace and configuration
+
+For a new deployment only:
+
+```powershell
+kubectl --context kind-cloudops-dev create -f kubernetes/application/namespace.yaml
+kubectl --context kind-cloudops-dev create -f kubernetes/application/configmaps.yaml
+```
+
+Provision the following Secrets through the secure credential management
+procedure before creating the workloads.
+
+| Secret | Required keys |
+| --- | --- |
+| postgres-secret | POSTGRES_PASSWORD |
+| postgres-app-secret | APP_DB_PASSWORD |
+| cloudops-secret | DATABASE_URL, SECRET_KEY |
+
+The database connection must target the internal `postgres` Service,
+database `cloudops_k8s_db` and application account `cloudops_app`.
+
+Generate independent administrator, application and JWT credentials
+using a cryptographically secure generator. Keep credentials outside
+version control and maintain an encrypted recovery backup.
+
+For the existing Windows development deployment, I retained an encrypted
+credential recovery file outside the repository. Recovery requires the
+authorized Windows user and machine. Do not display its contents or
+commit this file.
+
+The repository does not include deployable plaintext Secret manifests.
+Credential provisioning and recovery remain controlled manual
+prerequisites rather than a fully automated bootstrap process.
+
+#### PostgreSQL deployment and initial migration
+
+For an empty database only:
+
+```powershell
+kubectl --context kind-cloudops-dev create -f kubernetes/application/postgres.yaml
+
+kubectl --context kind-cloudops-dev -n cloudops-app rollout status statefulset/postgres
+
+kubectl --context kind-cloudops-dev create -f kubernetes/application/database-migration.yaml
+
+kubectl --context kind-cloudops-dev -n cloudops-app wait --for=condition=complete job/database-migration --timeout=300s
+```
+
+Verify the migration Job output and expected revision `202612250001`
+before deploying FastAPI. The initial migration Job contains protections
+against execution on an already migrated database and is not intended
+as a general-purpose upgrade mechanism.
+
+#### Redis, Celery, FastAPI and Nginx
+
+Deploy each dependency and verify readiness before continuing.
+
+```powershell
+kubectl --context kind-cloudops-dev create -f kubernetes/application/redis.yaml
+kubectl --context kind-cloudops-dev -n cloudops-app rollout status statefulset/redis
+
+kubectl --context kind-cloudops-dev create -f kubernetes/application/celery.yaml
+kubectl --context kind-cloudops-dev -n cloudops-app rollout status deployment/celery-worker
+
+kubectl --context kind-cloudops-dev create -f kubernetes/application/api.yaml
+kubectl --context kind-cloudops-dev -n cloudops-app rollout status deployment/cloudops-api
+
+kubectl --context kind-cloudops-dev create -f kubernetes/application/nginx.yaml
+kubectl --context kind-cloudops-dev -n cloudops-app rollout status deployment/cloudops-nginx
+```
+
+#### Traefik Ingress deployment
+
+Before creating the Traefik controller, inspect the current Kubernetes
+API Service, control-plane endpoint and Nginx Service:
+
+```powershell
+kubectl --context kind-cloudops-dev -n default get service kubernetes
+kubectl --context kind-cloudops-dev -n default get endpointslices -l kubernetes.io/service-name=kubernetes
+kubectl --context kind-cloudops-dev -n cloudops-app get service nginx
+```
+
+Review and refresh the corresponding IP restrictions in
+`kubernetes/ingress/traefik.yaml` if the cluster addresses differ from
+the recorded development environment.
+
+Validate the manifests with server-side dry runs before deployment.
+
+```powershell
+kubectl --context kind-cloudops-dev create -f kubernetes/ingress/namespace.yaml
+kubectl --context kind-cloudops-dev create -f kubernetes/ingress/rbac.yaml
+kubectl --context kind-cloudops-dev create -f kubernetes/ingress/traefik.yaml
+
+kubectl --context kind-cloudops-dev -n cloudops-ingress rollout status deployment/traefik
+
+kubectl --context kind-cloudops-dev create -f kubernetes/ingress/cloudops-ingress.yaml
+```
+
+The dedicated controller ServiceAccount must not have permission to
+read Secrets in `cloudops-app`.
+
+Automatic Traefik version checking and anonymous usage reporting are
+disabled. Software version and vulnerability maintenance must therefore
+be performed through the engineering maintenance process.
+
+#### Local application access
+
+Open a dedicated PowerShell terminal and start loopback-only forwarding:
+
+```powershell
+kubectl --context kind-cloudops-dev -n cloudops-ingress port-forward --address 127.0.0.1 service/traefik 8080:80
+```
+
+From another terminal, test the configured Ingress hostname:
+
+```powershell
+curl.exe --noproxy "*" --resolve cloudops.localhost:8080:127.0.0.1 http://cloudops.localhost:8080/openapi.json
+```
+
+Swagger documentation is available at:
+
+`http://cloudops.localhost:8080/docs`
+
+Stop port forwarding with Ctrl+C when finished.
+
+This is local HTTP development access. Do not expose the port-forward
+on a public interface or treat it as a production TLS endpoint.
+
+#### Validation and cleanup
+
+I retained independent validation manifests for PostgreSQL, database
+schema consistency, Redis networking, Celery tasks, FastAPI
+connectivity, application functionality and Nginx proxy routing.
+
+Execute validation Jobs individually after reviewing their prerequisites.
+The initial functional validation Job requires an empty application
+database and creates synthetic accounts and a ticket. It removes its
+synthetic records after testing. If a Job fails or is interrupted,
+verify the residual state before attempting another execution.
+
+Remove only completed temporary validation Jobs after reviewing their
+results and capturing evidence.
+
+Do not delete the PostgreSQL or Redis StatefulSets, persistent volume
+claims or application namespace during validation cleanup.
+
+The complete platform can be inspected with:
+
+```powershell
+kubectl --context kind-cloudops-dev -n cloudops-app get deployments,statefulsets,pvc,services,networkpolicies
+kubectl --context kind-cloudops-dev -n cloudops-ingress get deployments,services,ingress,networkpolicies
+```
+
+Figures 186-200 document the original implementation and local
+acceptance. Remote repository, automated Kubernetes CI and production
+acceptance remain separate activities.
+
 ## 13. Troubleshooting
 
 ### 13.1 Docker and Container Services
@@ -1338,6 +1518,7 @@ Historical revision descriptions are retained as records of earlier development 
 | 1.7 | Reconciled the Getting Started guide with the current application dependencies, environment configuration, Docker architecture, database migration procedures, automated testing, container security, previously validated AWS infrastructure, Ansible, GitHub Actions, GHCR, OIDC and Amazon ECR. Corrected documentation references and distinguished implemented functionality from outstanding development and acceptance activities. |
 | 1.8 | Updated PostgreSQL migration testing guidance and database remediation acceptance status. |
 | 1.9 | Added repeatable Kind cluster setup, Calico installation, networking and persistent storage validation, and controlled resource cleanup. |
+| 1.10 | Added local Kubernetes application deployment order, secure credential prerequisites, initial database migration, stateful workloads, Traefik Ingress, loopback access and validation cleanup guidance. |
 
 ---
 

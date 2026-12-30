@@ -42,16 +42,57 @@ DNS resolution, dynamic volume allocation and persistent data
 preservation following automatic pod replacement.
 
 Temporary test workloads and their dedicated storage were removed.
-The healthy cluster remains available for the application deployment
-stage.
+I retained the healthy cluster for subsequent application deployment.
 
 The environment has one control plane and node-dependent local
 storage. It does not provide production control-plane high availability,
 replicated storage or multi-region failover.
 
-CloudOps ServiceDesk application deployment into Kubernetes has not
-yet been performed. Amazon EKS and production deployment remain subject
-to subsequent architecture, security and cost evaluation.
+CloudOps ServiceDesk application deployment into Kubernetes has now been locally validated. Amazon EKS and production deployment remain subject to subsequent architecture, security and cost evaluation.
+
+### Local Kubernetes Application Architecture
+
+The validated development deployment consists of six operational
+workloads across `cloudops-app` and `cloudops-ingress`.
+
+| Component | Resource | Runtime configuration |
+| --- | --- | --- |
+| FastAPI | Deployment | 1 replica, port 8000 |
+| Celery | Deployment | 1 worker replica, concurrency 2 |
+| PostgreSQL | StatefulSet | PostgreSQL 17.11, 2 GiB PVC |
+| Redis | StatefulSet | Redis 7.4.10, 1 GiB PVC |
+| Nginx | Deployment | Nginx 1.31.3, non-root port 8080 |
+| Traefik | Deployment | Traefik 3.8.3, non-root port 8000 |
+
+Application manifests are located in `kubernetes/application/`.
+Ingress manifests are located in `kubernetes/ingress/`.
+Reusable validation Jobs are located in `kubernetes/validation/`.
+
+I initialized the isolated `cloudops_k8s_db` database using a controlled
+Alembic migration Job. The migration revision was verified as `202612250001`,
+with zero differences during independent SQLAlchemy schema comparison.
+
+Redis uses AOF and RDB persistence. PostgreSQL and Redis retained their
+original PersistentVolumeClaims after controlled Pod recovery.
+
+The HTTP request path is:
+
+`Local client -> Traefik -> ExternalName Service -> Nginx -> FastAPI`
+
+The development Ingress hostname is `cloudops.localhost`. Local access
+uses temporary port forwarding bound to `127.0.0.1`; there is no public
+load balancer or AWS deployment associated with this implementation.
+
+I verified application functionality, workload health, internal network
+restrictions and credential exclusion from pending repository changes.
+
+The ingress egress configuration contains discovered local cluster
+addresses. These must be refreshed when the corresponding Kubernetes
+Service or control-plane endpoint changes.
+
+Production TLS, replicated storage, control-plane high availability,
+comprehensive security acceptance and production disaster recovery
+remain outstanding.
 
 ## 4. Docker Compose Deployment
 
@@ -254,6 +295,7 @@ Registry publication does not establish production application deployment.
 | 1.1 | Added Docker deployment, Docker Compose, Infrastructure as Code (Terraform), AWS infrastructure provisioning, Amazon VPC networking, EC2 deployment, deployment workflow and updated enterprise deployment roadmap. |
 | 1.2 | Reconstructed deployment documentation through Ansible, container hardening, automated testing, GitHub Actions, GHCR, OIDC and ECR; distinguished verified delivery, historical infrastructure and planned production deployment. |
 | 1.3 | Documented the local Kubernetes development environment and distinguished infrastructure validation from application deployment. |
+| 1.4 | Documented the operational Kubernetes application architecture, persistent data services, migration validation, Nginx reverse proxy and isolated Traefik Ingress deployment. |
 
 ## 19. Document Status
 

@@ -1,0 +1,215 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: postgres-validation
+  namespace: cloudops-app
+
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+
+  template:
+    metadata:
+      labels:
+        app: postgres-validation
+
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+
+      # Schedule the client on a different node from PostgreSQL.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: postgres
+              topologyKey: kubernetes.io/hostname
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: postgres-client
+
+          # Reuse the verified PostgreSQL client binaries.
+          image: postgres@sha256:e38411452a464af89e5adadb8d223bf53b898d47d6ef918b2d58c08707350449
+
+          imagePullPolicy: IfNotPresent
+
+          env:
+            - name: PGHOST
+              value: postgres
+
+            - name: PGPORT
+              value: "5432"
+
+            - name: PGCONNECT_TIMEOUT
+              value: "10"
+
+            - name: PGDATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: postgres-config
+                  key: POSTGRES_DB
+
+            - name: PGUSER
+              valueFrom:
+                configMapKeyRef:
+                  name: postgres-config
+                  key: APP_DB_USER
+
+            # Use only the restricted application credentials.
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-app-secret
+                  key: APP_DB_PASSWORD
+
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              echo "=== DATABASE CONNECTION VALIDATION ==="
+
+              psql --no-psqlrc --no-password \
+                --set ON_ERROR_STOP=1 <<'SQL'
+
+              SELECT
+                current_database() AS database,
+                current_user AS connected_role,
+                current_setting('server_version') AS server_version;
+
+              SELECT
+                rolname,
+                rolsuper,
+                rolcreatedb,
+                rolcreaterole,
+                rolreplication,
+                rolbypassrls
+              FROM pg_roles
+              WHERE rolname IN ('cloudops_admin', 'cloudops_app')
+              ORDER BY rolname;
+
+              DO $$$$
+              BEGIN
+                IF current_user <> 'cloudops_app'
+                   OR current_database() <> 'cloudops_k8s_db'
+                THEN
+                  RAISE EXCEPTION 'Unexpected database connection.';
+                END IF;
+
+                IF NOT EXISTS (
+                  SELECT 1
+                  FROM pg_roles
+                  WHERE rolname = current_user
+                    AND rolcanlogin
+                    AND NOT rolsuper
+                    AND NOT rolcreatedb
+                    AND NOT rolcreaterole
+                    AND NOT rolreplication
+                    AND NOT rolbypassrls
+                ) THEN
+                  RAISE EXCEPTION 'Application role validation failed.';
+                END IF;
+
+                IF NOT EXISTS (
+                  SELECT 1
+                  FROM pg_roles
+                  WHERE rolname = 'cloudops_admin'
+                    AND rolsuper
+                ) THEN
+                  RAISE EXCEPTION 'Administrator role validation failed.';
+                END IF;
+
+                IF NOT EXISTS (
+                  SELECT 1
+                  FROM pg_database
+                  WHERE datname = current_database()
+                    AND pg_get_userbyid(datdba) = current_user
+                ) THEN
+                  RAISE EXCEPTION 'Database ownership validation failed.';
+                END IF;
+
+                IF NOT has_schema_privilege(
+                  current_user, 'public', 'CREATE'
+                ) THEN
+                  RAISE EXCEPTION 'Schema permission validation failed.';
+                END IF;
+              END
+              $$$$;
+
+              \echo Database account separation: PASSED
+              \echo Database ownership: PASSED
+              \echo Application schema permissions: PASSED
+
+              -- Validate migration-compatible permissions without
+              -- retaining permanent test tables or records.
+              BEGIN;
+
+              CREATE TABLE public._cloudops_storage_validation (
+                id INTEGER PRIMARY KEY,
+                message TEXT NOT NULL
+              );
+
+              INSERT INTO public._cloudops_storage_validation
+              VALUES (1, 'CloudOps Kubernetes database validation');
+
+              SELECT * FROM public._cloudops_storage_validation;
+
+              DO $$$$
+              BEGIN
+                IF NOT EXISTS (
+                  SELECT 1
+                  FROM public._cloudops_storage_validation
+                  WHERE id = 1
+                    AND message = 'CloudOps Kubernetes database validation'
+                ) THEN
+                  RAISE EXCEPTION 'Data integrity validation failed.';
+                END IF;
+              END
+              $$$$;
+
+              ROLLBACK;
+
+              DO $$$$
+              BEGIN
+                IF to_regclass(
+                  'public._cloudops_storage_validation'
+                ) IS NOT NULL THEN
+                  RAISE EXCEPTION 'Transaction rollback failed.';
+                END IF;
+              END
+              $$$$;
+
+              \echo Table creation: PASSED
+              \echo Data insertion and integrity: PASSED
+              \echo Transaction rollback: PASSED
+              \echo Temporary test table removal: PASSED
+
+              SQL
+
+              echo "POSTGRESQL APPLICATION ACCESS: PASSED"
+
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL

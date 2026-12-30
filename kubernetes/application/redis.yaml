@@ -1,0 +1,207 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-config
+  namespace: cloudops-app
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+data:
+  redis.conf: |
+    # Internal Kubernetes service configuration.
+    bind 0.0.0.0
+    port 6379
+
+    # Development-only access configuration.
+    # NetworkPolicy restricts incoming Redis connections.
+    # Authentication and TLS require subsequent implementation.
+    protected-mode no
+
+    # Persistent Redis storage.
+    dir /data
+    appendonly yes
+    appendfsync everysec
+    save 60 1000
+
+    # Avoid eviction of background processing data.
+    maxmemory 256mb
+    maxmemory-policy noeviction
+
+    daemonize no
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis-ingress
+  namespace: cloudops-app
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+spec:
+  podSelector:
+    matchLabels:
+      app: redis
+
+  policyTypes:
+    - Ingress
+
+  # Permit Redis access only to explicitly authorised Pods
+  # within the same application namespace.
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              cloudops-servicedesk/redis-access: "true"
+      ports:
+        - protocol: TCP
+          port: 6379
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-headless
+  namespace: cloudops-app
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+spec:
+  clusterIP: None
+  selector:
+    app: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: cloudops-app
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+spec:
+  type: ClusterIP
+  selector:
+    app: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+  namespace: cloudops-app
+  labels:
+    app.kubernetes.io/part-of: cloudops-servicedesk
+spec:
+  serviceName: redis-headless
+  replicas: 1
+
+  # Retain data during workload removal or scaling operations.
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+
+  selector:
+    matchLabels:
+      app: redis
+
+  template:
+    metadata:
+      labels:
+        app: redis
+        app.kubernetes.io/part-of: cloudops-servicedesk
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: redis
+          image: redis@sha256:e9b2e45ecd47fbb69b877cf8d045d5cccaaaed52524b6e098b4abe8212994f73
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - redis-server
+
+          args:
+            - /usr/local/etc/redis/redis.conf
+
+          ports:
+            - name: redis
+              containerPort: 6379
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          # Check Redis response before declaring the Pod healthy.
+          startupProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            periodSeconds: 5
+            failureThreshold: 30
+
+          readinessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            periodSeconds: 5
+            timeoutSeconds: 2
+
+          livenessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            periodSeconds: 10
+            timeoutSeconds: 2
+
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+
+            - name: redis-configuration
+              mountPath: /usr/local/etc/redis
+              readOnly: true
+
+      volumes:
+        - name: redis-configuration
+          configMap:
+            name: redis-config
+
+  volumeClaimTemplates:
+    - metadata:
+        name: redis-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 1Gi
