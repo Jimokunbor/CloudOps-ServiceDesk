@@ -145,6 +145,29 @@ confidentiality has not been established.
 
 Remote application validation, documentation CI and container delivery completed successfully for commit 47bb089. Production security acceptance remains outstanding.
 
+### Kubernetes Metrics Certificate Trust
+
+I enabled kubelet serving certificate bootstrap and verified the
+certificate request identity, signer, requested usage and node
+DNS and IP identities before individually approving each request.
+
+I validated trusted serving certificates across all three nodes
+and deployed Metrics Server with certificate verification enabled
+for both kubelet connections and the aggregated Metrics API.
+
+The dedicated Metrics Server CA bundle is delivered to the APIService.
+Its service private key is retained in a Kubernetes Secret and
+excluded from version control. The CA private key is not retained.
+
+The provisioned service certificate has a 90-day validity period.
+Certificate renewal, CA replacement and coordinated trust bundle
+updates require controlled maintenance. Automated certificate
+rotation remains outstanding.
+
+This implementation does not establish production application-facing
+TLS or verified Kubernetes Secret encryption at rest. Comprehensive
+Kubernetes security and policy acceptance remains a separate milestone.
+
 ## 13. Production readiness priorities
 
 Remaining development activities include:
@@ -203,6 +226,7 @@ Development-stage acceptance does not establish production security acceptance.
 | 1.1 | Added Role-Based Access Control (RBAC), Infrastructure as Code (IaC), AWS networking security, EC2 security controls, IAM integration, cloud security architecture and expanded enterprise security roadmap. |
 | 1.2 | Updated application, database, container, CI/CD, OIDC, ECR and AWS infrastructure security documentation; separated implemented controls from remediation and production readiness requirements. |
 | 1.3 | Recorded application security remediation and 346 successful local regression tests. |
+| 1.4 | Documented trusted kubelet serving certificates, secured Metrics Server connections, certificate lifecycle limitations and outstanding production Kubernetes security acceptance. |
 
 ## 17. Document status
 

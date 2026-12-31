@@ -216,7 +216,7 @@ Reusable validation manifests are maintained in `kubernetes/validation/`.
 The implementation satisfies the local PLT-001 acceptance criteria.
 Figures 183-185 provide supporting implementation evidence.
 
-Local Kubernetes application deployment was subsequently completed under PLT-002. Kubernetes-specific automated CI testing, advanced reliability, comprehensive workload security acceptance, Helm release management and Argo CD reconciliation remain outstanding.
+Local Kubernetes application deployment was subsequently completed under PLT-002, followed by local reliability and scalability validation under PLT-003. Kubernetes-specific automated CI testing, comprehensive workload security acceptance, Helm release management and Argo CD reconciliation remain outstanding.
 
 Registry-based continuous delivery remains distinct from deployment into
 a running Kubernetes environment.
@@ -254,6 +254,36 @@ supporting technical architecture illustration.
 Local Kubernetes execution remains separate from GitHub Actions
 container delivery. Remote repository acceptance passed for commit dac2c9b, and
 automated Kubernetes CI, Helm and Argo CD remain outstanding.
+
+### Kubernetes Reliability and Scalability
+
+I validated startup, readiness and liveness probes, runtime resource
+enforcement, self-healing and horizontal scaling across two worker
+nodes.
+
+I configured trusted kubelet serving certificates, secured Metrics
+Server connections, CPU-based Horizontal Pod Autoscaling, topology
+spread constraints and Pod Disruption Budget enforcement.
+
+I demonstrated automatic scale-up from two to four replicas and
+subsequent scale-down to two during controlled load testing.
+The HPA load test completed 35,004 successful HTTP requests with
+no failures.
+
+I also validated controlled rolling updates and native deployment
+rollback, restoring the original application template.
+
+During a separate end-to-end availability test, I investigated a
+transient HTTP 502 failure during Pod eviction. I introduced a
+10-second PreStop sleep and a 40-second termination grace period.
+The comparative test completed all 2,400 requests successfully,
+with observed workload recovery within 7.18 seconds.
+
+Figures 201-211 provide local implementation evidence, including
+the original unsuccessful acceptance test and successful remediation.
+
+Remote repository acceptance for PLT-003 remains pending. Automated
+Kubernetes CI and production operational acceptance remain outstanding.
 
 ## 16. Related Documentation
 
@@ -298,6 +328,7 @@ This section is generated from the project metadata and repository source invent
 | 1.4 | Recorded locally validated Kubernetes Foundations, networking, persistent storage, workload recovery and remaining platform engineering activities. |
 | 1.5 | Recorded local Kubernetes application deployment, migration Jobs, immutable image consumption, functional testing, Ingress routing and targeted security validation. |
 | 1.6 | Recorded successful PLT-002 remote CI/CD and container delivery validation while preserving the local Kubernetes deployment scope. |
+| 1.7 | Recorded PLT-003 local reliability validation, secure resource metrics, HPA, disruption protection, rollout and rollback testing and availability failure remediation. |
 
 ## 18. Document Status
 

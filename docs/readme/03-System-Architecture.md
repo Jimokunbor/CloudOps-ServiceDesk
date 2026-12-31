@@ -377,6 +377,7 @@ The application architecture includes:
 | Redis | StatefulSet | cloudops-app |
 | Nginx | Deployment | cloudops-app |
 | Traefik | Deployment | cloudops-ingress |
+| Metrics Server | Deployment | kube-system |
 
 Local HTTP requests enter Traefik through a temporary loopback-only
 port-forward. The Ingress rule for `cloudops.localhost` routes traffic
@@ -396,23 +397,41 @@ The current application health endpoint can enqueue a background task.
 I therefore used side-effect-free workload probes rather than repeatedly
 invoking that endpoint.
 
-The single-control-plane cluster and node-dependent storage do not
-provide production high availability. Advanced scaling, reliability,
-comprehensive security acceptance, TLS, Helm and Argo CD remain
-outstanding. The local deployment does not represent an Amazon EKS
-or production deployment.
+I subsequently validated Kubernetes reliability and scalability.
+FastAPI uses two baseline replicas distributed across both worker
+nodes. The Horizontal Pod Autoscaler manages between two and four
+replicas using a 60 percent CPU utilisation target.
+
+I configured topology spread constraints, disruption protection,
+controlled rolling updates, native rollback and graceful Pod
+termination. Metrics Server provides CPU and memory measurements
+through trusted kubelet certificates and a verified aggregated
+API TLS connection.
+
+The single-control-plane cluster, single-replica dependencies and
+node-dependent storage do not provide production high availability.
+Application-facing production TLS, comprehensive security acceptance,
+Helm and Argo CD remain outstanding. The local environment does not
+represent an Amazon EKS or production deployment.
 
 ### 13.2 Observability
 
 Prometheus is planned for metrics collection, Grafana for dashboards and Loki for centralized log aggregation. Alertmanager and OpenTelemetry are additional roadmap components for alerting and distributed telemetry.
 
-Existing health checks and structured logging provide the current operational foundation. Terraform monitoring-related files do not independently establish a completed monitoring deployment.
+Existing health checks, structured logging and Metrics Server
+provide the current operational foundation. Resource metrics support
+Kubernetes autoscaling but do not replace a complete observability
+platform. Terraform monitoring-related files do not independently
+establish a completed monitoring deployment.
 
 ### 13.3 Production Deployment
 
 The future production environment will require an approved workload architecture, secure registry access, application configuration, database connectivity, persistent storage, health probes, monitoring and controlled release procedures.
 
-Load testing, workload resilience, disaster recovery exercises, staging validation and production operational readiness remain outstanding. The final architecture will be selected and validated during the relevant development phase.
+Controlled load testing and workload resilience have been
+validated locally. Production-scale testing, disaster recovery
+exercises, staging validation and production operational readiness
+remain outstanding.
 
 ## 14. Architecture Documentation and Evidence
 
@@ -458,6 +477,6 @@ Source declarations do not establish live deployment or operational acceptance.
 
 ## 15. Document Status
 
-This architecture document is actively maintained. Its current scope covers the application foundation, containerized runtime, previously validated AWS infrastructure, configuration management, automated testing, container hardening, secure dual-registry delivery and locally validated Kubernetes Foundations.
+This architecture document is actively maintained. Its current scope covers the application foundation, containerized runtime, previously validated AWS infrastructure, configuration management, automated testing, container hardening, secure dual-registry delivery and locally validated Kubernetes Foundations, application deployment, reliability and scalability.
 
 Future architecture components will be incorporated after implementation and verification rather than being presented as completed in advance.

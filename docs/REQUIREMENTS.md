@@ -577,6 +577,29 @@ Remote repository CI/CD acceptance passed for commit dac2c9b (CI/CD run 28 and D
 - Rolling update and rollback tested.
 - Reliability findings recorded without production SLA claims.
 
+**Local acceptance: PASSED**
+
+I validated all five PLT-003 acceptance criteria through controlled
+Kubernetes development tests covering workload health detection,
+resource enforcement, horizontal scaling, automatic recovery,
+rolling updates and rollback.
+
+I configured trusted kubelet serving certificates, secured the
+Metrics Server aggregation connection and validated automatic
+scaling between two and four FastAPI replicas.
+
+I investigated a transient HTTP 502 failure during controlled
+Pod eviction. The initial availability test completed 2,399 of
+2,400 requests successfully. After introducing graceful termination,
+the comparative test completed all 2,400 requests without failure,
+with observed workload recovery within 7.18 seconds.
+
+Evidence: Figures 201-211.
+
+Remote repository acceptance remains pending. Automated Kubernetes
+CI, production reliability acceptance and production SLA
+establishment remain outstanding.
+
 #### PLT-004 - Kubernetes Security and Policy Controls
 
 - Unauthorized access denied.

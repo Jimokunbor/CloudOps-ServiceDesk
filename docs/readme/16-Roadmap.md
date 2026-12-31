@@ -375,6 +375,25 @@ Acceptance criteria:
 - Rolling update and rollback tested.
 - Reliability findings recorded without production SLA claims.
 
+**Local validation status:** Validated (31 December 2026).
+
+**Acceptance criteria:** 5/5 satisfied.
+
+I validated health probe behaviour, runtime resource limits, automatic
+workload recovery, trusted kubelet certificates, Metrics Server,
+horizontal scaling, automatic scale-up and scale-down, scheduling,
+Pod disruption budgets, rolling updates and rollback.
+
+I investigated a transient HTTP 502 failure during Pod eviction
+and validated graceful termination through a comparative test
+of 2,400 successful requests with zero failures.
+
+Evidence: Figures 201-211.
+
+Remote repository CI/CD acceptance remains pending.
+Production reliability acceptance and production SLA establishment
+remain outstanding.
+
 ##### Stage 4 - Kubernetes Security and Policy Controls
 
 Original roadmap phase alignment: 7, 10.
@@ -682,7 +701,7 @@ This section is generated from the project metadata and repository source invent
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
 | Application Security Remediation | 2, 10 | validated | Not specified |
 | Database Consistency Remediation | 3, 10 | validated | Not specified |
-| Kubernetes, Helm and Argo CD | 7 | in progress | Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
+| Kubernetes, Helm and Argo CD | 7 | in progress | Advanced workload security and policy validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
 
 ### Development checkpoint
@@ -692,7 +711,7 @@ This section is generated from the project metadata and repository source invent
 | Engineering phase | 7 |
 | Documentation phase | 11 |
 | Current milestone | container-orchestration |
-| Last reviewed | 2026-12-29 |
+| Last reviewed | 2026-12-31 |
 
 <!-- END GENERATED: documentation-sync -->
 
@@ -716,6 +735,7 @@ Historical revision descriptions are retained as records of earlier development 
 | 1.11 | Recorded successful remote repository CI/CD acceptance of Kubernetes Foundations commit d1c8296. Preserved the local validation scope and outstanding production acceptance. |
 | 1.12 | Recorded PLT-002 local Kubernetes application deployment acceptance and Figures 186-200, preserving the original 14 roadmap phases and nine implementation stages. |
 | 1.13 | Recorded PLT-002 remote repository acceptance and advanced the execution checkpoint to PLT-003 Kubernetes Reliability and Scalability. Production acceptance remains outstanding. |
+| 1.14 | Recorded PLT-003 local Kubernetes reliability and scalability acceptance and Figures 201-211, preserving the original 14 roadmap phases and nine implementation stages. |
 
 ## Document Status
 

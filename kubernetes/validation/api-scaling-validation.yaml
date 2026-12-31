@@ -1,0 +1,77 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: api-scaling-validation
+  namespace: cloudops-validation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: validation-client
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          command: ["python", "-u", "-c"]
+          args:
+            - |
+              import http.client
+              import json
+              import uuid
+
+              run_id = str(uuid.uuid4())
+              print(f"Validation run: {run_id}")
+
+              # I use independent HTTP connections to test Service routing.
+              for index in range(1, 41):
+                  connection = http.client.HTTPConnection(
+                      "app.cloudops-app.svc.cluster.local",
+                      8000,
+                      timeout=5
+                  )
+
+                  try:
+                      connection.request(
+                          "GET",
+                          f"/openapi.json?scaling_validation={run_id}&request={index}",
+                          headers={"Connection": "close"}
+                      )
+
+                      response = connection.getresponse()
+                      schema = json.loads(response.read())
+
+                      if response.status != 200:
+                          raise RuntimeError("Unexpected HTTP response")
+
+                      if (
+                          schema["info"]["title"] != "CloudOps ServiceDesk"
+                          or len(schema["paths"]) != 15
+                      ):
+                          raise RuntimeError("Application identity mismatch")
+
+                  finally:
+                      connection.close()
+
+              print("Independent HTTP requests: 40")
+              print("Successful HTTP responses: 40/40")
+              print("Application identity: VERIFIED")
+              print("SERVICE CONNECTIVITY VALIDATION: PASSED")

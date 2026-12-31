@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe-validation
+  namespace: cloudops-validation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: probe-validation
+  template:
+    metadata:
+      labels:
+        app: probe-validation
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: probe-server
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          command: ["python", "-u", "-c"]
+          args:
+            - |
+              import time
+              from pathlib import Path
+              from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+              state = Path("/probe-state")
+              started = time.monotonic()
+
+              # Clear the simulated liveness fault after a container restart.
+              (state / "liveness-failure").unlink(missing_ok=True)
+
+              class Handler(BaseHTTPRequestHandler):
+                  def do_GET(self):
+                      if self.path == "/startup":
+                          healthy = time.monotonic() - started >= 12
+                      elif self.path == "/ready":
+                          healthy = not (state / "readiness-failure").exists()
+                      elif self.path == "/live":
+                          healthy = not (state / "liveness-failure").exists()
+                      else:
+                          self.send_error(404)
+                          return
+
+                      status = 200 if healthy else 503
+                      self.send_response(status)
+                      self.end_headers()
+                      self.wfile.write(b"OK" if healthy else b"UNHEALTHY")
+
+              ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          startupProbe:
+            httpGet:
+              path: /startup
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 1
+            failureThreshold: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 1
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: http
+            periodSeconds: 3
+            timeoutSeconds: 1
+            failureThreshold: 3
+          volumeMounts:
+            - name: probe-state
+              mountPath: /probe-state
+      volumes:
+        - name: probe-state
+          emptyDir:
+            sizeLimit: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: probe-validation
+  namespace: cloudops-validation
+spec:
+  type: ClusterIP
+  selector:
+    app: probe-validation
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

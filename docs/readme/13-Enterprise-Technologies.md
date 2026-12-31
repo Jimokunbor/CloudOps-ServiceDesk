@@ -192,6 +192,32 @@ does not represent production or multi-region availability.
 
 Status: Planned.
 
+### Kubernetes Reliability Engineering
+
+I implemented and locally validated additional Kubernetes
+platform engineering capabilities under PLT-003.
+
+| Technology or control | Implementation status |
+| --- | --- |
+| Startup, readiness and liveness probes | Locally validated |
+| Kubernetes resource requests and limits | Locally validated |
+| Workload self-healing | Locally validated |
+| Metrics Server v0.9.2 | Locally validated |
+| Kubelet serving certificate bootstrap | Locally validated |
+| Aggregated Metrics API TLS | Locally validated |
+| Horizontal Pod Autoscaling | Locally validated |
+| Topology spread constraints | Locally validated |
+| Pod Disruption Budgets | Locally validated |
+| Rolling updates and rollback | Locally validated |
+| Graceful Pod termination | Locally validated |
+| Controlled load and availability testing | Locally validated |
+
+Metrics Server provides resource metrics for autoscaling and
+does not establish the planned Prometheus, Grafana, Loki or
+OpenTelemetry observability platform.
+
+Production reliability acceptance remains outstanding.
+
 ## 19. Monitoring and Observability
 
 The roadmap includes CloudWatch, SNS, CloudTrail, X-Ray, Prometheus, Grafana, Loki, Alertmanager and OpenTelemetry. These technologies will support infrastructure metrics, application metrics, centralized logs, tracing and alerting. Log collection tooling will be selected during implementation rather than assuming a specific collector is already deployed.
@@ -292,6 +318,7 @@ This section is generated from the project metadata and repository source invent
 | 1.2 | Reconstructed technology coverage through ECR delivery, including Ansible, testing, container hardening, CI/CD, OIDC, FinOps, verified dependencies and documentation automation roadmap. Clarified implementation boundaries and outstanding acceptance requirements. |
 | 1.3 | Recorded locally validated Kubernetes Foundations, including Kind, Calico, CoreDNS, persistent storage and workload recovery. Production orchestration and GitOps remain outstanding. |
 | 1.4 | Recorded locally validated Kubernetes application technologies, stateful workloads, controlled migrations, Traefik Ingress, application functionality and targeted network isolation. |
+| 1.5 | Added locally validated Kubernetes reliability and scalability technologies, resource metrics, autoscaling, scheduling, disruption protection and graceful termination. |
 
 ## 25. Document Status
 

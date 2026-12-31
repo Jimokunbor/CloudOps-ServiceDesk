@@ -1,0 +1,119 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: api-hpa-load-test
+  namespace: cloudops-validation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 240
+  template:
+    metadata:
+      labels:
+        app: api-hpa-load-test
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: load-client
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: "2"
+              memory: 256Mi
+          command: ["python", "-u", "-c"]
+          args:
+            - |
+              import http.client
+              import threading
+              import time
+              from concurrent.futures import ThreadPoolExecutor
+
+              host = "app.cloudops-app.svc.cluster.local"
+              workers = 12
+              stop = threading.Event()
+              lock = threading.Lock()
+              totals = {"success": 0, "failed": 0}
+
+              # I use independent connections and bounded request pacing.
+              def send_requests(rate, deadline):
+                  interval = workers / rate
+
+                  while time.monotonic() < deadline and not stop.is_set():
+                      started = time.monotonic()
+                      connection = http.client.HTTPConnection(
+                          host, 8000, timeout=3
+                      )
+
+                      try:
+                          connection.request(
+                              "GET", "/openapi.json",
+                              headers={"Connection": "close"}
+                          )
+                          response = connection.getresponse()
+                          response.read()
+
+                          if response.status != 200:
+                              raise RuntimeError("Unexpected HTTP status")
+
+                          with lock:
+                              totals["success"] += 1
+
+                      except Exception:
+                          with lock:
+                              totals["failed"] += 1
+                              if totals["failed"] >= 10:
+                                  stop.set()
+                      finally:
+                          connection.close()
+
+                      delay = interval - (time.monotonic() - started)
+                      if delay > 0:
+                          stop.wait(delay)
+
+              # I increase demand gradually while retaining a fixed time limit.
+              with ThreadPoolExecutor(max_workers=workers) as pool:
+                  for rate in (60, 120, 240, 360):
+                      baseline = totals["success"]
+                      started = time.monotonic()
+                      deadline = started + 45
+
+                      print(f"Load target: {rate} requests/second")
+
+                      futures = [
+                          pool.submit(send_requests, rate, deadline)
+                          for _ in range(workers)
+                      ]
+
+                      for future in futures:
+                          future.result()
+
+                      completed = totals["success"] - baseline
+                      elapsed = time.monotonic() - started
+
+                      print(f"Successful responses: {completed}")
+                      print(f"Achieved successful rate: {completed / elapsed:.2f} requests/second")
+
+                      if stop.is_set():
+                          break
+
+              print(f"Total successful requests: {totals['success']}")
+              print(f"Total failed requests: {totals['failed']}")
+
+              if totals["failed"]:
+                  raise RuntimeError("HTTP request failures detected")
+
+              print("CONTROLLED HPA LOAD TEST: PASSED")

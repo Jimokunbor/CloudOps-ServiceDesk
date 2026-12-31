@@ -220,6 +220,10 @@
             {
               "version": "2.25",
               "description": "Recorded successful remote repository CI/CD acceptance of PLT-002 implementation commit dac2c9b. Figures 186-200 remain local Kubernetes deployment evidence. No additional screenshot was required. Production acceptance remains outstanding."
+            },
+            {
+              "version": "2.26",
+              "description": "Added Figures 201-211 documenting locally validated Kubernetes reliability and scalability under PLT-003. Evidence includes health probes, resource enforcement, self-healing, horizontal scaling, trusted kubelet certificates, Metrics Server, HPA, scheduling, disruption budgets, rolling updates, rollback, availability failure investigation and successful graceful termination remediation. Production acceptance and remote repository validation remain outstanding."
             }
           ]
         }

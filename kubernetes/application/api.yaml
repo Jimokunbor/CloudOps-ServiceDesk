@@ -71,7 +71,16 @@ metadata:
     app.kubernetes.io/name: cloudops-api
     app.kubernetes.io/part-of: cloudops-servicedesk
 spec:
-  replicas: 1
+  # I keep application replicas available during rolling updates.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  # I confirm sustained readiness before replacing older replicas.
+  minReadySeconds: 5
+  # Replica count is managed by the HorizontalPodAutoscaler.
 
   selector:
     matchLabels:
@@ -85,8 +94,20 @@ spec:
         cloudops-servicedesk/redis-access: "true"
 
     spec:
+      # I distribute replicas across eligible worker nodes.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeAffinityPolicy: Honor
+          nodeTaintsPolicy: Honor
+          labelSelector:
+            matchLabels:
+              app: cloudops-api
+          matchLabelKeys:
+            - pod-template-hash
       automountServiceAccountToken: false
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: 40
 
       securityContext:
         runAsNonRoot: true
@@ -98,6 +119,11 @@ spec:
 
       containers:
         - name: api
+          # I allow traffic to drain before application shutdown.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10
           image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
           imagePullPolicy: IfNotPresent
 

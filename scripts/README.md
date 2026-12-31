@@ -187,6 +187,8 @@ This section is generated from the project metadata and repository source invent
 | scripts/documentation/validators.py |
 | scripts/health_check.sh |
 | scripts/install_cloudwatch_agent.sh |
+| scripts/kubernetes/install_metrics_server.py |
+| scripts/kubernetes/provision_metrics_server_tls.py |
 | scripts/restore_database.sh |
 | scripts/web_server.sh |
 

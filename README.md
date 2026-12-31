@@ -71,7 +71,7 @@ source code.
 
 **Roadmap:** [Engineering Development Roadmap](docs/readme/16-Roadmap.md)
 
-**Verified Engineering Milestone:** Local Kubernetes application deployment (PLT-002), building on previously validated GHCR and Amazon ECR delivery using GitHub OIDC.
+**Verified Engineering Milestone:** Local Kubernetes reliability and scalability validation (PLT-003), building on locally validated Kubernetes application deployment and previously verified GHCR and Amazon ECR delivery using GitHub OIDC.
 
 **Latest Application Engineering Milestone:** I implemented centralized RBAC, resource-level ticket authorization, secure authentication and registration, active-account enforcement, protected AI APIs and validated ticket workflows. All 299 application tests and 47 documentation regression tests passed locally. GitHub Actions application validation, documentation validation and container delivery also passed for commit `47bb089`.
 
@@ -1044,7 +1044,9 @@ to GitHub Container Registry.
 
 I subsequently implemented Amazon ECR integration and GitHub OpenID Connect (OIDC) federation using temporary AWS IAM credentials. I accepted the ECR delivery milestone at development stage with documented residual security risks. At that delivery checkpoint, Kubernetes orchestration, GitOps and production deployment remained planned.
 
-I subsequently completed local Kubernetes Foundations and CloudOps ServiceDesk application deployment validation. FastAPI, PostgreSQL, Redis, Celery, Nginx and Traefik are operational on a three-node Kind development cluster. Advanced reliability, security, Helm, GitOps and production deployment remain outstanding.
+I subsequently completed local Kubernetes Foundations and CloudOps ServiceDesk application deployment validation. FastAPI, PostgreSQL, Redis, Celery, Nginx and Traefik are operational on a three-node Kind development cluster.
+
+I then validated Kubernetes reliability and scalability under PLT-003, including health probes, resource enforcement, automatic workload recovery, secure Metrics Server integration, Horizontal Pod Autoscaling, disruption protection, rolling updates and rollback. I investigated a transient request failure during controlled Pod eviction and validated a graceful termination improvement through a comparative test of 2,400 successful HTTP requests with no failures. These results represent local development validation. Remote repository acceptance for PLT-003, advanced security, Helm, GitOps and production deployment remain outstanding.
 
 ---
 
@@ -1860,7 +1862,7 @@ This section is generated from the project metadata and repository source invent
 | Automated Documentation Synchronisation | 7, 11 | validated | Not specified |
 | Application Security Remediation | 2, 10 | validated | Not specified |
 | Database Consistency Remediation | 3, 10 | validated | Not specified |
-| Kubernetes, Helm and Argo CD | 7 | in progress | Workload reliability and security validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
+| Kubernetes, Helm and Argo CD | 7 | in progress | Advanced workload security and policy validation; Helm packaging and release validation; Argo CD, GitOps and CI/CD integration |
 | AWS Cost Management and FinOps | 10 | validated | Ongoing cloud cost review; Production cost forecasting and validation |
 
 ### Technology and dependency inventory

@@ -1456,15 +1456,81 @@ I verified that Nginx could reach FastAPI while direct access to PostgreSQL, Red
 
 ![Kubernetes Nginx Network Isolation](../../screenshots/01-backend/200-Kubernetes-Nginx-Network-Isolation.png)
 
+### Figure 201. Kubernetes Health Probe Validation
+
+I validated startup, readiness and liveness probe behaviour using an isolated workload. Readiness failure removed the unhealthy endpoint without restarting the container, while liveness failure triggered automatic container recovery within an observed 54.75 seconds.
+
+![Kubernetes Health Probe Validation](../../screenshots/01-backend/201-Kubernetes-Health-Probe-Validation.png)
+
+### Figure 202. Kubernetes Resource Limit Validation
+
+I verified CPU and memory requests and runtime limits across FastAPI, Celery, Nginx, PostgreSQL, Redis and Traefik. Resource enforcement was verified through runtime cgroup values.
+
+![Kubernetes Resource Limit Validation](../../screenshots/01-backend/202-Kubernetes-Resource-Limit-Validation.png)
+
+### Figure 203. Kubernetes Application Self-Healing Validation
+
+I performed a controlled FastAPI Pod deletion and verified automatic workload replacement within an observed 8.49 seconds, with application connectivity and persistent storage preserved.
+
+![Kubernetes Application Self-Healing Validation](../../screenshots/01-backend/203-Kubernetes-Application-Self-Healing-Validation.png)
+
+### Figure 204. Kubernetes Horizontal Scaling Validation
+
+I increased the FastAPI deployment from one to two replicas and verified cross-node request distribution. All 40 HTTP requests succeeded, with 21 and 19 requests processed by the respective replicas.
+
+![Kubernetes Horizontal Scaling Validation](../../screenshots/01-backend/204-Kubernetes-Horizontal-Scaling-Validation.png)
+
+### Figure 205. Kubernetes Kubelet TLS Validation
+
+I enabled kubelet serving certificate bootstrap and performed controlled certificate request verification and approval. All three nodes established trusted TLS connections without disabling certificate verification or recreating the cluster.
+
+![Kubernetes Kubelet TLS Validation](../../screenshots/01-backend/205-Kubernetes-Kubelet-TLS-Validation.png)
+
+### Figure 206. Kubernetes Metrics Server Validation
+
+I deployed Metrics Server v0.9.2 using a pinned container image and verified CPU and memory metrics for all three nodes and seven application and ingress Pods. Kubelet and aggregated API TLS verification remained enabled.
+
+![Kubernetes Metrics Server Validation](../../screenshots/01-backend/206-Kubernetes-Metrics-Server-Validation.png)
+
+### Figure 207. Kubernetes HPA Validation
+
+I configured CPU-based Horizontal Pod Autoscaling with two to four replicas and a 60 percent utilisation target. A controlled load test completed 35,004 successful requests with no failures, demonstrating automatic scale-up from two to four replicas and subsequent scale-down to two.
+
+![Kubernetes HPA Validation](../../screenshots/01-backend/207-Kubernetes-HPA-Validation.png)
+
+### Figure 208. Kubernetes Scheduling and PDB Validation
+
+I configured topology spread constraints and a Pod Disruption Budget. One voluntary eviction was accepted, while a second dry-run eviction was rejected. The affected replica was automatically replaced within an observed 7.60 seconds.
+
+![Kubernetes Scheduling and PDB Validation](../../screenshots/01-backend/208-Kubernetes-Scheduling-and-PDB-Validation.png)
+
+### Figure 209. Kubernetes Rolling Update and Rollback Validation
+
+I performed a controlled Pod-template update from revision 2 to revision 3 without changing the application image. Native rollback restored the original template as revision 4 within an observed 24.81 seconds, with at least two available replicas and two ready Service endpoints throughout the sampled rollback.
+
+![Kubernetes Rolling Update and Rollback Validation](../../screenshots/01-backend/209-Kubernetes-Rolling-Update-and-Rollback-Validation.png)
+
+### Figure 210. Kubernetes Availability Failure Investigation
+
+I investigated a transient HTTP 502 response during controlled Pod eviction under sustained traffic. The initial test completed 2,399 of 2,400 requests successfully, achieving 99.9583 percent observed availability but failing the strict zero-error criterion. Nginx recorded an upstream connection failure during termination.
+
+![Kubernetes Availability Failure Investigation](../../screenshots/01-backend/210-Kubernetes-Availability-Failure-Investigation.png)
+
+### Figure 211. Kubernetes Load and Availability Validation
+
+I introduced a 10-second native PreStop delay and a 40-second termination grace period, then repeated the original load test. All 2,400 requests succeeded through Traefik, Nginx and FastAPI during controlled Pod eviction and recovery. Observed recovery took 7.18 seconds, with P95 latency of 5.17 milliseconds. The result represents local test conditions, not a production SLA.
+
+![Kubernetes Load and Availability Validation](../../screenshots/01-backend/211-Kubernetes-Load-and-Availability-Validation.png)
+
 <!-- END GENERATED: evidence-register -->
 
 ## 13. Planned Work and Pending Validation
 
 <!-- BEGIN GENERATED: current-status -->
 
-I have registered 200 technical evidence records, covering Figures 1-200.
+I have registered 211 technical evidence records, covering Figures 1-211.
 
-The next available evidence number is 201.
+The next available evidence number is 212.
 
 ### Current Validation Status
 
@@ -1481,7 +1547,7 @@ The next available evidence number is 201.
 - Continued vulnerability monitoring and remediation.
 - Production security acceptance.
 - Ongoing confidentiality review of remaining historical evidence.
-- Workload reliability and security validation.
+- Advanced workload security and policy validation.
 - Helm packaging and release validation.
 - Argo CD, GitOps and CI/CD integration.
 - Ongoing cloud cost review.
@@ -1547,6 +1613,7 @@ I only record milestones as completed when their implementation and validation h
 | 2.23 | Recorded successful remote repository CI/CD acceptance associated with Kubernetes Foundations commit d1c8296. Figures 183-185 remain local Kubernetes implementation evidence. No additional screenshot was required. |
 | 2.24 | Added Figures 186-200 documenting local CloudOps ServiceDesk Kubernetes deployment, PostgreSQL migrations and persistence, Redis networking and recovery, Celery asynchronous processing, FastAPI functional validation, Nginx reverse proxy operation, Traefik Ingress and targeted network isolation. Figure 192 is a supporting technical architecture illustration. Remote repository and production acceptance remain outstanding. |
 | 2.25 | Recorded successful remote repository CI/CD acceptance of PLT-002 implementation commit dac2c9b. Figures 186-200 remain local Kubernetes deployment evidence. No additional screenshot was required. Production acceptance remains outstanding. |
+| 2.26 | Added Figures 201-211 documenting locally validated Kubernetes reliability and scalability under PLT-003. Evidence includes health probes, resource enforcement, self-healing, horizontal scaling, trusted kubelet certificates, Metrics Server, HPA, scheduling, disruption budgets, rolling updates, rollback, availability failure investigation and successful graceful termination remediation. Production acceptance and remote repository validation remain outstanding. |
 
 ## 17. Document Status
 

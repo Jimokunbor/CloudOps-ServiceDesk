@@ -1801,6 +1801,105 @@
       "display": "image",
       "caption_markdown": "I verified that Nginx could reach FastAPI while direct access to PostgreSQL, Redis and the Kubernetes API was blocked. Normal application connectivity remained available afterward.",
       "verification": "locally_validated"
+    },
+    {
+      "number": 201,
+      "title": "Kubernetes Health Probe Validation",
+      "path": "screenshots/01-backend/201-Kubernetes-Health-Probe-Validation.png",
+      "alt_text": "Kubernetes Health Probe Validation",
+      "display": "image",
+      "caption_markdown": "I validated startup, readiness and liveness probe behaviour using an isolated workload. Readiness failure removed the unhealthy endpoint without restarting the container, while liveness failure triggered automatic container recovery within an observed 54.75 seconds.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 202,
+      "title": "Kubernetes Resource Limit Validation",
+      "path": "screenshots/01-backend/202-Kubernetes-Resource-Limit-Validation.png",
+      "alt_text": "Kubernetes Resource Limit Validation",
+      "display": "image",
+      "caption_markdown": "I verified CPU and memory requests and runtime limits across FastAPI, Celery, Nginx, PostgreSQL, Redis and Traefik. Resource enforcement was verified through runtime cgroup values.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 203,
+      "title": "Kubernetes Application Self-Healing Validation",
+      "path": "screenshots/01-backend/203-Kubernetes-Application-Self-Healing-Validation.png",
+      "alt_text": "Kubernetes Application Self-Healing Validation",
+      "display": "image",
+      "caption_markdown": "I performed a controlled FastAPI Pod deletion and verified automatic workload replacement within an observed 8.49 seconds, with application connectivity and persistent storage preserved.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 204,
+      "title": "Kubernetes Horizontal Scaling Validation",
+      "path": "screenshots/01-backend/204-Kubernetes-Horizontal-Scaling-Validation.png",
+      "alt_text": "Kubernetes Horizontal Scaling Validation",
+      "display": "image",
+      "caption_markdown": "I increased the FastAPI deployment from one to two replicas and verified cross-node request distribution. All 40 HTTP requests succeeded, with 21 and 19 requests processed by the respective replicas.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 205,
+      "title": "Kubernetes Kubelet TLS Validation",
+      "path": "screenshots/01-backend/205-Kubernetes-Kubelet-TLS-Validation.png",
+      "alt_text": "Kubernetes Kubelet TLS Validation",
+      "display": "image",
+      "caption_markdown": "I enabled kubelet serving certificate bootstrap and performed controlled certificate request verification and approval. All three nodes established trusted TLS connections without disabling certificate verification or recreating the cluster.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 206,
+      "title": "Kubernetes Metrics Server Validation",
+      "path": "screenshots/01-backend/206-Kubernetes-Metrics-Server-Validation.png",
+      "alt_text": "Kubernetes Metrics Server Validation",
+      "display": "image",
+      "caption_markdown": "I deployed Metrics Server v0.9.2 using a pinned container image and verified CPU and memory metrics for all three nodes and seven application and ingress Pods. Kubelet and aggregated API TLS verification remained enabled.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 207,
+      "title": "Kubernetes HPA Validation",
+      "path": "screenshots/01-backend/207-Kubernetes-HPA-Validation.png",
+      "alt_text": "Kubernetes HPA Validation",
+      "display": "image",
+      "caption_markdown": "I configured CPU-based Horizontal Pod Autoscaling with two to four replicas and a 60 percent utilisation target. A controlled load test completed 35,004 successful requests with no failures, demonstrating automatic scale-up from two to four replicas and subsequent scale-down to two.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 208,
+      "title": "Kubernetes Scheduling and PDB Validation",
+      "path": "screenshots/01-backend/208-Kubernetes-Scheduling-and-PDB-Validation.png",
+      "alt_text": "Kubernetes Scheduling and PDB Validation",
+      "display": "image",
+      "caption_markdown": "I configured topology spread constraints and a Pod Disruption Budget. One voluntary eviction was accepted, while a second dry-run eviction was rejected. The affected replica was automatically replaced within an observed 7.60 seconds.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 209,
+      "title": "Kubernetes Rolling Update and Rollback Validation",
+      "path": "screenshots/01-backend/209-Kubernetes-Rolling-Update-and-Rollback-Validation.png",
+      "alt_text": "Kubernetes Rolling Update and Rollback Validation",
+      "display": "image",
+      "caption_markdown": "I performed a controlled Pod-template update from revision 2 to revision 3 without changing the application image. Native rollback restored the original template as revision 4 within an observed 24.81 seconds, with at least two available replicas and two ready Service endpoints throughout the sampled rollback.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 210,
+      "title": "Kubernetes Availability Failure Investigation",
+      "path": "screenshots/01-backend/210-Kubernetes-Availability-Failure-Investigation.png",
+      "alt_text": "Kubernetes Availability Failure Investigation",
+      "display": "image",
+      "caption_markdown": "I investigated a transient HTTP 502 response during controlled Pod eviction under sustained traffic. The initial test completed 2,399 of 2,400 requests successfully, achieving 99.9583 percent observed availability but failing the strict zero-error criterion. Nginx recorded an upstream connection failure during termination.",
+      "verification": "locally_validated"
+    },
+    {
+      "number": 211,
+      "title": "Kubernetes Load and Availability Validation",
+      "path": "screenshots/01-backend/211-Kubernetes-Load-and-Availability-Validation.png",
+      "alt_text": "Kubernetes Load and Availability Validation",
+      "display": "image",
+      "caption_markdown": "I introduced a 10-second native PreStop delay and a 40-second termination grace period, then repeated the original load test. All 2,400 requests succeeded through Traefik, Nginx and FastAPI during controlled Pod eviction and recovery. Observed recovery took 7.18 seconds, with P95 latency of 5.17 milliseconds. The result represents local test conditions, not a production SLA.",
+      "verification": "locally_validated"
     }
   ]
 }

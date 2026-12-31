@@ -52,17 +52,19 @@ CloudOps ServiceDesk application deployment into Kubernetes has now been locally
 
 ### Local Kubernetes Application Architecture
 
-The validated development deployment consists of six operational
-workloads across `cloudops-app` and `cloudops-ingress`.
+The validated development deployment consists of six application
+and ingress workloads across `cloudops-app` and `cloudops-ingress`,
+plus Metrics Server in `kube-system`.
 
 | Component | Resource | Runtime configuration |
 | --- | --- | --- |
-| FastAPI | Deployment | 1 replica, port 8000 |
+| FastAPI | Deployment | 2 baseline replicas, HPA range 2-4, port 8000 |
 | Celery | Deployment | 1 worker replica, concurrency 2 |
 | PostgreSQL | StatefulSet | PostgreSQL 17.11, 2 GiB PVC |
 | Redis | StatefulSet | Redis 7.4.10, 1 GiB PVC |
 | Nginx | Deployment | Nginx 1.31.3, non-root port 8080 |
 | Traefik | Deployment | Traefik 3.8.3, non-root port 8000 |
+| Metrics Server | Deployment | Version 0.9.2, verified TLS |
 
 Application manifests are located in `kubernetes/application/`.
 Ingress manifests are located in `kubernetes/ingress/`.
@@ -93,6 +95,36 @@ Service or control-plane endpoint changes.
 Production TLS, replicated storage, control-plane high availability,
 comprehensive security acceptance and production disaster recovery
 remain outstanding.
+
+### Local Kubernetes Reliability Configuration
+
+I validated the following runtime reliability controls under PLT-003.
+
+| Control | Validated configuration |
+| --- | --- |
+| FastAPI baseline replicas | 2 |
+| Horizontal Pod Autoscaling | 2-4 replicas |
+| CPU utilisation target | 60 percent |
+| CPU request per FastAPI replica | 200 millicores |
+| Topology spread | Maximum skew of 1 |
+| Pod Disruption Budget | Maximum unavailable: 1 |
+| Rolling update surge | 1 |
+| Rolling update maximum unavailable | 0 |
+| Minimum ready duration | 5 seconds |
+| PreStop sleep | 10 seconds |
+| Termination grace period | 40 seconds |
+
+The FastAPI Deployment manifest does not declare a fixed replica
+count because the HPA manages workload scaling.
+
+Metrics Server must be operational before CPU-based autoscaling
+can operate. Certificate verification is enforced for kubelet
+connections and the aggregated Metrics API.
+
+I validated graceful termination through a comparative test
+involving 2,400 successful requests and controlled Pod eviction.
+These are locally validated controls, not production availability
+guarantees.
 
 ## 4. Docker Compose Deployment
 
@@ -230,14 +262,14 @@ Temporary infrastructure has been decommissioned after validation to reduce unne
 The remaining deployment milestones include:
 
 - Production security acceptance and outstanding security remediation.
-- Automated Documentation Synchronisation before the next major deployment phase.
-- Kubernetes manifests, workload deployment and service discovery.
+- Continued documentation synchronisation and release evidence review.
+- Production-specific Kubernetes manifests, workload deployment and service discovery.
 - Helm packaging and Argo CD GitOps integration.
 - Production AWS hosting and managed service integration.
 - Environment-specific configuration, secrets and migration orchestration.
 - Readiness checks, monitoring, centralized logging and alerting.
-- Deployment rollback, backup restoration and disaster recovery validation.
-- Load testing, availability validation and operational acceptance.
+- Production deployment rollback, backup restoration and disaster recovery validation.
+- Production-scale load testing, availability validation and operational acceptance.
 
 Amazon EKS remains a potential AWS orchestration platform; its implementation has not been verified. Production deployment will be recorded only after the selected runtime and application have been successfully validated.
 
@@ -296,6 +328,7 @@ Registry publication does not establish production application deployment.
 | 1.2 | Reconstructed deployment documentation through Ansible, container hardening, automated testing, GitHub Actions, GHCR, OIDC and ECR; distinguished verified delivery, historical infrastructure and planned production deployment. |
 | 1.3 | Documented the local Kubernetes development environment and distinguished infrastructure validation from application deployment. |
 | 1.4 | Documented the operational Kubernetes application architecture, persistent data services, migration validation, Nginx reverse proxy and isolated Traefik Ingress deployment. |
+| 1.5 | Reconciled local Kubernetes deployment with HPA-managed replicas, secure Metrics Server, topology spread, disruption protection, rolling updates and graceful termination. |
 
 ## 19. Document Status
 

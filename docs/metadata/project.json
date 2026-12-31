@@ -69,7 +69,7 @@
             7,
             10
           ],
-          "status": "planned",
+          "status": "validated",
           "activities": [
             "Configure startup, readiness and liveness probes",
             "Configure resource requests and limits",
@@ -250,7 +250,7 @@
     "engineering_phase": 7,
     "documentation_phase": 11,
     "current_milestone": "container-orchestration",
-    "last_reviewed": "2026-12-29",
+    "last_reviewed": "2026-12-31",
     "latest_delivery": {
       "source_commit": "dac2c9b",
       "workflow_run_id": "52642973984",
@@ -524,6 +524,175 @@
         "docker_image_build_and_delivery": "success"
       },
       "kubernetes_cluster_validation_scope": "local"
+    },
+    "kubernetes_reliability_validation": {
+      "validation_date": "2026-12-31",
+      "validation_status": "validated",
+      "acceptance_scope": "local_development",
+      "requirement_id": "PLT-003",
+      "cluster_name": "cloudops-dev",
+      "kubernetes_version": "1.36.4",
+      "application_image_source_commit": "d1c82965879b2ae1ceff80436531a1e8898ef571",
+      "application_image_digest": "sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36",
+      "cluster_nodes_ready": 3,
+      "operational_workloads": {
+        "cloudops-api": "ready",
+        "celery-worker": "ready",
+        "cloudops-nginx": "ready",
+        "postgres": "ready",
+        "redis": "ready",
+        "traefik": "ready",
+        "metrics-server": "ready"
+      },
+      "persistent_storage_claims_preserved": 2,
+      "network_policies_preserved": 4,
+      "health_probe_validation": {
+        "startup": "passed",
+        "readiness": "passed",
+        "liveness": "passed",
+        "observed_liveness_recovery_seconds": 54.75,
+        "validation_scope": "isolated_validation_workload"
+      },
+      "resource_configuration_validation": {
+        "workloads_validated": 6,
+        "cpu_limits_verified": 6,
+        "memory_limits_verified": 6
+      },
+      "self_healing": {
+        "observed_recovery_seconds": 8.49
+      },
+      "horizontal_scaling": {
+        "initial_replicas": 1,
+        "scaled_replicas": 2,
+        "successful_requests": 40,
+        "worker_request_counts": [
+          21,
+          19
+        ]
+      },
+      "metrics_server": {
+        "version": "0.9.2",
+        "image_digest": "sha256:4d9d1c00911c693b5c17f5306c76955822a9c4b822ae6e8d37ff6829b5eadbd1",
+        "trusted_kubelet_certificates": 3,
+        "node_metrics_coverage": 3,
+        "application_and_ingress_pod_metrics_coverage": 7,
+        "kubelet_tls_verification": "enforced",
+        "aggregated_api_tls_verification": "enforced",
+        "certificate_rotation_automation": "outstanding",
+        "service_certificate_validity_days": 90
+      },
+      "horizontal_pod_autoscaling": {
+        "minimum_replicas": 2,
+        "maximum_replicas": 4,
+        "cpu_utilisation_target_percent": 60,
+        "cpu_request_millicores": 200,
+        "observed_replicas": [
+          2,
+          3,
+          4,
+          3,
+          2
+        ],
+        "successful_load_test_requests": 35004,
+        "failed_load_test_requests": 0,
+        "maximum_target_requests_per_second": 360,
+        "automatic_scale_up": "passed",
+        "automatic_scale_down": "passed"
+      },
+      "workload_scheduling": {
+        "topology_key": "kubernetes.io/hostname",
+        "max_skew": 1,
+        "when_unsatisfiable": "DoNotSchedule",
+        "worker_nodes_occupied": 2,
+        "pod_disruption_budget_max_unavailable": 1,
+        "controlled_eviction": "passed",
+        "second_dry_run_eviction_rejection": "passed",
+        "observed_eviction_recovery_seconds": 7.6
+      },
+      "rolling_update_and_rollback": {
+        "max_surge": 1,
+        "max_unavailable": 0,
+        "minimum_ready_seconds": 5,
+        "original_revision": 2,
+        "controlled_update_revision": 3,
+        "rollback_revision": 4,
+        "observed_rollback_duration_seconds": 24.81,
+        "minimum_observed_rollback_available_replicas": 2,
+        "minimum_observed_rollback_ready_endpoints": 2,
+        "original_application_template_restored": true
+      },
+      "availability_improvement": {
+        "finding": "Transient HTTP 502 during Pod eviction",
+        "remediation": "Native PreStop sleep",
+        "pre_stop_seconds": 10,
+        "termination_grace_period_seconds": 40,
+        "deployment_revision": 5,
+        "target_requests_per_second": 20,
+        "configured_duration_seconds": 120,
+        "initial_test": {
+          "successful_requests": 2399,
+          "failed_requests": 1,
+          "observed_availability_percent": 99.9583,
+          "p50_latency_ms": 4.28,
+          "p95_latency_ms": 5.06,
+          "p99_latency_ms": 5.93,
+          "observed_recovery_seconds": 7.2,
+          "strict_acceptance": "failed"
+        },
+        "comparative_test": {
+          "successful_requests": 2400,
+          "failed_requests": 0,
+          "missed_requests": 0,
+          "observed_availability_percent": 100.0,
+          "observed_duration_seconds": 119.96,
+          "successful_requests_per_second": 20.01,
+          "p50_latency_ms": 4.32,
+          "p95_latency_ms": 5.17,
+          "p99_latency_ms": 6.01,
+          "maximum_latency_ms": 76.27,
+          "observed_recovery_seconds": 7.18,
+          "observed_termination_seconds": 11.79,
+          "strict_acceptance": "passed"
+        },
+        "production_sla_established": false
+      },
+      "acceptance_criteria": {
+        "unhealthy_workload_detection": "passed",
+        "scaling_behaviour": "passed",
+        "failed_workload_recovery": "passed",
+        "rolling_update_and_rollback": "passed",
+        "reliability_findings_without_production_sla_claims": "passed"
+      },
+      "temporary_validation_cleanup": "passed",
+      "targeted_credential_audit": "passed",
+      "implementation_files_audited": 22,
+      "remote_repository_validation": "pending",
+      "automated_kubernetes_ci": "planned",
+      "production_acceptance": "outstanding",
+      "application_source_modified": false,
+      "database_records_modified_by_reliability_tests": false,
+      "aws_resources_modified": false,
+      "additional_aws_costs": false,
+      "evidence": [
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211
+      ],
+      "application_tests_passed": 299,
+      "documentation_tests_passed": 47,
+      "kubernetes_yaml_files_validated": 30,
+      "kubernetes_automation_scripts_validated": 2,
+      "dependency_consistency": "passed",
+      "documentation_consistency": "passed",
+      "git_diff_validation": "passed"
     }
   },
   "milestones": [
@@ -649,9 +818,9 @@
         7
       ],
       "status": "in_progress",
-      "summary": "Kubernetes Foundations and CloudOps ServiceDesk application deployment have been locally validated on the three-node Kind development cluster. FastAPI, PostgreSQL, Redis, Celery, Nginx and Traefik are operational. Database migrations, persistent storage, cross-node connectivity, application authentication, RBAC, ticket lifecycle, local Ingress routing and targeted network isolation passed validation. PLT-002 remote repository CI/CD acceptance passed for commit dac2c9b. Reliability, advanced security, Helm, GitOps and production acceptance remain outstanding.",
+      "summary": "Kubernetes Foundations and CloudOps ServiceDesk application deployment have been locally validated on the three-node Kind development cluster. FastAPI, PostgreSQL, Redis, Celery, Nginx and Traefik are operational. Database migrations, persistent storage, cross-node connectivity, application authentication, RBAC, ticket lifecycle, local Ingress routing and targeted network isolation passed validation. PLT-002 remote repository CI/CD acceptance passed for commit dac2c9b. Kubernetes reliability and scalability have been locally validated under PLT-003, including health probes, resource limits, self-healing, secure Metrics Server integration, automatic scaling, scheduling, disruption protection, rolling updates, rollback and controlled availability testing. PLT-003 remote repository acceptance remains pending. Advanced security, Helm, GitOps and production acceptance remain outstanding.",
       "outstanding": [
-        "Workload reliability and security validation",
+        "Advanced workload security and policy validation",
         "Helm packaging and release validation",
         "Argo CD, GitOps and CI/CD integration"
       ],
@@ -673,7 +842,18 @@
         197,
         198,
         199,
-        200
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211
       ]
     },
     {

@@ -1150,6 +1150,50 @@ Do not apply the initial provisioning procedure to an existing populated
 database or replace its credentials without a controlled recovery or
 credential rotation plan.
 
+#### Secure resource metrics prerequisites
+
+The Kind configuration enables kubelet serving certificate
+bootstrap. A newly provisioned cluster requires controlled
+verification and approval of its kubelet serving certificate
+requests before Metrics Server can retrieve trusted metrics.
+
+Inspect the pending certificate requests:
+
+```powershell
+kubectl --context kind-cloudops-dev get csr
+kubectl --context kind-cloudops-dev get nodes -o wide
+```
+
+Verify the requestor, serving signer, requested usages, subject
+and DNS and IP identities before individually approving each
+trusted request. Do not approve all pending certificate requests
+indiscriminately.
+
+Use `scripts/kubernetes/provision_metrics_server_tls.py` to
+provision the dedicated Metrics Server service certificate and
+Secret after reviewing its implementation and confirming that
+the existing Secret will not be overwritten.
+
+The Metrics Server installer retrieves the public CA certificate
+and renders the APIService configuration without including the
+private key in repository manifests.
+
+Review the installer dry run before creating a new installation:
+
+```powershell
+python scripts/kubernetes/install_metrics_server.py
+python scripts/kubernetes/install_metrics_server.py --apply
+
+kubectl --context kind-cloudops-dev -n kube-system rollout status deployment/metrics-server
+kubectl --context kind-cloudops-dev wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=120s
+kubectl --context kind-cloudops-dev top nodes
+```
+
+Do not repeat initial certificate or Metrics Server provisioning
+against the existing installation. Certificate lifecycle maintenance
+requires a controlled renewal procedure; TLS verification must not
+be disabled to resolve certificate failures.
+
 #### Application namespace and configuration
 
 For a new deployment only:
@@ -1221,6 +1265,35 @@ kubectl --context kind-cloudops-dev create -f kubernetes/application/nginx.yaml
 kubectl --context kind-cloudops-dev -n cloudops-app rollout status deployment/cloudops-nginx
 ```
 
+#### Application autoscaling and disruption protection
+
+After Metrics Server and FastAPI become available, create the
+autoscaling configuration for a new deployment:
+
+```powershell
+kubectl --context kind-cloudops-dev create -f kubernetes/application/api-hpa.yaml
+kubectl --context kind-cloudops-dev -n cloudops-app get hpa cloudops-api
+kubectl --context kind-cloudops-dev -n cloudops-app get deployment cloudops-api
+kubectl --context kind-cloudops-dev -n cloudops-app get pods -l app=cloudops-api -o wide
+```
+
+Wait until two healthy replicas are available across both eligible
+worker nodes before creating the disruption budget.
+
+```powershell
+kubectl --context kind-cloudops-dev create -f kubernetes/application/api-pdb.yaml
+kubectl --context kind-cloudops-dev -n cloudops-app get pdb cloudops-api
+```
+
+The API Deployment manifest includes topology spread constraints,
+controlled rolling updates and native graceful termination.
+Replica ownership remains with the HPA rather than a fixed
+deployment replica count.
+
+Review the existing resources before repeating any deployment
+operation. Do not manually scale an HPA-managed Deployment as a
+normal operating procedure.
+
 #### Traefik Ingress deployment
 
 Before creating the Traefik controller, inspect the current Kubernetes
@@ -1284,14 +1357,21 @@ I retained independent validation manifests for PostgreSQL, database
 schema consistency, Redis networking, Celery tasks, FastAPI
 connectivity, application functionality and Nginx proxy routing.
 
+Reliability validation manifests additionally cover health probes,
+horizontal scaling, HPA load testing and end-to-end HTTP availability.
+Coordinate controlled disruptions with active load tests, verify
+the disruption budget and retain original unsuccessful results
+before repeating a test.
+
 Execute validation Jobs individually after reviewing their prerequisites.
 The initial functional validation Job requires an empty application
 database and creates synthetic accounts and a ticket. It removes its
 synthetic records after testing. If a Job fails or is interrupted,
 verify the residual state before attempting another execution.
 
-Remove only completed temporary validation Jobs after reviewing their
-results and capturing evidence.
+Remove only confirmed terminal temporary validation Jobs after
+reviewing their results, archiving failure findings where applicable
+and capturing evidence.
 
 Do not delete the PostgreSQL or Redis StatefulSets, persistent volume
 claims or application namespace during validation cleanup.
@@ -1519,6 +1599,7 @@ Historical revision descriptions are retained as records of earlier development 
 | 1.8 | Updated PostgreSQL migration testing guidance and database remediation acceptance status. |
 | 1.9 | Added repeatable Kind cluster setup, Calico installation, networking and persistent storage validation, and controlled resource cleanup. |
 | 1.10 | Added local Kubernetes application deployment order, secure credential prerequisites, initial database migration, stateful workloads, Traefik Ingress, loopback access and validation cleanup guidance. |
+| 1.11 | Added secure Metrics Server prerequisites, autoscaling deployment order, disruption protection, graceful termination guidance and controlled reliability validation procedures. |
 
 ---
 

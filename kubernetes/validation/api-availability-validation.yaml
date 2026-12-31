@@ -1,0 +1,285 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: api-availability-validation
+  namespace: cloudops-validation
+  labels:
+    app: api-availability-validation
+
+spec:
+  # Bound the execution time and prevent automatic test retries.
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
+
+  template:
+    metadata:
+      labels:
+        app: api-availability-validation
+
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: validation-client
+          image: ghcr.io/jimokunbor/cloudops-servicedesk@sha256:39643c87f536ab78004b8d89674dcd2ea237604e8331fdde868d488329f44a36
+          imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: PYTHONUNBUFFERED
+              value: "1"
+
+          command: ["python", "-u", "-c"]
+          args:
+            - |
+              import concurrent.futures
+              import datetime
+              import http.client
+              import json
+              import math
+              import time
+              import uuid
+
+              HOST = "traefik.cloudops-ingress.svc.cluster.local"
+              RATE = 20
+              DURATION = 120
+              WORKERS = 8
+              TOTAL = RATE * DURATION
+              ERROR_LIMIT = 5
+              RUN_ID = str(uuid.uuid4())
+
+
+              def utc_now():
+                  return datetime.datetime.now(
+                      datetime.timezone.utc
+                  ).isoformat()
+
+
+              def request(slot):
+                  started = time.monotonic()
+
+                  connection = http.client.HTTPConnection(
+                      HOST, 80, timeout=3
+                  )
+
+                  try:
+                      # I validate the complete internal Ingress request path.
+                      connection.request(
+                          "GET",
+                          f"/openapi.json?availability_validation={RUN_ID}&request={slot}",
+                          headers={
+                              "Host": "cloudops.localhost",
+                              "Connection": "close"
+                          }
+                      )
+
+                      response = connection.getresponse()
+                      payload = response.read(262145)
+
+                      if response.status != 200:
+                          raise RuntimeError(f"HTTP_{response.status}")
+
+                      if len(payload) > 262144:
+                          raise RuntimeError("ResponseSizeLimit")
+
+                      document = json.loads(payload)
+
+                      if (
+                          document["info"]["title"] != "CloudOps ServiceDesk"
+                          or len(document["paths"]) != 15
+                      ):
+                          raise RuntimeError("ApplicationIdentityMismatch")
+
+                      return {
+                          "slot": slot,
+                          "success": True,
+                          "latency_ms": (time.monotonic() - started) * 1000
+                      }
+
+                  except Exception as error:
+                      return {
+                          "slot": slot,
+                          "success": False,
+                          "error": type(error).__name__,
+                          "latency_ms": (time.monotonic() - started) * 1000
+                      }
+
+                  finally:
+                      connection.close()
+
+
+              def percentile(values, percentage):
+                  if not values:
+                      return None
+
+                  ordered = sorted(values)
+
+                  index = max(
+                      0,
+                      math.ceil(len(ordered) * percentage / 100) - 1
+                  )
+
+                  return round(ordered[index], 2)
+
+
+              results = []
+              pending = set()
+              missed = 0
+              submitted = 0
+              failures = 0
+
+              print("=== END-TO-END AVAILABILITY TEST ===")
+              print(f"Validation run: {RUN_ID}")
+              print(f"Target request rate: {RATE} requests/second")
+              print(f"Test duration: {DURATION} seconds")
+              print(f"Planned requests: {TOTAL}")
+              print(f"Start UTC: {utc_now()}", flush=True)
+
+              started = time.monotonic()
+
+              with concurrent.futures.ThreadPoolExecutor(
+                  max_workers=WORKERS
+              ) as executor:
+
+                  for slot in range(TOTAL):
+                      scheduled = started + slot / RATE
+                      delay = scheduled - time.monotonic()
+
+                      if delay > 0:
+                          time.sleep(delay)
+
+                      completed = {
+                          future for future in pending if future.done()
+                      }
+
+                      for future in completed:
+                          result = future.result()
+                          results.append(result)
+
+                          if not result["success"]:
+                              failures += 1
+
+                      pending -= completed
+
+                      # I stop excessive errors and avoid an unbounded request queue.
+                      if failures + missed >= ERROR_LIMIT:
+                          print("Automatic safety threshold reached.", flush=True)
+                          break
+
+                      if (
+                          len(pending) >= WORKERS
+                          or time.monotonic() - scheduled > 1
+                      ):
+                          missed += 1
+                      else:
+                          pending.add(executor.submit(request, slot))
+                          submitted += 1
+
+                      if slot > 0 and slot % (RATE * 5) == 0:
+                          print(
+                              "AVAILABILITY_PROGRESS " + json.dumps({
+                                  "timestamp": utc_now(),
+                                  "elapsed_seconds": round(
+                                      time.monotonic() - started, 2
+                                  ),
+                                  "submitted": submitted,
+                                  "successful": sum(
+                                      result["success"] for result in results
+                                  ),
+                                  "failed": failures,
+                                  "missed": missed
+                              }),
+                              flush=True
+                          )
+
+                  for future in concurrent.futures.as_completed(pending):
+                      result = future.result()
+                      results.append(result)
+
+                      if not result["success"]:
+                          failures += 1
+
+              duration = time.monotonic() - started
+
+              successful = [
+                  result for result in results if result["success"]
+              ]
+
+              latencies = [
+                  result["latency_ms"] for result in successful
+              ]
+
+              print("\n=== REQUEST WINDOW RESULTS ===")
+
+              for offset in range(0, DURATION, 10):
+                  window = [
+                      result for result in results
+                      if offset * RATE <= result["slot"] < (offset + 10) * RATE
+                  ]
+
+                  print(
+                      f"{offset:3d}-{offset + 10:3d}s | "
+                      f"Successful: {sum(item['success'] for item in window)} | "
+                      f"Failed: {sum(not item['success'] for item in window)}"
+                  )
+
+              summary = {
+                  "run_id": RUN_ID,
+                  "end_utc": utc_now(),
+                  "duration_seconds": round(duration, 2),
+                  "planned_requests": TOTAL,
+                  "submitted_requests": submitted,
+                  "successful_requests": len(successful),
+                  "failed_requests": failures,
+                  "missed_requests": missed,
+                  "successful_rate": round(len(successful) / duration, 2),
+                  "availability_percent": round(
+                      100 * len(successful) / submitted, 4
+                  ) if submitted else 0,
+                  "p50_ms": percentile(latencies, 50),
+                  "p95_ms": percentile(latencies, 95),
+                  "p99_ms": percentile(latencies, 99),
+                  "maximum_latency_ms": round(max(latencies), 2)
+                  if latencies else None
+              }
+
+              print("\n=== AVAILABILITY TEST SUMMARY ===")
+
+              for key, value in summary.items():
+                  print(f"{key}: {value}")
+
+              print("AVAILABILITY_RESULT " + json.dumps(summary))
+
+              if (
+                  submitted != TOTAL
+                  or len(successful) != TOTAL
+                  or failures != 0
+                  or missed != 0
+              ):
+                  raise SystemExit("END-TO-END AVAILABILITY TEST: FAILED")
+
+              print("END-TO-END AVAILABILITY TEST: PASSED")
